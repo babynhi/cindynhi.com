@@ -1,0 +1,670 @@
+<title>Clifftop Home</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+  /* Layout: one full-bleed painted canvas; name and nav sit in the bright sky, a museum-style label sits in the grass. */
+  :root {
+    color-scheme: light;
+    --sky: #eef2f1;
+    --ink: #2c3a3a;
+    --ink-soft: #4f6060;
+    --chalk: #f7f4ea;
+    --lighthouse: #b8382f;
+    --grass-shadow: rgba(34, 46, 26, 0.6);
+    --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--sky); color: var(--ink); font-family: var(--display); }
+
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  .grain, .vignette { position: fixed; inset: 0; pointer-events: none; }
+  .grain { mix-blend-mode: multiply; opacity: 0.22; }
+  .vignette { background: radial-gradient(ellipse 125% 100% at 50% 40%, transparent 62%, rgba(44, 58, 54, 0.22) 100%); }
+
+  .ui {
+    position: fixed; inset: 0; pointer-events: none;
+    display: grid; grid-template-rows: auto 1fr auto;
+    padding-block: max(20px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(clamp(16px, 4vw, 52px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(16px, 4vw, 52px), env(safe-area-inset-right, 0px));
+  }
+  .ui a { pointer-events: auto; color: inherit; text-decoration: none; }
+  .ui a:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 4px; border-radius: 2px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 28px; }
+  .name { font-style: italic; font-weight: 500; font-size: 1.6rem; letter-spacing: 0.01em; font-variation-settings: "opsz" 72; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 26px; }
+  nav a { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--ink-soft); padding-block: 4px; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+  nav a:hover { color: var(--ink); border-bottom-color: var(--lighthouse); }
+
+  .intro { align-self: start; margin-top: clamp(24px, 6vh, 76px); max-width: 30rem; display: grid; gap: 14px; }
+  .eyebrow { margin: 0; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+  h1 { margin: 0; font-weight: 300; font-size: clamp(2.4rem, 5.4vw, 4.6rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; text-wrap: balance; }
+  h1 em { font-weight: 400; color: var(--lighthouse); }
+  .lede { margin: 0; font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.5; color: var(--ink-soft); max-width: 26rem; }
+
+  footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; color: var(--chalk); text-shadow: 0 1px 8px var(--grass-shadow); }
+  .label { font-family: var(--mono); font-size: 0.7rem; line-height: 1.7; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+  .label b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 0.95rem; letter-spacing: 0; }
+  .hint { font-style: italic; font-size: 0.95rem; padding: 4px 12px; border-radius: 999px; background: rgba(40, 54, 44, 0.38); transition: opacity 1.2s ease; }
+  .hint.gone { opacity: 0; }
+
+  @media (max-width: 560px) {
+    .intro { margin-top: 20px; }
+    .label span.opt { display: none; }
+  }
+</style>
+
+<canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at Beachy Head, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
+<div class="grain" id="grain"></div>
+<div class="vignette"></div>
+
+<div class="ui">
+  <header>
+    <a class="name" href="#">Cindy</a>
+    <nav aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#journal">Journal</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="intro">
+    <p class="eyebrow">Seven Sisters &middot; East Sussex</p>
+    <h1>Hello, I&rsquo;m <em>Cindy</em>.</h1>
+    <p class="lede">Notes, projects and photographs, written from the top of the chalk.</p>
+  </section>
+
+  <footer>
+    <div class="label">
+      <b>Seven Sisters, from the cliff path</b><br>
+      50.7466&deg; N, 0.1553&deg; E <span class="opt">&middot; Haven Brow, 77 m</span><br>
+      Wind <span id="wind">12</span> mph <span class="opt">&middot; Light Fl(2) W 20s</span>
+    </div>
+    <div class="hint" id="hint">Run your cursor through the grass</div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('scene');
+  const ctx = cv.getContext('2d');
+  const hit = document.createElement('canvas').getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hintEl = document.getElementById('hint');
+  const windEl = document.getElementById('wind');
+  if (matchMedia('(pointer: coarse)').matches) hintEl.textContent = 'Drag your finger through the grass';
+
+  // ---------- helpers ----------
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  let R = rng(7);
+  const rand = (a, b) => a + (b - a) * R();
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const jit = (c, j) => [c[0] + rand(-j, j), c[1] + rand(-j, j), c[2] + rand(-j, j)];
+  const pick = arr => arr[(R() * arr.length) | 0];
+  function noise1(seed) {
+    const r = rng(seed), v = [];
+    for (let i = 0; i < 512; i++) v.push(r() * 2 - 1);
+    return x => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return lerp(v[i & 511], v[(i + 1) & 511], s); };
+  }
+  const nA = noise1(11), nB = noise1(23);
+  const cr = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+
+  // ---------- palette: Monet-style broken colour ----------
+  const P = {
+    skyTop: hex('#e2ebef'), skyLow: hex('#f8f6ee'),
+    skyDabs: ['#dbe7ee', '#f6f1e2', '#f2e6e1', '#e5e4ef', '#fbfaf4', '#e3eee9'].map(hex),
+    seaHaze: hex('#c9dcdc'), seaMid: hex('#8bbab5'), seaDeep: hex('#4f8a8b'),
+    seaDabs: ['#7fb3ad', '#9cc7c0', '#5f9a98', '#b5d6d0', '#5b85a0', '#6fa7a0', '#e7f1ec'].map(hex),
+    grass: ['#7c8a4c', '#93a052', '#a9ad5e', '#6c7d48', '#b8b46e', '#5f7346', '#8fa067', '#c2b672', '#7d9470', '#6f8656'].map(hex),
+    grassLight: ['#cfcb7e', '#d9d08a', '#bcc27a'].map(hex),
+    grassCool: ['#6d7f6a', '#7d8293', '#68796f'].map(hex),
+    haze: hex('#c0c9b2'),
+    scrub: ['#55653a', '#4c5b34', '#64733f', '#4f6247'].map(hex),
+    chalkLit: ['#fbf9f2', '#f5f3ea', '#fdf6e3', '#eef0ec'].map(hex),
+    chalkShade: ['#cbd3e0', '#b7c1d4', '#d6dbe6', '#c2c6d8', '#aebbc9'].map(hex),
+    trail: ['#d8cfb2', '#e3dcc6', '#cbbf9b', '#e8d9cf', '#d3cbb8'].map(hex),
+    flowers: ['#cc4a3c', '#e8c95a', '#f6f2e6', '#b9a2cf'].map(hex),
+  };
+
+  let W, H, DPR, S, G;
+  let skyC, cloudC, sceneC;
+  let buckets = [], flowers = [], shimmer = [], gulls = [], streaks = [], seeds = [], mists = [];
+
+  function makeCanvas() {
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+    const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.lineCap = 'round';
+    return [c, x];
+  }
+
+  // A painted dab: a short, slightly bent brush stroke.
+  function dab(c, x, y, col, a, len, w, ang, bend = 0) {
+    c.strokeStyle = rgba(col, a); c.lineWidth = w;
+    const dx = Math.cos(ang) * len / 2, dy = Math.sin(ang) * len / 2;
+    c.beginPath(); c.moveTo(x - dx, y - dy);
+    c.quadraticCurveTo(x - dy * bend, y + dx * bend, x + dx, y + dy);
+    c.stroke();
+  }
+  function paint(c, path, n, box, fn) {
+    for (let i = 0; i < n; i++) {
+      const x = rand(box[0], box[2]), y = rand(box[1], box[3]);
+      if (path && !hit.isPointInPath(path, x, y)) continue;
+      const s = fn(x, y); if (!s) continue;
+      dab(c, x, y, s.col, s.a, s.len, s.w, s.ang, s.bend || 0);
+    }
+  }
+
+  // ---------- geometry ----------
+  // The cliff edge runs from far away (top centre) toward you (bottom right).
+  // Below it hangs the chalk face; past it, the sea far below.
+  const KEYS = [
+    { x: 0.44, y: 0.40, fh: 0.015, dx: 0.004 },
+    { x: 0.52, y: 0.45, fh: 0.11, dx: 0.05 },
+    { x: 0.58, y: 0.53, fh: 0.21, dx: 0.11 },
+    { x: 0.63, y: 0.70, fh: 0.26, dx: 0.16 },
+    { x: 0.67, y: 1.05, fh: 0.32, dx: 0.22 },
+  ];
+  function keyAt(t, prop) {
+    const u = t * (KEYS.length - 1), i = Math.min(KEYS.length - 2, Math.floor(u)), f = u - i;
+    const k = j => KEYS[clamp(j, 0, KEYS.length - 1)][prop];
+    return cr(k(i - 1), k(i), k(i + 1), k(i + 2), f);
+  }
+  function buildGeo() {
+    const g = {};
+    g.hz = H * 0.37;
+    const x0 = W * KEYS[0].x;
+    g.ridge = x => H * (0.33 + 0.07 * Math.pow(clamp(x / x0, 0, 1), 1.8)) + nA(x * 0.015) * H * 0.005;
+    const N = 110; g.edge = []; g.foot = []; g.fh = []; g.t = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const x = W * keyAt(t, 'x') + nB(t * 26) * W * 0.006 * (0.3 + t);
+      const y = H * keyAt(t, 'y');
+      const fh = H * keyAt(t, 'fh') * (1 + 0.1 * nA(t * 9 + 3));
+      g.edge.push([x, y]); g.fh.push(fh); g.t.push(t);
+      g.foot.push([x + W * keyAt(t, 'dx') + nB(t * 30 + 9) * fh * 0.04, y + fh]);
+    }
+    g.depth = y => clamp((y - H * 0.42) / (H * 0.58), 0, 1);
+
+    const land = new Path2D(); land.moveTo(-30, g.ridge(-30));
+    for (let x = -30; x < g.edge[0][0]; x += 6) land.lineTo(x, g.ridge(x));
+    for (const p of g.edge) land.lineTo(p[0], p[1]);
+    land.lineTo(-30, H + 40); land.closePath();
+    g.land = land;
+
+    const chalk = new Path2D(); chalk.moveTo(g.edge[0][0], g.edge[0][1]);
+    for (const p of g.edge) chalk.lineTo(p[0], p[1]);
+    for (let i = N; i >= 0; i--) chalk.lineTo(g.foot[i][0], g.foot[i][1]);
+    chalk.closePath(); g.chalk = chalk;
+
+    // the worn chalk path up the down
+    const M = 80, L = [], Rt = [];
+    g.trailPts = [];
+    const topX = W * 0.415, topY = g.ridge(topX) + 1;
+    for (let i = 0; i <= M; i++) {
+      const s = i / M;
+      const y = lerp(H + 20, topY, Math.pow(s, 0.85));
+      const x = lerp(W * 0.36, topX, s) + Math.sin(s * 4.6 + 0.4) * W * 0.035 * (1 - s);
+      const w = lerp(H * 0.15, H * 0.004, Math.pow(s, 0.45));
+      L.push([x - w / 2, y]); Rt.push([x + w / 2, y]); g.trailPts.push([x, y, w]);
+    }
+    const trail = new Path2D(); trail.moveTo(L[0][0], L[0][1]);
+    for (const p of L) trail.lineTo(p[0], p[1]);
+    for (let i = M; i >= 0; i--) trail.lineTo(Rt[i][0], Rt[i][1]);
+    trail.closePath(); g.trail = trail;
+
+    // lighthouse stands in the sea, clear of the foot of the cliff
+    const lh = H * 0.064, base = H * 0.712;
+    let clear = W * 0.74;
+    for (let i = 0; i < N; i++) {
+      const e = g.edge[i], f = g.foot[i];
+      for (const yy of [base - lh * 1.2, base]) {
+        if ((yy - e[1]) * (yy - f[1]) <= 0) clear = Math.max(clear, lerp(e[0], f[0], (yy - e[1]) / (f[1] - e[1] || 1)));
+      }
+    }
+    g.lh = { h: lh, x: Math.min(W - lh, Math.max(W * 0.7, clear + lh * 0.7)), base };
+    return g;
+  }
+
+  // ---------- static layers ----------
+  function paintSky() {
+    const [c, x] = makeCanvas(); const g = G;
+    const gr = x.createLinearGradient(0, 0, 0, g.hz);
+    gr.addColorStop(0, rgba(P.skyTop, 1)); gr.addColorStop(1, rgba(P.skyLow, 1));
+    x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    paint(x, null, W * H * 0.008, [-40, -20, W + 40, g.hz + H * 0.05], (px, py) => {
+      const f = clamp(py / g.hz, 0, 1);
+      const base = mix(P.skyTop, P.skyLow, f);
+      return { col: jit(mix(base, pick(P.skyDabs), 0.6), 4), a: rand(0.2, 0.45), len: rand(14, 44) * S, w: rand(6, 15) * S, ang: rand(-0.5, 0.5), bend: rand(-0.4, 0.4) };
+    });
+    return c;
+  }
+
+  function paintClouds() {
+    const [c, x] = makeCanvas();
+    const light = hex('#fdfcf7'), shade = hex('#d9dbe8');
+    for (let k = 0; k < 8; k++) {
+      const cx = R() * W, cy = H * rand(0.05, 0.27), rx = rand(80, 210) * S, ry = rx * rand(0.22, 0.38);
+      for (let i = 0; i < 150; i++) {
+        const a = R() * Math.PI * 2, r = Math.sqrt(R());
+        const dx = Math.cos(a) * r * rx, dy = Math.sin(a) * r * ry;
+        const col = dy > ry * 0.15 ? shade : light;
+        for (const off of [-W, 0, W]) dab(x, cx + dx + off, cy + dy, jit(col, 4), rand(0.12, 0.3), rand(12, 34) * S, rand(6, 14) * S, rand(-0.6, 0.6), 0.4);
+      }
+    }
+    return c;
+  }
+
+  function paintLighthouse(x, lh) {
+    const { x: cx, base, h } = lh;
+    const bw = h * 0.27, tw = h * 0.19, towerTop = base - h * 0.74;
+    // rock ledge and surf around the base
+    for (let i = 0; i < 60; i++) dab(x, cx + rand(-bw * 1.5, bw * 1.5), base + rand(-h * 0.02, h * 0.05), jit(hex(R() < 0.5 ? '#5f6d6a' : '#7c8a83'), 8), rand(0.4, 0.7), rand(3, 9) * S, rand(2, 4) * S, rand(-0.3, 0.3));
+    for (let i = 0; i < 40; i++) dab(x, cx + rand(-bw * 2.2, bw * 2.2), base + rand(0, h * 0.09), jit(hex('#f4f8f4'), 4), rand(0.35, 0.7), rand(4, 12) * S, rand(1.2, 2.4) * S, rand(-0.1, 0.1));
+    const tower = new Path2D();
+    tower.moveTo(cx - bw / 2, base); tower.lineTo(cx - tw / 2, towerTop); tower.lineTo(cx + tw / 2, towerTop); tower.lineTo(cx + bw / 2, base); tower.closePath();
+    x.save(); x.clip(tower);
+    const y = f => base - (base - towerTop) * f;
+    x.fillStyle = '#f3f0e8'; x.fillRect(cx - bw, towerTop, bw * 2, base - towerTop);
+    x.fillStyle = '#c03b31'; x.fillRect(cx - bw, y(0.64), bw * 2, y(0.30) - y(0.64));
+    for (let i = 0; i < 70; i++) {
+      const py = rand(towerTop, base), f = (base - py) / (base - towerTop);
+      const red = f > 0.30 && f < 0.64;
+      dab(x, cx + rand(-bw / 2, bw / 2), py, jit(hex(red ? '#d0493c' : '#fbf8f0'), 8), 0.35, rand(2, 6) * S, rand(1, 2) * S, Math.PI / 2 + rand(-0.2, 0.2));
+    }
+    const sh = x.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
+    sh.addColorStop(0, 'rgba(255,250,235,0.2)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(70,80,110,0.35)');
+    x.fillStyle = sh; x.fillRect(cx - bw, towerTop, bw * 2, base - towerTop);
+    x.restore();
+    const gw = tw * 1.45, gh = h * 0.035;
+    x.fillStyle = '#2f3533'; x.fillRect(cx - gw / 2, towerTop - gh, gw, gh);
+    const lw = tw * 0.82, lhgt = h * 0.11, ly = towerTop - gh - lhgt;
+    x.fillStyle = '#a63229'; x.fillRect(cx - lw / 2, ly, lw, lhgt);
+    x.fillStyle = 'rgba(220,228,226,0.9)'; x.fillRect(cx - lw * 0.32, ly + lhgt * 0.15, lw * 0.64, lhgt * 0.6);
+    x.fillStyle = '#b8382f'; x.beginPath(); x.ellipse(cx, ly, lw * 0.62, h * 0.07, 0, Math.PI, 0); x.fill();
+    lh.lantern = [cx, ly + lhgt * 0.45];
+  }
+
+  function paintHiker(x, px, py, s, shirt) {
+    x.lineCap = 'round';
+    x.strokeStyle = 'rgba(44,48,52,0.85)'; x.lineWidth = s * 0.16;
+    x.beginPath(); x.moveTo(px - s * 0.07, py); x.lineTo(px - s * 0.04, py - s * 0.45); x.moveTo(px + s * 0.07, py); x.lineTo(px + s * 0.04, py - s * 0.45); x.stroke();
+    x.strokeStyle = shirt; x.lineWidth = s * 0.26;
+    x.beginPath(); x.moveTo(px, py - s * 0.48); x.lineTo(px, py - s * 0.78); x.stroke();
+    x.fillStyle = 'rgba(70,58,50,0.9)'; x.beginPath(); x.arc(px, py - s * 0.9, s * 0.1, 0, Math.PI * 2); x.fill();
+  }
+
+  function paintScene() {
+    const [c, x] = makeCanvas(); const g = G;
+    const N = g.edge.length - 1;
+
+    // sea: hazy at the horizon, deep teal far below you
+    const sg = x.createLinearGradient(0, g.hz, 0, H);
+    sg.addColorStop(0, rgba(P.seaHaze, 1)); sg.addColorStop(0.15, rgba(P.seaMid, 1)); sg.addColorStop(1, rgba(P.seaDeep, 1));
+    x.fillStyle = sg; x.fillRect(0, g.hz, W, H - g.hz);
+    paint(x, null, W * H * 0.009, [0, g.hz, W, H], (px, py) => {
+      const d = (py - g.hz) / (H - g.hz);
+      return { col: jit(mix(P.seaHaze, pick(P.seaDabs), clamp(d * 3, 0, 1)), 5), a: rand(0.25, 0.5), len: lerp(5, 30, d) * S * rand(0.6, 1.3), w: lerp(1.5, 6, d) * S, ang: rand(-0.12, 0.12), bend: rand(-0.3, 0.3) };
+    });
+    for (let i = 0; i < W * 0.3; i++) dab(x, rand(0, W), g.hz + rand(-H * 0.008, H * 0.01), jit(hex('#e6eeea'), 4), rand(0.2, 0.4), rand(14, 50) * S, rand(2, 5) * S, rand(-0.03, 0.03));
+
+    // wave-cut platform and surf along the foot of the cliff
+    for (let k = 0; k <= N; k++) {
+      const ft = g.foot[k], s = 0.3 + g.t[k] * 1.4;
+      for (let j = 0; j < 5; j++) dab(x, ft[0] + rand(0, g.fh[k] * 0.25), ft[1] + rand(-2, 4) * s, jit(hex(R() < 0.5 ? '#6f8580' : '#8d9e95'), 8), rand(0.35, 0.6), rand(4, 12) * S * s, rand(2, 4) * S * s, rand(-0.2, 0.2));
+      for (let j = 0; j < 3; j++) dab(x, ft[0] + rand(g.fh[k] * 0.08, g.fh[k] * 0.4), ft[1] + rand(1, 7) * s, jit(hex('#f2f7f3'), 3), rand(0.35, 0.7), rand(6, 18) * S * s, rand(1.2, 3) * S * s, rand(-0.25, 0.25));
+    }
+
+    paintLighthouse(x, g.lh);
+
+    // chalk face: lit whites on the headland, cool lilac-blue shadow in the bay
+    x.fillStyle = '#eceee9'; x.fill(g.chalk);
+    for (let i = 0; i < W * H * 0.016; i++) {
+      const k = (R() * N) | 0, f = R();
+      const e = g.edge[k], ft = g.foot[k], t = g.t[k];
+      const px = lerp(e[0], ft[0], f) + rand(-2, 2) * S, py = lerp(e[1], ft[1], f);
+      const flute = nB(k * 0.45) > 0.1;
+      const shadow = clamp((t > 0.55 ? 0.55 : 0.1) + (flute ? 0.3 : 0) + f * 0.25, 0, 1);
+      const col = R() < shadow ? pick(P.chalkShade) : pick(P.chalkLit);
+      const scale = 0.35 + g.fh[k] / H * 3.5;
+      dab(x, px, py, jit(col, 4), rand(0.35, 0.7), rand(4, 14) * S * scale, rand(1.5, 4) * S * scale, Math.PI / 2 + rand(-0.12, 0.12));
+    }
+    // flint bands and a dark wet base line
+    for (let b = 1; b <= 6; b++) {
+      const f = b / 7 + rand(-0.02, 0.02);
+      x.strokeStyle = 'rgba(120,128,148,0.32)'; x.lineWidth = 0.9 * S;
+      x.beginPath();
+      for (let k = 4; k <= N; k++) {
+        const e = g.edge[k], ft = g.foot[k];
+        const px = lerp(e[0], ft[0], f), py = lerp(e[1], ft[1], f);
+        if (nB(k * 0.5 + b * 7) > 0.2) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+      x.stroke();
+    }
+    for (let k = 0; k <= N; k++) {
+      const ft = g.foot[k], s = 0.3 + g.t[k] * 1.4;
+      dab(x, ft[0], ft[1] - 2 * s, jit(hex('#8b9590'), 6), 0.45, rand(4, 9) * S * s, rand(2, 4) * S * s, rand(-0.3, 0.3));
+    }
+
+    // the down: one continuous clifftop, hazy far away, rich near you
+    const lg = x.createLinearGradient(0, H * 0.33, 0, H);
+    lg.addColorStop(0, '#b3b98f'); lg.addColorStop(0.35, '#93a05e'); lg.addColorStop(1, '#5f6f3d');
+    x.fillStyle = lg; x.fill(g.land);
+    paint(x, g.land, W * H * 0.03, [-30, H * 0.32, W * 0.75, H + 20], (px, py) => {
+      const d = g.depth(py);
+      let col = pick(P.grass);
+      const r = R();
+      if (r < 0.12) col = pick(P.grassLight); else if (r < 0.2) col = pick(P.grassCool);
+      if (nA(px * 0.006 + py * 0.02) > 0.35) col = mix(col, hex('#56683a'), 0.35);
+      const big = lerp(3, 26, Math.pow(d, 1.2));
+      return { col: jit(mix(col, P.haze, Math.pow(1 - d, 2) * 0.6), 6), a: rand(0.35, 0.7), len: big * S * rand(0.6, 1.3), w: big * 0.35 * S * rand(0.7, 1.3) + 1, ang: d > 0.35 && R() < 0.55 ? -Math.PI / 2 + rand(-0.6, 0.6) : rand(-0.4, 0.4), bend: rand(-0.4, 0.4) };
+    });
+    // scrub and gorse toward the edge
+    for (let i = 0; i < 1400; i++) {
+      const k = (rand(0.35, 1) * N) | 0, p = g.edge[k], t = g.t[k];
+      const px = p[0] - rand(0, W * 0.06) * t, py = p[1] + rand(-H * 0.01, H * 0.03) * t;
+      if (!hit.isPointInPath(g.land, px, py)) continue;
+      const col = R() < 0.08 ? hex('#d8c45a') : pick(P.scrub);
+      dab(x, px, py, jit(col, 6), rand(0.4, 0.7), rand(3, 9) * S * t * 1.5, rand(3, 8) * S * t * 1.5, rand(0, 3), 0.4);
+    }
+    // grass lip curling over the edge
+    for (let k = 0; k <= N; k++) {
+      const e = g.edge[k], s = 0.3 + g.t[k] * 1.6;
+      for (let j = 0; j < 5; j++) dab(x, e[0] + rand(-3, 3) * s, e[1] + rand(-1, 3) * s, jit(pick(P.scrub), 6), 0.65, rand(3, 8) * S * s, rand(1.5, 3) * S * s, rand(-0.8, 0.8), 0.3);
+    }
+
+    // the worn path
+    paint(x, g.trail, W * H * 0.01, [0, H * 0.32, W * 0.7, H + 10], (px, py) => {
+      const d = g.depth(py), big = lerp(3, 22, d);
+      const col = R() < 0.1 ? pick(P.grass) : pick(P.trail);
+      return { col: jit(mix(col, P.haze, (1 - d) * 0.35), 6), a: rand(0.4, 0.75), len: big * S, w: big * 0.3 * S + 1, ang: rand(-0.4, 0.4), bend: rand(-0.3, 0.3) };
+    });
+    // chalk flecks
+    for (let i = 0; i < W * H * 0.0012; i++) {
+      const px = rand(-10, W * 0.75), py = rand(H * 0.48, H);
+      if (!hit.isPointInPath(g.land, px, py)) continue;
+      const d = g.depth(py);
+      dab(x, px, py, jit(hex('#ece6d4'), 8), rand(0.35, 0.7), rand(1, 4) * S * (0.3 + d), rand(1, 3) * S * (0.3 + d), rand(-0.5, 0.5));
+    }
+
+    // rope fence along the edge, like the cliff path
+    x.lineCap = 'round';
+    let prev = null;
+    for (let k = Math.round(N * 0.18); k <= N; k += 5) {
+      const e = g.edge[k], d = g.depth(e[1]);
+      const px = e[0] - (8 + 60 * d) * S, py = e[1] + 2 * S, ph = (4 + 34 * d) * S;
+      if (!hit.isPointInPath(g.land, px, py)) { prev = null; continue; }
+      x.strokeStyle = 'rgba(92,80,62,0.85)'; x.lineWidth = (0.8 + 2.4 * d) * S;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - ph); x.stroke();
+      if (prev) {
+        x.strokeStyle = 'rgba(206,196,170,0.8)'; x.lineWidth = (0.6 + 1.2 * d) * S;
+        x.beginPath(); x.moveTo(prev[0], prev[1]); x.quadraticCurveTo((prev[0] + px) / 2, (prev[1] + py - ph * 0.85) / 2 + ph * 0.25, px, py - ph * 0.85); x.stroke();
+      }
+      prev = [px, py - ph * 0.85];
+    }
+
+    // hikers on the path, for scale
+    const tp = g.trailPts;
+    [[0.5, '#f1efe6'], [0.56, '#2f3a48'], [0.565, '#e9e4d8'], [0.66, '#5a7fa2'], [0.74, '#3a3a3a']].forEach(([s, shirt], i) => {
+      const p = tp[Math.round(s * (tp.length - 1))];
+      const d = g.depth(p[1]);
+      paintHiker(x, p[0] + (i % 2 ? -1 : 1) * p[2] * 0.15, p[1], lerp(4, 40, Math.pow(d, 1.5)) * S, shirt);
+    });
+    return c;
+  }
+
+  // ---------- living things ----------
+  function makeBlades() {
+    const g = G, all = [];
+    flowers = [];
+    const n = clamp(Math.round(W * H / 135), 1600, 10000);
+    let tries = 0;
+    for (let i = 0; i < n && tries < n * 4; tries++) {
+      const y = H * 0.44 + Math.pow(R(), 0.75) * H * 0.6;
+      const x = rand(-20, W * 0.78);
+      if (!hit.isPointInPath(g.land, x, y)) continue;
+      if (hit.isPointInPath(g.trail, x, y) && R() < 0.85) continue;
+      const d = g.depth(y);
+      const band = d < 0.3 ? 0 : d < 0.55 ? 1 : d < 0.8 ? 2 : 3;
+      const bl = { x, y, d, h: lerp(3, 90, Math.pow(d, 1.35)) * S * rand(0.55, 1.25), w: lerp(0.8, 5.8, d) * S * rand(0.7, 1.2), ci: (R() * P.grass.length) | 0, band, b: 0, v: 0, ph: R() * 6.28, flex: rand(0.7, 1.25), tx: x, ty: y };
+      all.push(bl);
+      if (d > 0.3 && R() < 0.035) flowers.push({ bl, ci: (R() * P.flowers.length) | 0 });
+      i++;
+    }
+    const hazeFor = [0.4, 0.15, 0.03, 0], darkFor = [0, 0, 0.05, 0.16];
+    const dark = hex('#33421f');
+    buckets = [];
+    for (let band = 0; band < 4; band++) {
+      for (let ci = 0; ci < P.grass.length; ci++) {
+        const col = mix(mix(P.grass[ci], P.haze, hazeFor[band]), dark, darkFor[band]);
+        const list = all.filter(b => b.band === band && b.ci === ci);
+        if (list.length) buckets.push({ col: rgba(col, 0.95), list });
+      }
+    }
+  }
+
+  function makeAmbient() {
+    const g = G;
+    shimmer = [];
+    for (let i = 0, tries = 0; i < 200 && tries < 4000; tries++) {
+      const x = rand(0, W), y = rand(g.hz + 3, H);
+      if (hit.isPointInPath(g.land, x, y) || hit.isPointInPath(g.chalk, x, y)) continue;
+      if (Math.abs(x - g.lh.x) < g.lh.h * 0.4 && y < g.lh.base + 4 && y > g.lh.base - g.lh.h * 1.3) continue;
+      const d = (y - g.hz) / (H - g.hz);
+      shimmer.push({ x, y, len: lerp(5, 34, d) * S * rand(0.6, 1.4), w: lerp(1, 3, d) * S, ph: R() * 6.28, sp: rand(0.5, 1.3) });
+      i++;
+    }
+    for (let k = 0; k < g.foot.length; k += 3) {
+      const ft = g.foot[k], s = 0.3 + g.t[k] * 1.4;
+      shimmer.push({ x: ft[0] + g.fh[k] * 0.2, y: ft[1] + 4 * s, len: rand(8, 20) * S * s, w: 1.8 * S * s, ph: k * 0.4, sp: 1.1, foam: true });
+    }
+    for (let i = 0; i < 12; i++) shimmer.push({ x: g.lh.x + rand(-g.lh.h * 0.6, g.lh.h * 0.6), y: g.lh.base + rand(0, g.lh.h * 0.08), len: rand(5, 12) * S, w: 1.5 * S, ph: R() * 6.28, sp: rand(1.5, 2.5), foam: true });
+    // one gull up in the sky, two gliding over the sea below you
+    gulls = [
+      { x: rand(0, W), y: H * 0.18, sp: 18 * S, ph: 0, fr: 2.6, s: 9 * S, lo: 0.12, hi: 0.26 },
+      { x: rand(W * 0.6, W), y: H * 0.62, sp: 14 * S, ph: 2, fr: 2.1, s: 7 * S, lo: 0.55, hi: 0.68 },
+      { x: rand(W * 0.7, W), y: H * 0.8, sp: 22 * S, ph: 4, fr: 3, s: 9 * S, lo: 0.74, hi: 0.9 },
+    ];
+    mists = [0, 1, 2, 3].map(() => ({ x: rand(0, W), y: rand(g.hz - H * 0.015, H * 0.43), rx: rand(180, 380) * S, ry: rand(14, 30) * S, sp: rand(4, 10) * S }));
+    streaks = [0, 1, 2, 3, 4, 5].map(() => newStreak(true));
+    seeds = Array.from({ length: 24 }, () => ({ x: rand(0, W), y: H * rand(0.45, 0.98), r: rand(1, 2.2) * S, ph: R() * 6.28 }));
+  }
+  function newStreak(init) {
+    return { x: init ? rand(-W * 0.2, W) : rand(-W * 0.4, -W * 0.05), y: H * rand(0.08, 0.95), len: rand(120, 300) * S, sp: rand(160, 280) * S, amp: rand(4, 12) * S, ph: R() * 6.28, life: 0, max: rand(2.5, 5) };
+  }
+
+  const mistGrad = (() => { const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(250,250,246,0.35)'); g.addColorStop(1, 'rgba(250,250,246,0)'); return g; })();
+
+  // ---------- input ----------
+  const mouse = { x: -9999, y: -9999, vx: 0, active: false, lt: 0 };
+  let hinted = false;
+  function onMove(e) {
+    const now = performance.now(), dt = Math.max(8, now - mouse.lt);
+    const vx = mouse.active ? (e.clientX - mouse.x) / dt * 1000 : 0;
+    mouse.vx = lerp(mouse.vx, clamp(vx, -3000, 3000), 0.5);
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.lt = now; mouse.active = true;
+    if (!hinted && e.clientY > H * 0.55) { hinted = true; setTimeout(() => hintEl.classList.add('gone'), 1500); }
+  }
+  addEventListener('pointermove', onMove, { passive: true });
+  addEventListener('pointerdown', onMove, { passive: true });
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mouse.active = false; });
+  document.addEventListener('mouseleave', () => { mouse.active = false; });
+  addEventListener('blur', () => { mouse.active = false; });
+
+  // ---------- frame ----------
+  let env = 0.6, windShown = 12, windTimer = 0;
+  const windAt = (x, y, t) => {
+    const g = 0.5 + 0.5 * Math.sin(x * 0.0045 - t * 1.9 + y * 0.002);
+    const wave = Math.sin(x * 0.016 - t * 3.4 + y * 0.03);
+    return 0.1 + env * (0.32 * g * g + 0.07 * wave);
+  };
+
+  function render(t, dt) {
+    const g = G;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    env = reduce ? 0.25 : 0.55 + 0.45 * Math.sin(t * 0.31) * Math.sin(t * 0.17 + 1);
+
+    ctx.drawImage(skyC, 0, 0, W, H);
+    const co = reduce ? 0 : (t * 24 * S) % W;
+    ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H);
+    ctx.drawImage(sceneC, 0, 0, W, H);
+
+    // sea glints and surf
+    ctx.lineCap = 'round';
+    for (const s of shimmer) {
+      const a = Math.pow(Math.max(0, Math.sin(t * s.sp + s.ph)), 3) * (s.foam ? 0.7 : 0.38);
+      if (a < 0.02) continue;
+      ctx.strokeStyle = s.foam ? `rgba(246,250,246,${a})` : `rgba(226,240,236,${a})`;
+      ctx.lineWidth = s.w;
+      const dx = s.foam ? Math.sin(t * s.sp + s.ph) * 3 * S : 0;
+      ctx.beginPath(); ctx.moveTo(s.x - s.len / 2 + dx, s.y); ctx.lineTo(s.x + s.len / 2 + dx, s.y); ctx.stroke();
+    }
+
+    // lighthouse character: two flashes every twenty seconds
+    const cyc = t % 20, pulse = Math.exp(-Math.pow((cyc - 1) / 0.28, 2)) + Math.exp(-Math.pow((cyc - 2.6) / 0.28, 2));
+    const [lx, ly] = g.lh.lantern, gr = g.lh.h * (0.25 + 0.9 * pulse);
+    const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, gr);
+    lg.addColorStop(0, `rgba(255,246,214,${0.1 + 0.75 * pulse})`); lg.addColorStop(1, 'rgba(255,246,214,0)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, gr, 0, Math.PI * 2); ctx.fill();
+
+    // gulls
+    ctx.strokeStyle = 'rgba(58,66,70,0.75)';
+    for (const b of gulls) {
+      if (!reduce) { b.x += (b.sp + env * 20 * S) * dt; if (b.x > W + 30) { b.x = -30; b.y = H * rand(b.lo, b.hi); } }
+      // bursts of flapping, then a glide on the wind
+      const burst = 0.5 + 0.5 * Math.sin(t * 0.7 + b.ph * 3);
+      const f = Math.sin(t * b.fr * 3.2 + b.ph) * (burst > 0.35 ? 1 : 0.15);
+      const by = b.y + Math.sin(t * 0.6 + b.ph) * 6 * S - f * b.s * 0.12, s = b.s;
+      const tipY = by - s * 0.75 * f, elbowY = by - s * 0.35 * (0.4 + f * 0.8);
+      ctx.lineWidth = 1.6 * S;
+      ctx.beginPath(); ctx.moveTo(b.x - s, tipY);
+      ctx.quadraticCurveTo(b.x - s * 0.45, elbowY, b.x, by);
+      ctx.quadraticCurveTo(b.x + s * 0.45, elbowY, b.x + s, tipY);
+      ctx.stroke();
+    }
+
+    for (const m of mists) {
+      if (!reduce) { m.x += m.sp * (0.6 + env) * dt; if (m.x - m.rx > W) m.x = -m.rx; }
+      ctx.save(); ctx.translate(m.x, m.y); ctx.scale(m.rx, m.ry);
+      ctx.fillStyle = mistGrad; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+
+    // wind lines
+    if (!reduce) {
+      ctx.lineWidth = 1.2 * S;
+      for (let i = 0; i < streaks.length; i++) {
+        const k = streaks[i];
+        k.life += dt; k.x += k.sp * (0.6 + env) * dt;
+        if (k.life > k.max) { streaks[i] = newStreak(false); continue; }
+        const fade = Math.sin(Math.PI * k.life / k.max);
+        ctx.strokeStyle = `rgba(252,252,246,${0.36 * fade})`;
+        ctx.beginPath();
+        for (let j = 0; j <= 12; j++) {
+          const px = k.x - k.len * (j / 12);
+          const py = k.y + Math.sin(px * 0.011 + k.ph) * k.amp;
+          j ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+
+    // grass
+    const Rr = 130 * S, R2 = Rr * Rr, mx = mouse.x, my = mouse.y, act = mouse.active;
+    const mvx = mouse.vx; mouse.vx *= Math.pow(0.02, dt);
+    for (const bk of buckets) {
+      ctx.fillStyle = bk.col; ctx.beginPath();
+      for (const bl of bk.list) {
+        let force = 0;
+        if (act) {
+          const dx = bl.x - mx, dy = bl.y - bl.h * 0.6 - my, d2 = dx * dx + dy * dy;
+          const sc = 0.3 + 0.7 * bl.d, rr = R2 * sc * sc;
+          if (d2 < rr) {
+            let f = 1 - Math.sqrt(d2 / rr); f *= f;
+            force = (dx >= 0 ? 1 : -1) * f * 75 + mvx * f * 0.05;
+          }
+        }
+        const target = windAt(bl.x, bl.y, t) * bl.flex * (0.6 + 0.4 * bl.d) + 0.05 * Math.sin(t * 5 + bl.ph) * env;
+        bl.v += (55 * (target - bl.b) - 7 * bl.v + force) * dt;
+        bl.b = clamp(bl.b + bl.v * dt, -1.3, 1.3);
+        const a = bl.b, h = bl.h, w = bl.w;
+        const tx = bl.x + Math.sin(a) * h, ty = bl.y - Math.cos(a) * h;
+        const cx = bl.x + Math.sin(a * 0.45) * h * 0.55, cy = bl.y - Math.cos(a * 0.45) * h * 0.55;
+        bl.tx = tx; bl.ty = ty;
+        ctx.moveTo(bl.x - w / 2, bl.y);
+        ctx.quadraticCurveTo(cx - w * 0.3, cy, tx, ty);
+        ctx.quadraticCurveTo(cx + w * 0.3, cy, bl.x + w / 2, bl.y);
+      }
+      ctx.fill();
+    }
+    // wildflowers riding on their stems
+    for (const f of flowers) {
+      ctx.fillStyle = rgba(P.flowers[f.ci], 0.92);
+      const r = Math.max(1.2, f.bl.w * 0.85);
+      ctx.beginPath(); ctx.ellipse(f.bl.tx, f.bl.ty, r * 1.2, r, f.bl.b, 0, Math.PI * 2); ctx.fill();
+    }
+
+    if (!reduce) {
+      ctx.fillStyle = 'rgba(246,242,228,0.8)';
+      for (const s of seeds) {
+        s.x += (30 + 110 * env) * S * dt; s.y += Math.sin(t * 1.3 + s.ph) * 14 * S * dt;
+        if (s.x > W + 10) { s.x = -10; s.y = H * rand(0.45, 0.98); }
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    windTimer -= dt;
+    if (windTimer <= 0) {
+      windTimer = 0.6;
+      const mph = 7 + 16 * env * (0.6 + 0.4 * Math.sin(W * 0.002 - t * 1.9));
+      windShown = Math.round(lerp(windShown, mph, 0.6));
+      windEl.textContent = windShown;
+    }
+  }
+
+  // ---------- setup ----------
+  function grain() {
+    const c = document.createElement('canvas'); c.width = c.height = 180;
+    const x = c.getContext('2d'), img = x.createImageData(180, 180), r = rng(5);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 195 + r() * 60; img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v - 5; img.data[i + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    document.getElementById('grain').style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+
+  function setup() {
+    W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+    S = clamp(Math.min(H / 900, W / 700), 0.45, 1.6);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    R = rng(7);
+    G = buildGeo();
+    skyC = paintSky(); cloudC = paintClouds(); sceneC = paintScene();
+    makeBlades(); makeAmbient();
+  }
+
+  grain(); setup();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setup, 180); });
+  let last = performance.now(), T = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+    render(T, dt);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

@@ -1,0 +1,21 @@
+{
+  "name": "cindynhi.com",
+  "version": "1.0.0",
+  "description": "Cindy's personal website",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/babynhi/cindynhi.com.git"
+  },
+  "bugs": {
+    "url": "https://github.com/babynhi/cindynhi.com/issues"
+  },
+  "homepage": "https://github.com/babynhi/cindynhi.com#readme",
+  "devDependencies": {
+    "wrangler": "^4.153.0"
+  },
+  "private": true
+}

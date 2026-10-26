@@ -199,7 +199,7 @@
       };
 
   let W, H, DPR, S, G;
-  let skyC, cloudC, seaC, sceneC;
+  let skyC, cloudC, seaC, sceneC, slopeC;
   let buckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
 
   function makeCanvas() {
@@ -273,7 +273,7 @@
     // the crest of the near rise: low on the left, climbing to the right, bushy where it meets the sea
     g.crest = x => {
       const u = clamp(x / (W * 0.66), 0, 1), sm = u * u * (3 - 2 * u);
-      const base = x < W * 0.66 ? lerp(0.80, 0.568, sm) : 0.568 + 0.018 * (x - W * 0.66) / (W * 0.34);
+      const base = x < W * 0.66 ? lerp(0.74, 0.568, sm) : 0.568 + 0.018 * (x - W * 0.66) / (W * 0.34);
       return H * base + nA(x * 0.03 / S + 4) * H * 0.006 * clamp((x / W - 0.55) * 5, 0, 1);
     };
     const xe = g.edge[g.edge.length - 1][0];
@@ -532,6 +532,45 @@
     return c;
   }
 
+  // The middle of the down: a flat, sunlit top breaks over a shoulder and plunges steeply
+  // into the dip in front of you. Laid over the grass so the blades darken with the slope.
+  function paintSlope() {
+    const [c, x] = makeCanvas(); const g = G;
+    const brk = px => {
+      const u = clamp(px / (W * 0.46), 0, 1), sm = u * u * (3 - 2 * u);
+      const y = px < W * 0.46 ? 0.43 - 0.07 * sm : 0.36 + 0.9 * (px / W - 0.46);
+      return H * y + nA(px * 0.01 / S + 2) * H * 0.012;
+    };
+    x.save(); x.clip(g.land);
+    const step = 3;
+    for (let px = -10; px < W + 10; px += step) {
+      const b = brk(px), cr = g.crest(px);
+      if (cr - b < H * 0.02) continue;
+      const gr = x.createLinearGradient(0, b - H * 0.03, 0, cr);
+      const rim = Math.min(0.3, (H * 0.03) / (cr - b + H * 0.03));
+      gr.addColorStop(0, 'rgba(246,244,206,0)');
+      gr.addColorStop(rim * 0.6, 'rgba(246,244,206,0.2)');
+      gr.addColorStop(rim, 'rgba(60,76,40,0.02)');
+      gr.addColorStop(rim + (1 - rim) * 0.45, 'rgba(52,68,36,0.22)');
+      gr.addColorStop(rim + (1 - rim) * 0.88, 'rgba(38,52,30,0.32)');
+      gr.addColorStop(1, 'rgba(46,60,34,0.24)');
+      x.fillStyle = gr; x.fillRect(px, b - H * 0.03, step + 0.5, cr - b + H * 0.03);
+    }
+    // brush marks running down the fall line, so the eye reads the slope as steep
+    for (let i = 0; i < W * H * 0.006; i++) {
+      const px = rand(-10, W + 10), b = brk(px), cr = g.crest(px);
+      if (cr - b < H * 0.02) continue;
+      const f = R(), py = lerp(b, cr, f), d = g.depth(py);
+      const light = R() < 0.3;
+      dab(x, px, py, jit(hex(light ? '#c9cf96' : '#3c4c28'), 6), light ? 0.12 * (1 - f) : 0.1 + 0.18 * f, lerp(8, 34, d) * S, lerp(2, 7, d) * S, 1.15 + rand(-0.25, 0.25), rand(-0.2, 0.2));
+    }
+    x.restore();
+    // leave the near rise in front untouched
+    x.save(); x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000';
+    x.translate(0, H * 0.004); x.fill(g.near); x.restore();
+    return c;
+  }
+
   // ---------- living things ----------
   function makeBlades() {
     const g = G, all = [];
@@ -763,7 +802,7 @@
       }
       ctx.fill();
     }
-
+    ctx.drawImage(slopeC, 0, 0, W, H);
 
     windTimer -= dt;
     if (windTimer <= 0) {
@@ -791,7 +830,7 @@
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     R = rng(7);
     G = buildGeo();
-    skyC = paintSky(); cloudC = paintClouds(); seaC = paintSea(); sceneC = paintScene();
+    skyC = paintSky(); cloudC = paintClouds(); seaC = paintSea(); sceneC = paintScene(); slopeC = paintSlope();
     makeBlades(); makeAmbient();
   }
 

@@ -69,12 +69,15 @@
   .hint { font-style: italic; font-size: 0.95rem; padding: 4px 12px; border-radius: 999px; background: rgba(40, 54, 44, 0.38); transition: opacity 1.2s ease; }
   .hint.gone { opacity: 0; }
   .music { display: grid; justify-items: end; gap: 10px; pointer-events: auto; margin-left: auto; }
-  .player iframe { display: block; border: 0; border-radius: 12px; box-shadow: 0 10px 30px rgba(30, 44, 40, 0.3); max-width: calc(100vw - 32px); }
+  .player iframe { display: block; border: 0; border-radius: 12px; box-shadow: 0 10px 30px rgba(30, 44, 40, 0.3); width: 256px; height: 144px; max-width: calc(100vw - 32px); }
+  .player .fallback { margin: 0; padding: 8px 14px; border-radius: 12px; background: rgba(40, 54, 44, 0.55); font-style: italic; }
+  .player .fallback a { text-decoration: underline; }
   .tune {
     font: italic 400 0.95rem var(--display); color: var(--chalk); cursor: pointer;
     padding: 6px 14px; border: 1px solid rgba(247, 244, 234, 0.45); border-radius: 999px;
     background: rgba(40, 54, 44, 0.38); text-shadow: none; transition: background .2s;
   }
+  .tune b { font-weight: 400; display: inline-block; min-width: 1em; }
   .tune:hover { background: rgba(40, 54, 44, 0.55); }
   .tune:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 3px; }
 
@@ -138,9 +141,9 @@
     <div class="hint" id="hint">Run your cursor through the grass</div>
     <div class="music">
       <div class="player" id="player" hidden>
-        <iframe title="Someday We Will Dream About Today on Spotify" data-src="https://open.spotify.com/embed/track/6uP0VxENeujP2hrFTXjodu?utm_source=generator&amp;theme=0" width="300" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <div id="yt"></div>
       </div>
-      <button class="tune" id="tune" type="button" aria-expanded="false" aria-controls="player">&#9834; <span>Someday We Will Dream About Today</span></button>
+      <button class="tune" id="tune" type="button" aria-expanded="false" aria-controls="player"><b id="tune-icon">&#9834;</b> <span>Someday We Will Dream About Today</span></button>
     </div>
   </footer>
 </div>
@@ -864,13 +867,42 @@
   }
   function closePage() { if (location.hash) history.pushState(null, '', location.pathname + location.search); showPage(); }
   document.querySelectorAll('.sheet .close').forEach(b => b.addEventListener('click', closePage));
-  // the song: the Spotify player loads only when asked for, then stays so it keeps playing
-  const tune = document.getElementById('tune'), player = document.getElementById('player');
+  // the song: the full instrumental from YouTube, loaded only when asked for. The button
+  // plays and pauses it; a small player shows while it plays, as YouTube requires.
+  const SONG = 'Hl9ccwb9CzU';
+  const tune = document.getElementById('tune'), player = document.getElementById('player'), tuneIcon = document.getElementById('tune-icon');
+  let yt = null, ytWanted = false;
+  const setPlaying = on => {
+    player.hidden = !on; tune.setAttribute('aria-expanded', String(on));
+    tuneIcon.innerHTML = on ? '&#10074;&#10074;' : '&#9834;';
+    tune.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + 'Someday We Will Dream About Today');
+  };
+  const songFailed = () => {
+    player.hidden = false;
+    player.innerHTML = '<p class="fallback">This song can&rsquo;t play here. <a href="https://www.youtube.com/watch?v=' + SONG + '" target="_blank" rel="noopener">Listen on YouTube</a></p>';
+  };
+  function makePlayer() {
+    yt = new YT.Player('yt', {
+      videoId: SONG, width: 256, height: 144,
+      playerVars: { autoplay: 1, loop: 1, playlist: SONG, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: e => { e.target.setVolume(70); if (ytWanted) e.target.playVideo(); },
+        onStateChange: e => { if (e.data === YT.PlayerState.PLAYING) setPlaying(true); else if (e.data === YT.PlayerState.PAUSED) setPlaying(false); },
+        onError: songFailed,
+      },
+    });
+  }
   tune.addEventListener('click', () => {
-    const f = player.querySelector('iframe');
-    if (!f.src) f.src = f.dataset.src;
-    player.hidden = !player.hidden;
-    tune.setAttribute('aria-expanded', String(!player.hidden));
+    if (!yt) {
+      ytWanted = true; player.hidden = false;
+      if (window.YT && YT.Player) return makePlayer();
+      window.onYouTubeIframeAPIReady = makePlayer;
+      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = songFailed;
+      document.head.appendChild(sc);
+      return;
+    }
+    if (!yt.getPlayerState) return;
+    if (yt.getPlayerState() === YT.PlayerState.PLAYING) yt.pauseVideo(); else { yt.playVideo(); setPlaying(true); }
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') closePage(); });
   addEventListener('hashchange', showPage);

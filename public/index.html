@@ -13,6 +13,8 @@
     --chalk: #f7f4ea;
     --lighthouse: #b8382f;
     --grass-shadow: rgba(34, 46, 26, 0.6);
+    --paper: rgba(250, 247, 239, 0.97);
+    --paper-deep: #ece7da;
     --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   }
@@ -52,6 +54,33 @@
   .hint { font-style: italic; font-size: 0.95rem; padding: 4px 12px; border-radius: 999px; background: rgba(40, 54, 44, 0.38); transition: opacity 1.2s ease; }
   .hint.gone { opacity: 0; }
 
+  nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--lighthouse); }
+
+  /* Pages open as a sheet of paper laid over the painting. */
+  .sheet {
+    position: fixed; z-index: 5; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(36rem, calc(100% - 2 * max(16px, env(safe-area-inset-left, 0px))));
+    max-height: min(70vh, 40rem); overflow-y: auto;
+    padding: clamp(22px, 4vw, 36px);
+    background: var(--paper); color: var(--ink);
+    border-radius: 4px; box-shadow: 0 18px 50px rgba(30, 44, 40, 0.28);
+    animation: rise .45s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes rise { from { opacity: 0; transform: translate(-50%, 18px); } }
+  .sheet h2 { margin: 0 0 14px; font-weight: 300; font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.05; font-variation-settings: "opsz" 144; text-wrap: balance; }
+  .sheet h2 em { color: var(--lighthouse); font-weight: 400; }
+  .sheet p { margin: 0 0 12px; line-height: 1.6; color: var(--ink-soft); max-width: 60ch; }
+  .sheet a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--lighthouse); text-underline-offset: 3px; }
+  .sheet .meta { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+  .sheet .close {
+    position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink-soft); font: 400 1.4rem/1 var(--display); cursor: pointer;
+  }
+  .sheet .close:hover { background: var(--paper-deep); color: var(--ink); }
+  .sheet .close:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
   @media (max-width: 560px) {
     .intro { margin-top: 20px; }
     .label span.opt { display: none; }
@@ -88,6 +117,35 @@
     <div class="hint" id="hint">Run your cursor through the grass</div>
   </footer>
 </div>
+
+<article class="sheet" id="page-about" aria-labelledby="h-about" hidden>
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <p class="meta">About</p>
+  <h2 id="h-about">I&rsquo;m <em>Cindy</em>.</h2>
+  <p>This is my corner of the internet: things I&rsquo;m making, places I&rsquo;ve walked and notes I want to keep.</p>
+  <p>The painting behind this page is the cliff path at the Seven Sisters, where the chalk drops straight into the Channel. Run your cursor through the grass while you&rsquo;re here.</p>
+</article>
+
+<article class="sheet" id="page-work" aria-labelledby="h-work" hidden>
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <p class="meta">Work</p>
+  <h2 id="h-work">Things I&rsquo;m building</h2>
+  <p>Projects will be collected here soon. Until then, you can find my code on <a href="https://github.com/babynhi">GitHub</a>.</p>
+</article>
+
+<article class="sheet" id="page-journal" aria-labelledby="h-journal" hidden>
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <p class="meta">Journal</p>
+  <h2 id="h-journal">Notes from the path</h2>
+  <p>The first entry is on its way. Check back soon.</p>
+</article>
+
+<article class="sheet" id="page-contact" aria-labelledby="h-contact" hidden>
+  <button class="close" type="button" aria-label="Close">&times;</button>
+  <p class="meta">Contact</p>
+  <h2 id="h-contact">Say hello</h2>
+  <p>The easiest way to reach me is on <a href="https://github.com/babynhi">GitHub</a>.</p>
+</article>
 
 <script>
 (() => {
@@ -656,6 +714,24 @@
     skyC = paintSky(); cloudC = paintClouds(); sceneC = paintScene();
     makeBlades(); makeAmbient();
   }
+
+  // ---------- pages ----------
+  const pages = ['about', 'work', 'journal', 'contact'];
+  function showPage() {
+    const id = location.hash.slice(1);
+    for (const p of pages) document.getElementById('page-' + p).hidden = p !== id;
+    document.querySelectorAll('nav a').forEach(a => {
+      if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    const open = pages.includes(id) && document.getElementById('page-' + id);
+    if (open) open.querySelector('.close').focus({ preventScroll: true });
+  }
+  function closePage() { if (location.hash) history.pushState(null, '', location.pathname + location.search); showPage(); }
+  document.querySelectorAll('.sheet .close').forEach(b => b.addEventListener('click', closePage));
+  document.querySelector('.name').addEventListener('click', e => { e.preventDefault(); closePage(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closePage(); });
+  addEventListener('hashchange', showPage);
+  showPage();
 
   grain(); setup();
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setup, 180); });

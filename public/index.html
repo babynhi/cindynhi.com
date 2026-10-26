@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
-  /* Layout: one full-bleed painted canvas; name and nav sit in the bright sky, a museum-style label sits in the grass. */
+  /* Layout: one full-bleed painted canvas; the greeting and nav sit in the bright sky, a museum-style label and the song sit in the grass. */
   :root {
     color-scheme: light;
     --sky: #eef2f1;
@@ -24,6 +24,24 @@
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
   .grain, .vignette { position: fixed; inset: 0; pointer-events: none; }
   .grain { mix-blend-mode: multiply; opacity: 0.22; }
+  /* A dream: colour softened and warmed, a hazy glow of late light, and edges that blur like a half-remembered place. */
+  #scene { filter: saturate(0.86) contrast(0.93) brightness(1.04) sepia(0.1); }
+  .dream, .haze { position: fixed; inset: 0; pointer-events: none; }
+  .dream {
+    mix-blend-mode: screen; opacity: 0.55;
+    background:
+      radial-gradient(ellipse 70% 55% at 78% 22%, rgba(255, 226, 210, 0.55), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 20% 85%, rgba(232, 214, 240, 0.35), transparent 70%),
+      linear-gradient(to bottom, rgba(255, 244, 228, 0.25), rgba(255, 236, 222, 0.12));
+    animation: breathe 14s ease-in-out infinite alternate;
+  }
+  @keyframes breathe { from { opacity: 0.4; } to { opacity: 0.65; } }
+  .haze {
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 55% 50%, transparent 55%, #000 100%);
+    mask-image: radial-gradient(ellipse 80% 75% at 55% 50%, transparent 55%, #000 100%);
+  }
+  @media (prefers-reduced-motion: reduce) { .dream { animation: none; } }
   .vignette { background: radial-gradient(ellipse 125% 100% at 50% 40%, transparent 62%, rgba(44, 58, 54, 0.22) 100%); }
 
   .ui {
@@ -36,23 +54,29 @@
   .ui a { pointer-events: auto; color: inherit; text-decoration: none; }
   .ui a:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 4px; border-radius: 2px; }
 
-  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 28px; }
-  .name { font-style: italic; font-weight: 500; font-size: 1.6rem; letter-spacing: 0.01em; font-variation-settings: "opsz" 72; }
+  header { display: flex; justify-content: flex-end; }
   nav { display: flex; flex-wrap: wrap; gap: 6px 26px; }
   nav a { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--ink-soft); padding-block: 4px; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
   nav a:hover { color: var(--ink); border-bottom-color: var(--lighthouse); }
 
-  .intro { align-self: start; margin-top: clamp(24px, 6vh, 76px); max-width: 30rem; display: grid; gap: 14px; }
-  .eyebrow { margin: 0; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
-  h1 { margin: 0; font-weight: 300; font-size: clamp(2.4rem, 5.4vw, 4.6rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; text-wrap: balance; }
+  .intro { align-self: start; margin-top: clamp(24px, 6vh, 76px); max-width: 46rem; display: grid; gap: 14px; }
+  h1 { margin: 0; font-weight: 300; font-size: clamp(2.9rem, 6.6vw, 5.8rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; text-wrap: balance; }
   h1 em { font-weight: 400; color: var(--lighthouse); }
-  .lede { margin: 0; font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.5; color: var(--ink-soft); max-width: 26rem; }
 
   footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; color: var(--chalk); text-shadow: 0 1px 8px var(--grass-shadow); }
   .label { font-family: var(--mono); font-size: 0.7rem; line-height: 1.7; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   .label b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 0.95rem; letter-spacing: 0; }
   .hint { font-style: italic; font-size: 0.95rem; padding: 4px 12px; border-radius: 999px; background: rgba(40, 54, 44, 0.38); transition: opacity 1.2s ease; }
   .hint.gone { opacity: 0; }
+  .music { display: grid; justify-items: end; gap: 10px; pointer-events: auto; margin-left: auto; }
+  .player iframe { display: block; border: 0; border-radius: 12px; box-shadow: 0 10px 30px rgba(30, 44, 40, 0.3); max-width: calc(100vw - 32px); }
+  .tune {
+    font: italic 400 0.95rem var(--display); color: var(--chalk); cursor: pointer;
+    padding: 6px 14px; border: 1px solid rgba(247, 244, 234, 0.45); border-radius: 999px;
+    background: rgba(40, 54, 44, 0.38); text-shadow: none; transition: background .2s;
+  }
+  .tune:hover { background: rgba(40, 54, 44, 0.55); }
+  .tune:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 3px; }
 
   nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--lighthouse); }
 
@@ -83,17 +107,18 @@
 
   @media (max-width: 560px) {
     .intro { margin-top: 20px; }
-    .label span.opt { display: none; }
+    .tune span { display: none; }
   }
 </style>
 
-<canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at Beachy Head, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
+<canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at the Seven Sisters, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
 <div class="grain" id="grain"></div>
+<div class="dream"></div>
+<div class="haze"></div>
 <div class="vignette"></div>
 
 <div class="ui">
   <header>
-    <a class="name" href="#">Cindy</a>
     <nav aria-label="Main">
       <a href="#about">About</a>
       <a href="#work">Work</a>
@@ -103,18 +128,20 @@
   </header>
 
   <section class="intro">
-    <p class="eyebrow">Seven Sisters &middot; East Sussex</p>
     <h1>Hello, I&rsquo;m <em>Cindy</em>.</h1>
-    <p class="lede">Notes, projects and photographs, written from the top of the chalk.</p>
   </section>
 
   <footer>
     <div class="label">
-      <b>Seven Sisters, from the cliff path</b><br>
-      50.7466&deg; N, 0.1553&deg; E <span class="opt">&middot; Haven Brow, 77 m</span><br>
-      Wind <span id="wind">12</span> mph <span class="opt">&middot; Light Fl(2) W 20s</span>
+      <b>Seven Sisters, from the cliff path</b>
     </div>
     <div class="hint" id="hint">Run your cursor through the grass</div>
+    <div class="music">
+      <div class="player" id="player" hidden>
+        <iframe title="Someday We Will Dream About Today on Spotify" data-src="https://open.spotify.com/embed/track/6uP0VxENeujP2hrFTXjodu?utm_source=generator&amp;theme=0" width="300" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+      <button class="tune" id="tune" type="button" aria-expanded="false" aria-controls="player">&#9834; <span>Someday We Will Dream About Today</span></button>
+    </div>
   </footer>
 </div>
 
@@ -154,7 +181,6 @@
   const hit = document.createElement('canvas').getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hintEl = document.getElementById('hint');
-  const windEl = document.getElementById('wind');
   if (matchMedia('(pointer: coarse)').matches) hintEl.textContent = 'Drag your finger through the grass';
 
   // ---------- helpers ----------
@@ -273,7 +299,7 @@
     // the crest of the near rise: low on the left, climbing to the right, bushy where it meets the sea
     g.crest = x => {
       const u = clamp(x / (W * 0.66), 0, 1), sm = u * u * (3 - 2 * u);
-      const base = x < W * 0.66 ? lerp(0.74, 0.568, sm) : 0.568 + 0.018 * (x - W * 0.66) / (W * 0.34);
+      const base = x < W * 0.66 ? lerp(0.70, 0.568, sm) : 0.568 + 0.018 * (x - W * 0.66) / (W * 0.34);
       return H * base + nA(x * 0.03 / S + 4) * H * 0.006 * clamp((x / W - 0.55) * 5, 0, 1);
     };
     const xe = g.edge[g.edge.length - 1][0];
@@ -532,37 +558,35 @@
     return c;
   }
 
-  // The middle of the down: a flat, sunlit top breaks over a shoulder and plunges steeply
-  // into the dip in front of you. Laid over the grass so the blades darken with the slope.
+  // The middle of the down: the clifftop rolls over a soft shoulder and runs down into the
+  // dip in front of you. The shading builds slowly and the brush marks lie along the
+  // contours, so it reads as a long natural slope, not a wall.
   function paintSlope() {
     const [c, x] = makeCanvas(); const g = G;
     const brk = px => {
       const u = clamp(px / (W * 0.46), 0, 1), sm = u * u * (3 - 2 * u);
-      const y = px < W * 0.46 ? 0.43 - 0.07 * sm : 0.36 + 0.9 * (px / W - 0.46);
-      return H * y + nA(px * 0.01 / S + 2) * H * 0.012;
+      const y = px < W * 0.46 ? 0.385 - 0.03 * sm : 0.355 + 0.9 * (px / W - 0.46);
+      return H * y + nA(px * 0.006 / S + 2) * H * 0.01;
     };
     x.save(); x.clip(g.land);
     const step = 3;
     for (let px = -10; px < W + 10; px += step) {
       const b = brk(px), cr = g.crest(px);
       if (cr - b < H * 0.02) continue;
-      const gr = x.createLinearGradient(0, b - H * 0.03, 0, cr);
-      const rim = Math.min(0.3, (H * 0.03) / (cr - b + H * 0.03));
-      gr.addColorStop(0, 'rgba(246,244,206,0)');
-      gr.addColorStop(rim * 0.6, 'rgba(246,244,206,0.2)');
-      gr.addColorStop(rim, 'rgba(60,76,40,0.02)');
-      gr.addColorStop(rim + (1 - rim) * 0.45, 'rgba(52,68,36,0.22)');
-      gr.addColorStop(rim + (1 - rim) * 0.88, 'rgba(38,52,30,0.32)');
-      gr.addColorStop(1, 'rgba(46,60,34,0.24)');
-      x.fillStyle = gr; x.fillRect(px, b - H * 0.03, step + 0.5, cr - b + H * 0.03);
+      const gr = x.createLinearGradient(0, b, 0, cr);
+      gr.addColorStop(0, 'rgba(52,68,36,0)');
+      gr.addColorStop(0.5, 'rgba(52,68,36,0.06)');
+      gr.addColorStop(0.85, 'rgba(46,62,34,0.15)');
+      gr.addColorStop(1, 'rgba(46,62,34,0.18)');
+      x.fillStyle = gr; x.fillRect(px, b, step + 0.5, cr - b);
     }
-    // brush marks running down the fall line, so the eye reads the slope as steep
-    for (let i = 0; i < W * H * 0.006; i++) {
+    // marks lying along the slope's contours, tilted like the crest in front
+    for (let i = 0; i < W * H * 0.004; i++) {
       const px = rand(-10, W + 10), b = brk(px), cr = g.crest(px);
       if (cr - b < H * 0.02) continue;
-      const f = R(), py = lerp(b, cr, f), d = g.depth(py);
-      const light = R() < 0.3;
-      dab(x, px, py, jit(hex(light ? '#c9cf96' : '#3c4c28'), 6), light ? 0.12 * (1 - f) : 0.1 + 0.18 * f, lerp(8, 34, d) * S, lerp(2, 7, d) * S, 1.15 + rand(-0.25, 0.25), rand(-0.2, 0.2));
+      const f = Math.pow(R(), 0.8), py = lerp(b, cr, f), d = g.depth(py);
+      const light = R() < 0.35;
+      dab(x, px, py, jit(hex(light ? '#d4d8a4' : '#4a5c32'), 6), light ? 0.1 * (1 - f) : 0.05 + 0.1 * f, lerp(14, 50, d) * S, lerp(2, 6, d) * S, -0.12 + rand(-0.12, 0.12), rand(-0.15, 0.15));
     }
     x.restore();
     // leave the near rise in front untouched
@@ -644,7 +668,7 @@
   addEventListener('blur', () => { mouse.active = false; });
 
   // ---------- frame ----------
-  let env = 0.6, windShown = 12, windTimer = 0;
+  let env = 0.6;
   // Gusts roll through the grass from the front of the page toward the cliff top.
   // Phase runs on log(depth), so the bands bunch up with distance like real perspective.
   const windAt = (bl, t) => {
@@ -804,13 +828,6 @@
     }
     ctx.drawImage(slopeC, 0, 0, W, H);
 
-    windTimer -= dt;
-    if (windTimer <= 0) {
-      windTimer = 0.6;
-      const mph = 7 + 16 * env * (0.6 + 0.4 * Math.sin(W * 0.002 - t * 1.9));
-      windShown = Math.round(lerp(windShown, mph, 0.6));
-      windEl.textContent = windShown;
-    }
   }
 
   // ---------- setup ----------
@@ -847,7 +864,14 @@
   }
   function closePage() { if (location.hash) history.pushState(null, '', location.pathname + location.search); showPage(); }
   document.querySelectorAll('.sheet .close').forEach(b => b.addEventListener('click', closePage));
-  document.querySelector('.name').addEventListener('click', e => { e.preventDefault(); closePage(); });
+  // the song: the Spotify player loads only when asked for, then stays so it keeps playing
+  const tune = document.getElementById('tune'), player = document.getElementById('player');
+  tune.addEventListener('click', () => {
+    const f = player.querySelector('iframe');
+    if (!f.src) f.src = f.dataset.src;
+    player.hidden = !player.hidden;
+    tune.setAttribute('aria-expanded', String(!player.hidden));
+  });
   addEventListener('keydown', e => { if (e.key === 'Escape') closePage(); });
   addEventListener('hashchange', showPage);
   showPage();

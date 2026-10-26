@@ -197,12 +197,11 @@
     chalkLit: ['#fbf9f2', '#f5f3ea', '#fdf6e3', '#eef0ec'].map(hex),
     chalkShade: ['#cbd3e0', '#b7c1d4', '#d6dbe6', '#c2c6d8', '#aebbc9'].map(hex),
     trail: ['#d8cfb2', '#e3dcc6', '#cbbf9b', '#e8d9cf', '#d3cbb8'].map(hex),
-    flowers: ['#cc4a3c', '#e8c95a', '#f6f2e6', '#b9a2cf'].map(hex),
   };
 
   let W, H, DPR, S, G;
-  let skyC, cloudC, sceneC;
-  let buckets = [], flowers = [], shimmer = [], gulls = [], streaks = [], seeds = [], mists = [];
+  let skyC, cloudC, seaC, sceneC;
+  let buckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], seeds = [], mists = [];
 
   function makeCanvas() {
     const c = document.createElement('canvas');
@@ -286,16 +285,16 @@
     for (let i = M; i >= 0; i--) trail.lineTo(Rt[i][0], Rt[i][1]);
     trail.closePath(); g.trail = trail;
 
-    // lighthouse stands in the sea, clear of the foot of the cliff
-    const lh = H * 0.064, base = H * 0.712;
-    let clear = W * 0.74;
-    for (let i = 0; i < N; i++) {
-      const e = g.edge[i], f = g.foot[i];
-      for (const yy of [base - lh * 1.2, base]) {
-        if ((yy - e[1]) * (yy - f[1]) <= 0) clear = Math.max(clear, lerp(e[0], f[0], (yy - e[1]) / (f[1] - e[1] || 1)));
-      }
-    }
-    g.lh = { h: lh, x: Math.min(W - lh, Math.max(W * 0.7, clear + lh * 0.7)), base };
+    // a strip of sand and shingle along the foot; the lighthouse stands on it
+    g.beachW = k => g.fh[k] * 0.13;
+    g.k0 = Math.round(N * 0.12);
+    const beach = new Path2D(); beach.moveTo(g.foot[g.k0][0], g.foot[g.k0][1]);
+    for (let k = g.k0; k <= N; k++) beach.lineTo(g.foot[k][0], g.foot[k][1]);
+    for (let k = N; k >= g.k0; k--) beach.lineTo(g.foot[k][0] + g.beachW(k), g.foot[k][1] + g.beachW(k) * 0.22);
+    beach.closePath(); g.beach = beach;
+    const lk = Math.round(N * 0.48), lf = g.foot[lk], lbw = g.beachW(lk);
+    const lh = H * 0.064;
+    g.lh = { h: lh, x: Math.min(W - lh, lf[0] + lbw * 0.5), base: lf[1] + lbw * 0.12 };
     return g;
   }
 
@@ -331,9 +330,10 @@
   function paintLighthouse(x, lh) {
     const { x: cx, base, h } = lh;
     const bw = h * 0.27, tw = h * 0.19, towerTop = base - h * 0.74;
-    // rock ledge and surf around the base
-    for (let i = 0; i < 60; i++) dab(x, cx + rand(-bw * 1.5, bw * 1.5), base + rand(-h * 0.02, h * 0.05), jit(hex(R() < 0.5 ? '#5f6d6a' : '#7c8a83'), 8), rand(0.4, 0.7), rand(3, 9) * S, rand(2, 4) * S, rand(-0.3, 0.3));
-    for (let i = 0; i < 40; i++) dab(x, cx + rand(-bw * 2.2, bw * 2.2), base + rand(0, h * 0.09), jit(hex('#f4f8f4'), 4), rand(0.35, 0.7), rand(4, 12) * S, rand(1.2, 2.4) * S, rand(-0.1, 0.1));
+    // its shadow falls across the sand
+    x.fillStyle = 'rgba(96,90,72,0.28)';
+    x.beginPath(); x.ellipse(cx + bw * 0.9, base + h * 0.01, bw * 1.3, h * 0.03, -0.08, 0, Math.PI * 2); x.fill();
+    for (let i = 0; i < 20; i++) dab(x, cx + rand(-bw * 0.9, bw * 0.9), base + rand(-h * 0.01, h * 0.02), jit(hex('#a59a80'), 8), rand(0.4, 0.7), rand(2, 6) * S, rand(1.5, 3) * S, rand(-0.3, 0.3));
     const tower = new Path2D();
     tower.moveTo(cx - bw / 2, base); tower.lineTo(cx - tw / 2, towerTop); tower.lineTo(cx + tw / 2, towerTop); tower.lineTo(cx + bw / 2, base); tower.closePath();
     x.save(); x.clip(tower);
@@ -367,45 +367,68 @@
     x.fillStyle = 'rgba(70,58,50,0.9)'; x.beginPath(); x.arc(px, py - s * 0.9, s * 0.1, 0, Math.PI * 2); x.fill();
   }
 
+  function paintSea() {
+    const [c, x] = makeCanvas(); const g = G;
+    const sg = x.createLinearGradient(0, g.hz, 0, H);
+    sg.addColorStop(0, '#c9dad9'); sg.addColorStop(0.06, '#a4c5c1'); sg.addColorStop(0.45, '#6ea3a1'); sg.addColorStop(1, '#3f7a7e');
+    x.fillStyle = sg; x.fillRect(0, g.hz, W, H - g.hz);
+    // long, flat strokes: the sea's surface lies flat, so its marks do too
+    paint(x, null, W * H * 0.004, [0, g.hz, W, H], (px, py) => {
+      const d = (py - g.hz) / (H - g.hz);
+      return { col: jit(mix(P.seaHaze, pick(P.seaDabs), clamp(d * 3, 0, 1)), 4), a: rand(0.1, 0.22), len: lerp(12, 90, d) * S * rand(0.6, 1.3), w: lerp(1, 5, d) * S, ang: rand(-0.03, 0.03) };
+    });
+    // turquoise shallows over the chalk seabed along the foot of the cliff
+    const N = g.edge.length - 1;
+    for (let k = g.k0; k <= N; k++) {
+      const ft = g.foot[k], bw = g.beachW(k), s = 0.3 + g.t[k] * 1.4;
+      for (let j = 0; j < 5; j++) {
+        const u = rand(0.8, 2.6);
+        dab(x, ft[0] + bw * u, ft[1] + bw * u * 0.22 + rand(-2, 2) * s, jit(hex('#8fcdc0'), 6), rand(0.12, 0.28) * (2.8 - u) / 2, rand(10, 30) * S * s, rand(3, 7) * S * s, rand(-0.06, 0.06));
+      }
+    }
+    for (let i = 0; i < W * 0.3; i++) dab(x, rand(0, W), g.hz + rand(-H * 0.006, H * 0.008), jit(hex('#e3ece9'), 4), rand(0.15, 0.3), rand(20, 70) * S, rand(1.5, 4) * S, rand(-0.02, 0.02));
+    return c;
+  }
+
   function paintScene() {
     const [c, x] = makeCanvas(); const g = G;
     const N = g.edge.length - 1;
 
-    // sea: hazy at the horizon, deep teal far below you
-    const sg = x.createLinearGradient(0, g.hz, 0, H);
-    sg.addColorStop(0, rgba(P.seaHaze, 1)); sg.addColorStop(0.15, rgba(P.seaMid, 1)); sg.addColorStop(1, rgba(P.seaDeep, 1));
-    x.fillStyle = sg; x.fillRect(0, g.hz, W, H - g.hz);
-    paint(x, null, W * H * 0.009, [0, g.hz, W, H], (px, py) => {
-      const d = (py - g.hz) / (H - g.hz);
-      return { col: jit(mix(P.seaHaze, pick(P.seaDabs), clamp(d * 3, 0, 1)), 5), a: rand(0.25, 0.5), len: lerp(5, 30, d) * S * rand(0.6, 1.3), w: lerp(1.5, 6, d) * S, ang: rand(-0.12, 0.12), bend: rand(-0.3, 0.3) };
-    });
-    for (let i = 0; i < W * 0.3; i++) dab(x, rand(0, W), g.hz + rand(-H * 0.008, H * 0.01), jit(hex('#e6eeea'), 4), rand(0.2, 0.4), rand(14, 50) * S, rand(2, 5) * S, rand(-0.03, 0.03));
-
-    // wave-cut platform and surf along the foot of the cliff
-    for (let k = 0; k <= N; k++) {
-      const ft = g.foot[k], s = 0.3 + g.t[k] * 1.4;
-      for (let j = 0; j < 5; j++) dab(x, ft[0] + rand(0, g.fh[k] * 0.25), ft[1] + rand(-2, 4) * s, jit(hex(R() < 0.5 ? '#6f8580' : '#8d9e95'), 8), rand(0.35, 0.6), rand(4, 12) * S * s, rand(2, 4) * S * s, rand(-0.2, 0.2));
-      for (let j = 0; j < 3; j++) dab(x, ft[0] + rand(g.fh[k] * 0.08, g.fh[k] * 0.4), ft[1] + rand(1, 7) * s, jit(hex('#f2f7f3'), 3), rand(0.35, 0.7), rand(6, 18) * S * s, rand(1.2, 3) * S * s, rand(-0.25, 0.25));
+    // chalk face, modelled in vertical flutes: ridges catch the light, gullies and
+    // the bay (which turns away from the sun) fall into cool shadow, darkening
+    // toward the wet base, with a dark band under the overhanging turf
+    const lit = hex('#f8f6ef'), shade = hex('#c4cad4'), deep = hex('#a2abb6'), wet = hex('#9aa49c');
+    const faceTone = k => {
+      const flute = 0.5 + 0.5 * nB(k * 0.55 + 4);
+      const turn = clamp((g.t[k] - 0.5) / 0.25, 0, 1);
+      return clamp(0.04 + flute * flute * 0.5 + turn * 0.25, 0, 1);
+    };
+    for (let k = 0; k < N; k++) {
+      const e0 = g.edge[k], e1 = g.edge[k + 1], f0 = g.foot[k], f1 = g.foot[k + 1];
+      const s = faceTone(k);
+      const top = mix(lit, shade, s), bottom = mix(mix(lit, deep, clamp(s + 0.15, 0, 1)), wet, 0.25);
+      const gr = x.createLinearGradient(e0[0], e0[1], f0[0], f0[1]);
+      gr.addColorStop(0, rgba(mix(top, deep, 0.55), 1));
+      gr.addColorStop(0.07, rgba(top, 1));
+      gr.addColorStop(0.7, rgba(mix(top, bottom, 0.5), 1));
+      gr.addColorStop(1, rgba(bottom, 1));
+      x.fillStyle = gr;
+      x.beginPath(); x.moveTo(e0[0] - 0.5, e0[1]); x.lineTo(e1[0] + 0.8, e1[1]); x.lineTo(f1[0] + 0.8, f1[1]); x.lineTo(f0[0] - 0.5, f0[1]); x.closePath(); x.fill();
     }
-
-    paintLighthouse(x, g.lh);
-
-    // chalk face: lit whites on the headland, cool lilac-blue shadow in the bay
-    x.fillStyle = '#eceee9'; x.fill(g.chalk);
-    for (let i = 0; i < W * H * 0.016; i++) {
+    // brush texture following the flutes
+    for (let i = 0; i < W * H * 0.008; i++) {
       const k = (R() * N) | 0, f = R();
-      const e = g.edge[k], ft = g.foot[k], t = g.t[k];
+      const e = g.edge[k], ft = g.foot[k];
       const px = lerp(e[0], ft[0], f) + rand(-2, 2) * S, py = lerp(e[1], ft[1], f);
-      const flute = nB(k * 0.45) > 0.1;
-      const shadow = clamp((t > 0.55 ? 0.55 : 0.1) + (flute ? 0.3 : 0) + f * 0.25, 0, 1);
-      const col = R() < shadow ? pick(P.chalkShade) : pick(P.chalkLit);
+      const base = mix(mix(lit, shade, faceTone(k)), deep, f * 0.35);
+      const col = R() < 0.7 ? mix(base, lit, 0.45) : mix(base, deep, 0.2);
       const scale = 0.35 + g.fh[k] / H * 3.5;
-      dab(x, px, py, jit(col, 4), rand(0.35, 0.7), rand(4, 14) * S * scale, rand(1.5, 4) * S * scale, Math.PI / 2 + rand(-0.12, 0.12));
+      dab(x, px, py, jit(col, 3), rand(0.12, 0.28), rand(5, 16) * S * scale, rand(1.2, 3) * S * scale, Math.PI / 2 + rand(-0.08, 0.08));
     }
     // flint bands and a dark wet base line
     for (let b = 1; b <= 6; b++) {
       const f = b / 7 + rand(-0.02, 0.02);
-      x.strokeStyle = 'rgba(120,128,148,0.32)'; x.lineWidth = 0.9 * S;
+      x.strokeStyle = 'rgba(110,116,130,0.22)'; x.lineWidth = 0.9 * S;
       x.beginPath();
       for (let k = 4; k <= N; k++) {
         const e = g.edge[k], ft = g.foot[k];
@@ -418,6 +441,19 @@
       const ft = g.foot[k], s = 0.3 + g.t[k] * 1.4;
       dab(x, ft[0], ft[1] - 2 * s, jit(hex('#8b9590'), 6), 0.45, rand(4, 9) * S * s, rand(2, 4) * S * s, rand(-0.3, 0.3));
     }
+
+    // the beach
+    x.fillStyle = '#d5c9a8'; x.fill(g.beach);
+    for (let k = g.k0; k <= N; k++) {
+      const ft = g.foot[k], bw = g.beachW(k), s = 0.3 + g.t[k] * 1.4;
+      for (let j = 0; j < 6; j++) {
+        const u = R();
+        const col = u > 0.75 ? hex('#ab9f84') : pick(['#dcd0b0', '#e6dbbe', '#cbbf9e', '#d2c7ad'].map(hex));
+        dab(x, ft[0] + u * bw, ft[1] + u * bw * 0.22 + rand(-1, 1) * s, jit(col, 5), rand(0.4, 0.75), rand(3, 10) * S * s, rand(1.5, 3.5) * S * s, rand(-0.15, 0.15));
+      }
+      if (R() < 0.35) dab(x, ft[0] + rand(0, bw * 0.3), ft[1] - 1 * s, jit(hex('#7b8079'), 8), 0.6, rand(2, 6) * S * s, rand(2, 4) * S * s, rand(0, 3));
+    }
+    paintLighthouse(x, g.lh);
 
     // the down: one continuous clifftop, hazy far away, rich near you
     const lg = x.createLinearGradient(0, H * 0.33, 0, H);
@@ -437,7 +473,7 @@
       const k = (rand(0.35, 1) * N) | 0, p = g.edge[k], t = g.t[k];
       const px = p[0] - rand(0, W * 0.06) * t, py = p[1] + rand(-H * 0.01, H * 0.03) * t;
       if (!hit.isPointInPath(g.land, px, py)) continue;
-      const col = R() < 0.08 ? hex('#d8c45a') : pick(P.scrub);
+      const col = pick(P.scrub);
       dab(x, px, py, jit(col, 6), rand(0.4, 0.7), rand(3, 9) * S * t * 1.5, rand(3, 8) * S * t * 1.5, rand(0, 3), 0.4);
     }
     // grass lip curling over the edge
@@ -453,11 +489,11 @@
       return { col: jit(mix(col, P.haze, (1 - d) * 0.35), 6), a: rand(0.4, 0.75), len: big * S, w: big * 0.3 * S + 1, ang: rand(-0.4, 0.4), bend: rand(-0.3, 0.3) };
     });
     // chalk flecks
-    for (let i = 0; i < W * H * 0.0012; i++) {
+    for (let i = 0; i < W * H * 0.0004; i++) {
       const px = rand(-10, W * 0.75), py = rand(H * 0.48, H);
       if (!hit.isPointInPath(g.land, px, py)) continue;
       const d = g.depth(py);
-      dab(x, px, py, jit(hex('#ece6d4'), 8), rand(0.35, 0.7), rand(1, 4) * S * (0.3 + d), rand(1, 3) * S * (0.3 + d), rand(-0.5, 0.5));
+      dab(x, px, py, jit(hex('#cfc9b4'), 8), rand(0.25, 0.5), rand(1, 3) * S * (0.3 + d), rand(0.8, 2) * S * (0.3 + d), rand(-0.5, 0.5));
     }
 
     // rope fence along the edge, like the cliff path
@@ -489,7 +525,6 @@
   // ---------- living things ----------
   function makeBlades() {
     const g = G, all = [];
-    flowers = [];
     const n = clamp(Math.round(W * H / 135), 1600, 10000);
     let tries = 0;
     for (let i = 0; i < n && tries < n * 4; tries++) {
@@ -499,9 +534,8 @@
       if (hit.isPointInPath(g.trail, x, y) && R() < 0.85) continue;
       const d = g.depth(y);
       const band = d < 0.3 ? 0 : d < 0.55 ? 1 : d < 0.8 ? 2 : 3;
-      const bl = { x, y, d, h: lerp(3, 90, Math.pow(d, 1.35)) * S * rand(0.55, 1.25), w: lerp(0.8, 5.8, d) * S * rand(0.7, 1.2), ci: (R() * P.grass.length) | 0, band, b: 0, v: 0, ph: R() * 6.28, flex: rand(0.7, 1.25), tx: x, ty: y };
+      const bl = { x, y, d, h: lerp(3, 90, Math.pow(d, 1.35)) * S * rand(0.55, 1.25), w: lerp(0.8, 5.8, d) * S * rand(0.7, 1.2), ci: (R() * P.grass.length) | 0, band, b: 0, v: 0, ph: R() * 6.28, flex: rand(0.7, 1.25), wp: Math.log(d + 0.08) * 5.5 };
       all.push(bl);
-      if (d > 0.3 && R() < 0.035) flowers.push({ bl, ci: (R() * P.flowers.length) | 0 });
       i++;
     }
     const hazeFor = [0.4, 0.15, 0.03, 0], darkFor = [0, 0, 0.05, 0.16];
@@ -518,26 +552,28 @@
 
   function makeAmbient() {
     const g = G;
-    shimmer = [];
-    for (let i = 0, tries = 0; i < 200 && tries < 4000; tries++) {
+    glints = [];
+    for (let i = 0, tries = 0; i < 140 && tries < 4000; tries++) {
       const x = rand(0, W), y = rand(g.hz + 3, H);
       if (hit.isPointInPath(g.land, x, y) || hit.isPointInPath(g.chalk, x, y)) continue;
-      if (Math.abs(x - g.lh.x) < g.lh.h * 0.4 && y < g.lh.base + 4 && y > g.lh.base - g.lh.h * 1.3) continue;
       const d = (y - g.hz) / (H - g.hz);
-      shimmer.push({ x, y, len: lerp(5, 34, d) * S * rand(0.6, 1.4), w: lerp(1, 3, d) * S, ph: R() * 6.28, sp: rand(0.5, 1.3) });
+      glints.push({ x, y, len: lerp(5, 30, d) * S * rand(0.6, 1.4), w: lerp(0.8, 2.4, d) * S, ph: R() * 6.28, sp: rand(0.6, 1.4) });
       i++;
     }
-    for (let k = 0; k < g.foot.length; k += 3) {
-      const ft = g.foot[k], s = 0.3 + g.t[k] * 1.4;
-      shimmer.push({ x: ft[0] + g.fh[k] * 0.2, y: ft[1] + 4 * s, len: rand(8, 20) * S * s, w: 1.8 * S * s, ph: k * 0.4, sp: 1.1, foam: true });
+    // surf washing up the beach, sweeping along the shore
+    surf = [];
+    for (let k = g.k0; k < g.foot.length; k += 2) {
+      const ft = g.foot[k], bw = g.beachW(k), s = 0.3 + g.t[k] * 1.4;
+      surf.push({ x: ft[0] + bw, y: ft[1] + bw * 0.22, run: bw * 0.7, len: rand(8, 18) * S * s, w: rand(1.4, 2.4) * S * s, k });
     }
-    for (let i = 0; i < 12; i++) shimmer.push({ x: g.lh.x + rand(-g.lh.h * 0.6, g.lh.h * 0.6), y: g.lh.base + rand(0, g.lh.h * 0.08), len: rand(5, 12) * S, w: 1.5 * S, ph: R() * 6.28, sp: rand(1.5, 2.5), foam: true });
-    // one gull up in the sky, two gliding over the sea below you
-    gulls = [
-      { x: rand(0, W), y: H * 0.18, sp: 18 * S, ph: 0, fr: 2.6, s: 9 * S, lo: 0.12, hi: 0.26 },
-      { x: rand(W * 0.6, W), y: H * 0.62, sp: 14 * S, ph: 2, fr: 2.1, s: 7 * S, lo: 0.55, hi: 0.68 },
-      { x: rand(W * 0.7, W), y: H * 0.8, sp: 22 * S, ph: 4, fr: 3, s: 9 * S, lo: 0.74, hi: 0.9 },
-    ];
+    // rows of swell, packed tighter toward the horizon
+    waveRows = [];
+    const rows = 48;
+    for (let i = 0; i < rows; i++) {
+      const d = Math.pow((i + 0.5) / rows, 1.7), dn = Math.pow((i + 1.5) / rows, 1.7);
+      waveRows.push({ i, y: g.hz + d * (H - g.hz), gap: (dn - d) * (H - g.hz), sp: lerp(26, 170, d) * S, amp: lerp(0.4, 4.5, d) * S, lw: lerp(0.6, 2.6, d) * S, v: lerp(3, 30, d) * S, a: lerp(0.18, 0.4, d), ph: R() * 1000 });
+    }
+    gulls = [0, 1, 2, 3].map(() => ({ x: rand(0, W), y: H * rand(0.08, 0.28), sp: rand(14, 24) * S, ph: R() * 6.28, fr: rand(2.4, 3.2), s: rand(8, 12) * S, lo: 0.08, hi: 0.28 }));
     mists = [0, 1, 2, 3].map(() => ({ x: rand(0, W), y: rand(g.hz - H * 0.015, H * 0.43), rx: rand(180, 380) * S, ry: rand(14, 30) * S, sp: rand(4, 10) * S }));
     streaks = [0, 1, 2, 3, 4, 5].map(() => newStreak(true));
     seeds = Array.from({ length: 24 }, () => ({ x: rand(0, W), y: H * rand(0.45, 0.98), r: rand(1, 2.2) * S, ph: R() * 6.28 }));
@@ -566,11 +602,34 @@
 
   // ---------- frame ----------
   let env = 0.6, windShown = 12, windTimer = 0;
-  const windAt = (x, y, t) => {
-    const g = 0.5 + 0.5 * Math.sin(x * 0.0045 - t * 1.9 + y * 0.002);
-    const wave = Math.sin(x * 0.016 - t * 3.4 + y * 0.03);
-    return 0.1 + env * (0.32 * g * g + 0.07 * wave);
+  // Gusts roll through the grass from the front of the page toward the cliff top.
+  // Phase runs on log(depth), so the bands bunch up with distance like real perspective.
+  const windAt = (bl, t) => {
+    const g = 0.5 + 0.5 * Math.sin(bl.wp + t * 2.0 + bl.x * 0.0015);
+    const wave = Math.sin(bl.wp * 2.3 + t * 3.6 + bl.x * 0.004);
+    return 0.1 + env * (0.34 * g * g + 0.07 * wave);
   };
+  const hash = (n, i) => { const v = Math.sin(n * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
+
+  function drawWaves(t) {
+    for (const r of waveRows) {
+      const shift = (reduce ? 0 : t * r.v) + r.ph;        // swell travels left, in toward the cliffs
+      const n0 = Math.floor((shift - r.sp) / r.sp), n1 = Math.ceil((shift + W + r.sp) / r.sp);
+      const hl = new Path2D(), tr = new Path2D();
+      for (let n = n0; n <= n1; n++) {
+        const h = hash(n, r.i); if (h < 0.2) continue;
+        const len = r.sp * (0.35 + 0.45 * h);
+        const x0 = n * r.sp - shift + (h - 0.5) * r.sp * 0.5;
+        const bob = reduce ? 0 : Math.sin(t * 1.3 + n * 1.7 + r.i * 0.6);
+        const y = r.y + (hash(n + 31, r.i) - 0.5) * r.gap * 0.8 + bob * r.amp * 0.5;
+        const lift = r.amp * (0.7 + 0.5 * bob);
+        tr.moveTo(x0, y + r.amp); tr.quadraticCurveTo(x0 + len / 2, y + r.amp * 1.9, x0 + len, y + r.amp);
+        hl.moveTo(x0, y); hl.quadraticCurveTo(x0 + len / 2, y - lift, x0 + len, y);
+      }
+      ctx.lineWidth = r.lw * 1.5; ctx.strokeStyle = `rgba(36,88,94,${r.a * 0.75})`; ctx.stroke(tr);
+      ctx.lineWidth = r.lw; ctx.strokeStyle = `rgba(222,238,234,${r.a})`; ctx.stroke(hl);
+    }
+  }
 
   function render(t, dt) {
     const g = G;
@@ -580,17 +639,24 @@
     ctx.drawImage(skyC, 0, 0, W, H);
     const co = reduce ? 0 : (t * 24 * S) % W;
     ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H);
+    ctx.drawImage(seaC, 0, 0, W, H);
+    ctx.lineCap = 'round';
+    drawWaves(t);
+    for (const s of glints) {
+      const a = Math.pow(Math.max(0, Math.sin(t * s.sp + s.ph)), 4) * 0.45;
+      if (a < 0.02) continue;
+      ctx.strokeStyle = `rgba(240,248,244,${a})`; ctx.lineWidth = s.w;
+      ctx.beginPath(); ctx.moveTo(s.x - s.len / 2, s.y); ctx.lineTo(s.x + s.len / 2, s.y); ctx.stroke();
+    }
     ctx.drawImage(sceneC, 0, 0, W, H);
 
-    // sea glints and surf
-    ctx.lineCap = 'round';
-    for (const s of shimmer) {
-      const a = Math.pow(Math.max(0, Math.sin(t * s.sp + s.ph)), 3) * (s.foam ? 0.7 : 0.38);
-      if (a < 0.02) continue;
-      ctx.strokeStyle = s.foam ? `rgba(246,250,246,${a})` : `rgba(226,240,236,${a})`;
-      ctx.lineWidth = s.w;
-      const dx = s.foam ? Math.sin(t * s.sp + s.ph) * 3 * S : 0;
-      ctx.beginPath(); ctx.moveTo(s.x - s.len / 2 + dx, s.y); ctx.lineTo(s.x + s.len / 2 + dx, s.y); ctx.stroke();
+    // surf runs up the sand and slides back, sweeping along the shore
+    for (const s of surf) {
+      const p = 0.5 + 0.5 * Math.sin((reduce ? 0 : t) * 0.9 - s.k * 0.16);
+      const a = 0.25 + 0.55 * p * p;
+      const dx = -s.run * p * p;
+      ctx.strokeStyle = `rgba(248,251,248,${a})`; ctx.lineWidth = s.w;
+      ctx.beginPath(); ctx.moveTo(s.x + dx - s.len / 2, s.y + dx * 0.22); ctx.lineTo(s.x + dx + s.len / 2, s.y + dx * 0.22 + s.len * 0.1); ctx.stroke();
     }
 
     // lighthouse character: two flashes every twenty seconds
@@ -604,9 +670,9 @@
     ctx.strokeStyle = 'rgba(58,66,70,0.75)';
     for (const b of gulls) {
       if (!reduce) { b.x += (b.sp + env * 20 * S) * dt; if (b.x > W + 30) { b.x = -30; b.y = H * rand(b.lo, b.hi); } }
-      // bursts of flapping, then a glide on the wind
+      // steady flapping, with the odd short glide
       const burst = 0.5 + 0.5 * Math.sin(t * 0.7 + b.ph * 3);
-      const f = Math.sin(t * b.fr * 3.2 + b.ph) * (burst > 0.35 ? 1 : 0.15);
+      const f = Math.sin(t * b.fr * 3.2 + b.ph) * (burst > 0.15 ? 1 : 0.2);
       const by = b.y + Math.sin(t * 0.6 + b.ph) * 6 * S - f * b.s * 0.12, s = b.s;
       const tipY = by - s * 0.75 * f, elbowY = by - s * 0.35 * (0.4 + f * 0.8);
       ctx.lineWidth = 1.6 * S;
@@ -656,24 +722,17 @@
             force = (dx >= 0 ? 1 : -1) * f * 75 + mvx * f * 0.05;
           }
         }
-        const target = windAt(bl.x, bl.y, t) * bl.flex * (0.6 + 0.4 * bl.d) + 0.05 * Math.sin(t * 5 + bl.ph) * env;
+        const target = windAt(bl, t) * bl.flex * (0.6 + 0.4 * bl.d) + 0.05 * Math.sin(t * 5 + bl.ph) * env;
         bl.v += (55 * (target - bl.b) - 7 * bl.v + force) * dt;
         bl.b = clamp(bl.b + bl.v * dt, -1.3, 1.3);
         const a = bl.b, h = bl.h, w = bl.w;
         const tx = bl.x + Math.sin(a) * h, ty = bl.y - Math.cos(a) * h;
         const cx = bl.x + Math.sin(a * 0.45) * h * 0.55, cy = bl.y - Math.cos(a * 0.45) * h * 0.55;
-        bl.tx = tx; bl.ty = ty;
         ctx.moveTo(bl.x - w / 2, bl.y);
         ctx.quadraticCurveTo(cx - w * 0.3, cy, tx, ty);
         ctx.quadraticCurveTo(cx + w * 0.3, cy, bl.x + w / 2, bl.y);
       }
       ctx.fill();
-    }
-    // wildflowers riding on their stems
-    for (const f of flowers) {
-      ctx.fillStyle = rgba(P.flowers[f.ci], 0.92);
-      const r = Math.max(1.2, f.bl.w * 0.85);
-      ctx.beginPath(); ctx.ellipse(f.bl.tx, f.bl.ty, r * 1.2, r, f.bl.b, 0, Math.PI * 2); ctx.fill();
     }
 
     if (!reduce) {
@@ -711,7 +770,7 @@
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     R = rng(7);
     G = buildGeo();
-    skyC = paintSky(); cloudC = paintClouds(); sceneC = paintScene();
+    skyC = paintSky(); cloudC = paintClouds(); seaC = paintSea(); sceneC = paintScene();
     makeBlades(); makeAmbient();
   }
 

@@ -5,5 +5,10 @@
   // Static site: everything in ./public is served as-is, no Worker script needed.
   "assets": {
     "directory": "./public"
-  }
+  },
+  // Serve the site on the apex and www. Requires cindynhi.com to be a zone on this Cloudflare account.
+  "routes": [
+    { "pattern": "cindynhi.com", "custom_domain": true },
+    { "pattern": "www.cindynhi.com", "custom_domain": true }
+  ]
 }

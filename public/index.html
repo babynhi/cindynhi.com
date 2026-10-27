@@ -70,12 +70,10 @@
   .lake-copy h2 { margin: 0; font-weight: 300; font-size: clamp(2.9rem, 6.6vw, 5.8rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; }
   .lake-copy p { margin: 0; font-style: italic; font-size: clamp(1.3rem, 2.4vw, 2rem); color: var(--lighthouse); }
   /* Cindy riding her cow in the meadow: click her for the About pop-up */
-  .rider { position: fixed; left: 0; top: 0; z-index: 2; width: clamp(96px, 11vw, 160px); padding: 0; border: 0; background: none; cursor: pointer; visibility: hidden; will-change: transform; }
-  .rider svg { display: block; width: 100%; height: auto; animation: amble 1.6s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 6px 6px rgba(40, 54, 34, 0.25)); }
-  .rider:hover svg { animation-duration: .7s; }
-  .rider .hi { position: absolute; top: -14px; left: 70%; padding: 3px 10px; border-radius: 999px; background: #fffdf8; color: var(--ink); font: italic 400 0.95rem var(--display); box-shadow: 0 4px 12px rgba(30, 44, 40, 0.2); animation: bob 2.4s ease-in-out infinite; }
+  .rider { position: fixed; left: 0; top: 0; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; visibility: hidden; will-change: transform; }
+  .rider .hi { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; white-space: nowrap; color: var(--chalk); font: italic 400 1rem var(--display); text-shadow: 0 1px 8px var(--grass-shadow), 0 0 2px rgba(30, 40, 30, 0.4); opacity: .85; animation: bob 3s ease-in-out infinite; transition: opacity .3s; }
+  .rider:hover .hi { opacity: 1; }
   .rider:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 4px; border-radius: 12px; }
-  @keyframes amble { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-1.5deg); } }
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
   /* the About pop-up: a small cloud with little charms around it that are links */
@@ -98,18 +96,21 @@
   .charm.balloon { right: -10%; top: -36%; width: clamp(66px, 19%, 86px); animation: float 4s ease-in-out infinite; }
   .charm.bunnies { left: 50%; bottom: -16%; transform: translateX(-50%); grid-template-columns: auto auto; column-gap: 10px; align-items: end; }
   .charm.bunnies span { grid-column: 1 / -1; justify-self: center; margin-top: 2px; }
-  .charm.bunnies svg { width: clamp(40px, 11vw, 52px); animation: hop 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+  .charm.bunnies canvas { width: clamp(40px, 11vw, 52px); aspect-ratio: 52 / 46; animation: hop 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
   .charm.bunnies .b2 { animation-delay: .35s; }
-  .charm svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .charm canvas { display: block; width: 100%; }
+  .charm.heart canvas { aspect-ratio: 84 / 78; }
+  .charm.balloon canvas { aspect-ratio: 86 / 140; }
   @keyframes beat { 0%, 100% { transform: scale(1) rotate(-6deg); } 50% { transform: scale(1.08) rotate(-2deg); } }
   @keyframes float { 0%, 100% { transform: translateY(0) rotate(4deg); } 50% { transform: translateY(-10px) rotate(-3deg); } }
   @keyframes hop { 0%, 100% { translate: 0 0; scale: 1.06 .92; } 35% { translate: 0 -16px; scale: .95 1.06; } 60% { translate: 0 -12px; scale: 1 1; } 85% { translate: 0 0; scale: 1.08 .9; } }
-  @media (prefers-reduced-motion: reduce) { .rider svg, .rider .hi, .charm, .charm svg, .cowpop { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .rider .hi, .charm, .charm canvas, .cowpop { animation: none !important; } }
   footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; color: var(--chalk); text-shadow: 0 1px 8px var(--grass-shadow); }
   .label { font-family: var(--mono); font-size: 0.7rem; line-height: 1.7; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   .label b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 0.95rem; letter-spacing: 0; }
   .music { display: grid; justify-items: end; gap: 10px; pointer-events: auto; margin-left: auto; }
-  .player iframe { display: block; border: 0; border-radius: 12px; box-shadow: 0 10px 30px rgba(30, 44, 40, 0.3); width: 256px; height: 144px; max-width: calc(100vw - 32px); }
+  /* the song plays from a YouTube player kept out of sight, so only the music is there */
+  .player:not(.failed) { position: fixed; left: -9999px; top: 0; width: 200px; height: 200px; overflow: hidden; opacity: 0; pointer-events: none; }
   .player .fallback { margin: 0; padding: 8px 14px; border-radius: 12px; background: rgba(40, 54, 44, 0.55); font-style: italic; }
   .player .fallback a { text-decoration: underline; }
   .tune {
@@ -156,70 +157,9 @@
   }
 </style>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <!-- a chubby little cow, side on, facing left -->
-    <symbol id="cow" viewBox="0 0 120 90">
-      <g stroke="#3b3431" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M101 42q13 4 10 20" fill="none"/>
-        <g fill="#fffdf8"><rect x="40" y="56" width="12" height="25" rx="6"/><rect x="56" y="58" width="12" height="23" rx="6"/><rect x="78" y="58" width="12" height="23" rx="6"/><rect x="93" y="56" width="12" height="25" rx="6"/></g>
-        <ellipse cx="72" cy="47" rx="35" ry="23" fill="#fffdf8"/>
-      </g>
-      <circle cx="111" cy="64" r="4" fill="#3b3431"/>
-      <g fill="#6d5e56"><rect x="41.2" y="75" width="9.6" height="4.8" rx="2"/><rect x="57.2" y="75" width="9.6" height="4.8" rx="2"/><rect x="79.2" y="75" width="9.6" height="4.8" rx="2"/><rect x="94.2" y="75" width="9.6" height="4.8" rx="2"/></g>
-      <path d="M60 27q15-5 20 7q-3 13-17 9q-9-5-3-16z" fill="#2f2a28"/><ellipse cx="94" cy="51" rx="8" ry="6.5" fill="#2f2a28"/><ellipse cx="66" cy="62" rx="6" ry="3.5" fill="#2f2a28"/>
-      <ellipse cx="82" cy="69" rx="6" ry="3.4" fill="#f5b5b0"/>
-      <use href="#cowhead" x="-1" y="6" width="62" height="58"/>
-    </symbol>
-    <!-- the head on its own, facing you -->
-    <symbol id="cowhead" viewBox="0 0 60 56">
-      <path d="M18 14q-3-8 2-11M42 14q3-8-2-11" stroke="#e7d6b2" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <g stroke="#3b3431" stroke-width="2.2" stroke-linejoin="round">
-        <ellipse cx="9" cy="22" rx="9" ry="5" transform="rotate(-22 9 22)" fill="#fffdf8"/>
-        <ellipse cx="51" cy="22" rx="9" ry="5" transform="rotate(22 51 22)" fill="#fffdf8"/>
-        <ellipse cx="30" cy="28" rx="20" ry="18" fill="#fffdf8"/>
-      </g>
-      <ellipse cx="9" cy="22" rx="4.5" ry="2" transform="rotate(-22 9 22)" fill="#f6b6b8"/><ellipse cx="51" cy="22" rx="4.5" ry="2" transform="rotate(22 51 22)" fill="#f6b6b8"/>
-      <path d="M34 11q11 1 14 12q-6 6-13 0z" fill="#2f2a28"/>
-      <ellipse cx="30" cy="39" rx="15" ry="9.5" fill="#f8c3bd" stroke="#3b3431" stroke-width="2.2"/>
-      <ellipse cx="24.5" cy="39" rx="2" ry="2.6" fill="#b5716b"/><ellipse cx="35.5" cy="39" rx="2" ry="2.6" fill="#b5716b"/>
-      <circle cx="22" cy="26" r="2.8" fill="#2b2523"/><circle cx="38" cy="26" r="2.8" fill="#2b2523"/><circle cx="23" cy="25" r=".9" fill="#fff"/><circle cx="39" cy="25" r=".9" fill="#fff"/>
-      <ellipse cx="14" cy="32" rx="3.6" ry="2.2" fill="#f6a9b1" opacity=".75"/><ellipse cx="46" cy="32" rx="3.6" ry="2.2" fill="#f6a9b1" opacity=".75"/>
-    </symbol>
-    <!-- Cindy: black hair in a low ponytail, black windbreaker and track pants, backpack, smiling down -->
-    <symbol id="cindy" viewBox="0 0 60 80">
-      <path d="M41 15q8 7 3 19" stroke="#151517" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-      <rect x="35" y="29" width="13" height="20" rx="5" fill="#1d1d20"/>
-      <path d="M22 48q8 3 11 0l-2 22h-9z" fill="#1f1f22"/>
-      <path d="M28 50l-1.5 20" stroke="#ececec" stroke-width="1.3"/>
-      <ellipse cx="25" cy="72" rx="6.5" ry="3.6" fill="#f4f4f2" stroke="#1a1a1c" stroke-width="1"/>
-      <path d="M17 30q13-7 26 0l3 21q-16 5-32 0z" fill="#27272b" stroke="#141416" stroke-width="1.4" stroke-linejoin="round"/>
-      <path d="M30 27v24" stroke="#4b4b52" stroke-width="1"/>
-      <path d="M18 33q-4 9 3 16" stroke="#222226" stroke-width="6" stroke-linecap="round" fill="none"/>
-      <rect x="27" y="21" width="6" height="7" fill="#efcdb8"/>
-      <circle cx="30" cy="15" r="12" fill="#f6dccb"/>
-      <path d="M17.5 17q-1-16 12.5-16q14 0 12.5 16q-3-8-9-9.5q-6 5-16 9.5z" fill="#151517"/>
-      <path d="M18.5 13q-2.5 8 1 13" stroke="#151517" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-      <path d="M23 17.5q2.5 2 5 0M32 17.5q2.5 2 5 0" stroke="#2a2220" stroke-width="1.3" stroke-linecap="round" fill="none"/>
-      <ellipse cx="22" cy="21" rx="2.6" ry="1.5" fill="#f3a6a8" opacity=".7"/><ellipse cx="38" cy="21" rx="2.6" ry="1.5" fill="#f3a6a8" opacity=".7"/>
-      <path d="M28 22.5q2 1.6 4 0" stroke="#b46a5f" stroke-width="1.1" stroke-linecap="round" fill="none"/>
-    </symbol>
-    <symbol id="bunny" viewBox="0 0 50 44">
-      <g stroke="#3b3431" stroke-width="1.8" stroke-linejoin="round">
-        <ellipse cx="14" cy="9" rx="3.6" ry="9" transform="rotate(-18 14 9)" fill="#fffdf8"/>
-        <ellipse cx="21" cy="8" rx="3.6" ry="9" transform="rotate(8 21 8)" fill="#fffdf8"/>
-        <circle cx="43" cy="28" r="4" fill="#fffdf8"/>
-        <ellipse cx="29" cy="30" rx="15" ry="11" fill="#fffdf8"/>
-        <circle cx="16" cy="23" r="9.5" fill="#fffdf8"/>
-      </g>
-      <ellipse cx="14" cy="9" rx="1.5" ry="6" transform="rotate(-18 14 9)" fill="#f6b6b8"/><ellipse cx="21" cy="8" rx="1.5" ry="6" transform="rotate(8 21 8)" fill="#f6b6b8"/>
-      <circle cx="12.5" cy="22" r="1.5" fill="#2b2523"/><ellipse cx="8.2" cy="25" rx="1.5" ry="1.1" fill="#f19aa6"/><ellipse cx="15" cy="27" rx="2.4" ry="1.4" fill="#f6a9b1" opacity=".7"/>
-    </symbol>
-  </defs>
-</svg>
 <canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at the Seven Sisters, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
 <div class="grain" id="grain"></div>
-<button class="rider" id="rider" type="button" aria-label="About me"><span class="hi" aria-hidden="true">hi!</span><svg viewBox="0 0 120 112" aria-hidden="true"><use href="#cow" x="0" y="22" width="120" height="90"/><use href="#cindy" x="43" y="1" width="51" height="68"/></svg></button>
+<button class="rider" id="rider" type="button" aria-label="About me"><span class="hi" aria-hidden="true">hi, it&rsquo;s me</span></button>
 <div class="track" aria-hidden="true"><div></div><div></div><div></div></div>
 <div class="dream"></div>
 <div class="haze"></div>
@@ -244,7 +184,7 @@
       <b>Seven Sisters, from the cliff path</b>
     </div>
     <div class="music">
-      <div class="player" id="player" hidden>
+      <div class="player" id="player">
         <div id="yt"></div>
       </div>
       <button class="tune" id="tune" type="button" aria-expanded="false" aria-controls="player"><b id="tune-icon">&#9834;</b> <span>Someday We Will Dream About Today</span></button>
@@ -259,9 +199,9 @@
     <h2 id="h-about">I&rsquo;m <em>Cindy</em>.</h2>
     <p>I&rsquo;m a first-year computer science student at Concordia University.</p>
   </div>
-  <a class="charm heart" href="https://www.linkedin.com/in/cindy-yennhi-nguyen/" target="_blank" rel="noopener"><svg viewBox="0 0 70 64" aria-hidden="true"><path d="M35 60C10 42 2 30 4 18C6 6 22 2 35 16C48 2 64 6 66 18C68 30 60 42 35 60Z" fill="#f9c5cf" stroke="#e58a9c" stroke-width="2.4"/><use href="#cowhead" x="16" y="13" width="38" height="36"/></svg><span>LinkedIn</span></a>
-  <a class="charm balloon" href="mailto:cinnhing@gmail.com"><svg viewBox="0 0 90 140" aria-hidden="true"><path d="M45 52q-8 20 2 46" stroke="#9a8f86" stroke-width="1.6" fill="none"/><ellipse cx="45" cy="28" rx="21" ry="25" fill="#f6a8b8" stroke="#d9788f" stroke-width="2"/><path d="M41 53l4 5 4-5z" fill="#d9788f"/><ellipse cx="37" cy="18" rx="5" ry="8" fill="#fff" opacity=".45" transform="rotate(20 37 18)"/><use href="#cow" x="8" y="86" width="74" height="55"/></svg><span>Email</span></a>
-  <a class="charm bunnies" href="https://github.com/babynhi" target="_blank" rel="noopener"><svg class="b1" viewBox="0 0 50 44" aria-hidden="true"><use href="#bunny"/></svg><svg class="b2" viewBox="0 0 50 44" aria-hidden="true"><use href="#bunny"/></svg><span>GitHub</span></a>
+  <a class="charm heart" href="https://www.linkedin.com/in/cindy-yennhi-nguyen/" target="_blank" rel="noopener"><canvas data-charm="heart" aria-hidden="true"></canvas><span>LinkedIn</span></a>
+  <a class="charm balloon" href="mailto:cinnhing@gmail.com"><canvas data-charm="balloon" aria-hidden="true"></canvas><span>Email</span></a>
+  <a class="charm bunnies" href="https://github.com/babynhi" target="_blank" rel="noopener"><canvas class="b1" data-charm="bunny" aria-hidden="true"></canvas><canvas class="b2" data-charm="bunny" aria-hidden="true"></canvas><span>GitHub</span></a>
 </article>
 
 <section class="lake-copy" id="lake-copy" aria-labelledby="h-work">
@@ -733,58 +673,176 @@
     a.gate = { x0: W * 0.2, x1: W * 0.37, base: H * 0.7, h: H * 0.075 };
     a.posts = [];
     for (let x = W * 0.44; x < W * 0.93; x += Math.max(W * rand(0.038, 0.05), 34 * S)) a.posts.push({ x: x + rand(-4, 4) * S, base: H * lerp(0.697, 0.672, (x / W - 0.44) / 0.5) + rand(-2, 2) * S, h: H * rand(0.05, 0.064), lean: rand(-0.06, 0.06) });
-    // cows grazing on the far side of the fence, all the same chubby black-and-white sort
+    // cows grazing on the far side of the fence: brown, black, white, and a black-and-white one
     const herd = [
-      [0.53, 0.616, -1], [0.6, 0.604, 1], [0.675, 0.622, -1], [0.775, 0.598, 1], [0.11, 0.626, 1], [0.415, 0.609, -1],
+      [0.53, 0.616, '#8e5a3a', null, -1], [0.595, 0.604, '#f2eee4', '#2d2926', 1], [0.665, 0.622, '#34302c', null, -1],
+      [0.765, 0.598, '#b07a50', null, 1], [0.11, 0.626, '#efeadf', null, 1], [0.415, 0.609, '#6f4630', null, -1],
     ];
-    a.cows = herd.map(([fx, fy, dir]) => {
+    a.cows = herd.map(([fx, fy, body, spot, dir]) => {
       const y = H * fy, d = g.depth(y);
-      return { x: W * fx, y, d, L: lerp(18, 70, d) * S * 1.35, dir, ph: R() * 20,
-        spots: [0, 1, 2].map(() => [rand(-0.35, 0.35), rand(-0.45, 0.2), rand(0.12, 0.2)]) };
+      return { x: W * fx, y, d, L: lerp(18, 70, d) * S * 1.35, body: hex(body), spot: spot && hex(spot), dir, ph: R() * 20,
+        spots: [0, 1, 2].map(() => [rand(-0.35, 0.35), rand(-0.3, 0.3), rand(0.1, 0.2)]) };
     });
+    // Cindy's own cow, standing in the foreground with her on its back
+    a.rider = makeBigCow(W * 0.58, H * 0.865, clamp(120 * S, 80, 160), -1, '#94603e', null);
+    a.rider.tufts = Array.from({ length: 26 }, () => ({ u: rand(-0.75, 0.75), h: rand(0.08, 0.2), lean: rand(-0.35, 0.35), col: pick(P.grass), ph: R() * 6 }));
     return a;
   }
 
-  // a chubby cow with its head down in the grass, now and then lifting it to look round
-  // and swishing its tail: the same cute cow as the one Cindy rides
-  function drawCow(c, t) {
-    const { x, y, L, dir } = c, h = L * 0.5, bx = x, by = y - L * 0.42;
+  // a cow with its head down in the grass, now and then lifting it to look around and swishing its tail
+  function drawCow(c, t, k = ctx) {
+    const { x, y, L, dir } = c, h = L * 0.44, bx = x, by = y - L * 0.47;
     const haze = Math.pow(1 - c.d, 2) * 0.45;
-    const white = rgba(mix(hex('#fffdf8'), P.haze, haze), 1), black = rgba(mix(hex('#2f2a28'), P.haze, haze), 1);
-    const line = rgba(mix(hex('#3b3431'), P.haze, haze + 0.15), 1), pink = rgba(mix(hex('#f8c3bd'), P.haze, haze), 1);
-    const lw = Math.max(0.8, L * 0.022);
-    const s = Math.sin(t * 0.21 + c.ph), up = reduce ? 0 : clamp((s - 0.72) / 0.18, 0, 1);
+    const body = mix(c.body, P.haze, haze), dark = mix(mix(c.body, hex('#2a231d'), 0.45), P.haze, haze);
+    const s = Math.sin(t * 0.21 + c.ph), up = c.lift != null ? c.lift : reduce ? 0 : clamp((s - 0.72) / 0.18, 0, 1);
     const chew = reduce ? 0 : Math.sin(t * 6 + c.ph) * 0.6 * (1 - up);
-    ctx.lineWidth = lw; ctx.strokeStyle = line; ctx.lineJoin = 'round';
+    // legs
+    k.fillStyle = rgba(dark, 1);
+    for (const f of [-0.34, -0.2, 0.2, 0.33]) k.fillRect(bx + f * L - L * 0.035, by + h * 0.2, L * 0.07, y - by - h * 0.2);
     // tail
-    const sw = reduce ? 0 : Math.sin(t * 1.6 + c.ph) * 0.35, tx = bx - dir * L * 0.48, ty = by - h * 0.2;
-    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - dir * L * 0.08, ty + L * 0.12, tx - dir * Math.sin(sw) * L * 0.16, ty + L * 0.3); ctx.stroke();
-    ctx.fillStyle = black; ctx.beginPath(); ctx.arc(tx - dir * Math.sin(sw) * L * 0.16, ty + L * 0.31, L * 0.035, 0, Math.PI * 2); ctx.fill();
-    // stubby legs with dark hooves
-    for (const f of [-0.3, -0.14, 0.16, 0.3]) {
-      ctx.fillStyle = white; ctx.beginPath(); ctx.roundRect(bx + f * L - L * 0.05, by, L * 0.1, y - by, L * 0.05); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = black; ctx.fillRect(bx + f * L - L * 0.045, y - L * 0.05, L * 0.09, L * 0.045);
+    const sw = reduce ? 0 : Math.sin(t * 1.6 + c.ph) * 0.35, tx = bx - dir * L * 0.5, ty = by - h * 0.3;
+    k.strokeStyle = rgba(dark, 1); k.lineWidth = Math.max(1, L * 0.025);
+    k.beginPath(); k.moveTo(tx, ty); k.quadraticCurveTo(tx - dir * L * 0.06, ty + L * 0.15, tx - dir * Math.sin(sw) * L * 0.2, ty + L * 0.36); k.stroke();
+    // body
+    k.save();
+    k.beginPath(); k.roundRect(bx - L / 2, by - h / 2, L, h, h * 0.45);
+    k.fillStyle = rgba(body, 1); k.fill(); k.clip();
+    if (c.spot) { k.fillStyle = rgba(mix(c.spot, P.haze, haze), 1); for (const [u, v, r] of c.spots) { k.beginPath(); k.ellipse(bx + u * L, by + v * h, r * L, r * L * 0.7, u, 0, Math.PI * 2); k.fill(); } }
+    const sh = k.createLinearGradient(0, by - h / 2, 0, by + h / 2);
+    sh.addColorStop(0, 'rgba(255,250,235,0.18)'); sh.addColorStop(0.55, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(40,32,24,0.3)');
+    k.fillStyle = sh; k.fillRect(bx - L, by - h, L * 2, h * 2);
+    k.restore();
+    // neck and head: down in the grass, or raised
+    const fx = bx + dir * L * 0.42, fy = by - h * 0.1;
+    const hx = lerp(fx + dir * L * 0.16, fx + dir * L * 0.22, up), hy = lerp(y - L * 0.1 + chew * 0.6, by - h * 0.55, up);
+    k.strokeStyle = rgba(body, 1); k.lineWidth = h * 0.55; k.lineCap = 'round';
+    k.beginPath(); k.moveTo(fx - dir * L * 0.04, fy); k.lineTo(hx - dir * L * 0.04, hy); k.stroke();
+    k.save(); k.translate(hx, hy); k.rotate(dir * lerp(1.15, 0.35, up));
+    k.fillStyle = rgba(body, 1); k.beginPath(); k.ellipse(0, 0, L * 0.09, L * 0.13, 0, 0, Math.PI * 2); k.fill();
+    k.fillStyle = rgba(mix(hex('#e9b3a6'), body, 0.35 + haze), 1); k.beginPath(); k.ellipse(0, L * 0.08, L * 0.065, L * 0.05, 0, 0, Math.PI * 2); k.fill();
+    k.fillStyle = rgba(body, 1); k.beginPath(); k.ellipse(-dir * L * 0.09, -L * 0.07, L * 0.05, L * 0.022, -0.4 * dir, 0, Math.PI * 2); k.fill();
+    k.restore();
+  }
+
+  // a cow close up, side on: barrel body, square head with a soft muzzle, ears, short horns,
+  // tail with a tuft. Its brushwork is laid down once so it doesn't flicker.
+  function makeBigCow(x, y, L, dir, body, patch) {
+    const dabs = Array.from({ length: 70 }, () => [rand(-0.48, 0.62), rand(-0.76, -0.28), rand(-0.6, 0.6), R()]);
+    return { x, y, L, dir, body: hex(body), patch: patch && hex(patch), ph: R() * 6, dabs,
+      spots: [[-0.22, -0.52, 0.13, 0.1], [0.12, -0.58, 0.1, 0.08], [-0.02, -0.38, 0.08, 0.06]] };
+  }
+  function drawBigCow(c, t, k = ctx) {
+    const { L, body } = c;
+    const lite = mix(body, hex('#fff6e6'), 0.25), dark = mix(body, hex('#1e1813'), 0.4), deep = mix(body, hex('#1e1813'), 0.6);
+    const swish = reduce ? 0 : Math.sin(t * 1.5 + c.ph), nod = reduce ? 0 : Math.sin(t * 0.7 + c.ph) * 0.012;
+    k.save(); k.translate(c.x, c.y); k.scale(c.dir * L, L); k.lineCap = 'round'; k.lineJoin = 'round';
+    // far legs, in shadow
+    k.fillStyle = rgba(deep, 1);
+    for (const lx of [-0.24, 0.22]) { k.beginPath(); k.roundRect(lx - 0.035, -0.36, 0.07, 0.35, 0.02); k.fill(); }
+    // tail
+    k.strokeStyle = rgba(dark, 1); k.lineWidth = 0.022;
+    const tx = -0.47 - swish * 0.05;
+    k.beginPath(); k.moveTo(-0.43, -0.6); k.quadraticCurveTo(-0.5, -0.45, tx, -0.25); k.stroke();
+    k.fillStyle = rgba(deep, 1); k.beginPath(); k.ellipse(tx, -0.22, 0.02, 0.045, swish * 0.3, 0, Math.PI * 2); k.fill();
+    // neck and head
+    const hy = nod;
+    const head = new Path2D();
+    head.moveTo(0.26, -0.67); head.quadraticCurveTo(0.38, -0.72 + hy, 0.47, -0.75 + hy);
+    head.quadraticCurveTo(0.55, -0.75 + hy, 0.6, -0.6 + hy); head.quadraticCurveTo(0.65, -0.48 + hy, 0.61, -0.45 + hy);
+    head.quadraticCurveTo(0.56, -0.42 + hy, 0.5, -0.48 + hy); head.quadraticCurveTo(0.44, -0.47, 0.4, -0.38); head.lineTo(0.3, -0.36); head.closePath();
+    // body
+    const bp = new Path2D();
+    bp.moveTo(-0.44, -0.58); bp.quadraticCurveTo(-0.38, -0.69, -0.26, -0.66); bp.quadraticCurveTo(0.05, -0.62, 0.3, -0.67);
+    bp.quadraticCurveTo(0.42, -0.6, 0.4, -0.42); bp.quadraticCurveTo(0.38, -0.3, 0.3, -0.3); bp.quadraticCurveTo(-0.05, -0.25, -0.32, -0.31);
+    bp.quadraticCurveTo(-0.47, -0.35, -0.44, -0.58); bp.closePath();
+    const g = k.createLinearGradient(0, -0.7, 0, -0.28);
+    g.addColorStop(0, rgba(lite, 1)); g.addColorStop(0.5, rgba(body, 1)); g.addColorStop(1, rgba(dark, 1));
+    // near legs with hooves
+    for (const lx of [-0.3, 0.29]) {
+      k.fillStyle = rgba(mix(body, dark, 0.35), 1); k.beginPath(); k.roundRect(lx - 0.04, -0.4, 0.08, 0.39, 0.025); k.fill();
+      k.fillStyle = '#2b241f'; k.beginPath(); k.roundRect(lx - 0.042, -0.04, 0.084, 0.045, 0.012); k.fill();
     }
-    // round body with black patches
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(bx, by, L * 0.5, h * 0.62, 0, 0, Math.PI * 2);
-    ctx.fillStyle = white; ctx.fill(); ctx.save(); ctx.clip();
-    ctx.fillStyle = black;
-    for (const [u, v, r] of c.spots) { ctx.beginPath(); ctx.ellipse(bx + u * L, by + v * h, r * L, r * L * 0.75, u * 2, 0, Math.PI * 2); ctx.fill(); }
-    const sh = ctx.createLinearGradient(0, by - h * 0.6, 0, by + h * 0.6);
-    sh.addColorStop(0, 'rgba(255,250,235,0.15)'); sh.addColorStop(0.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,70,50,0.22)');
-    ctx.fillStyle = sh; ctx.fillRect(bx - L, by - h, L * 2, h * 2);
-    ctx.restore(); ctx.stroke(); ctx.restore();
-    // big round head: down in the grass, or raised to look about
-    const hx = bx + dir * lerp(L * 0.55, L * 0.52, up), hy = lerp(y - L * 0.16 + chew * 0.5, by - h * 0.55, up), r = L * 0.19;
-    ctx.fillStyle = white;
-    for (const e of [-1, 1]) { ctx.beginPath(); ctx.ellipse(hx + e * r * 0.95, hy - r * 0.55, r * 0.45, r * 0.22, e * -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-    ctx.beginPath(); ctx.ellipse(hx, hy, r, r * 0.92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = black; ctx.beginPath(); ctx.ellipse(hx + dir * r * 0.4, hy - r * 0.45, r * 0.38, r * 0.3, 0.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = pink; ctx.beginPath(); ctx.ellipse(hx, hy + r * 0.48, r * 0.72, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = black;
-    if (up > 0.5) for (const e of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + e * r * 0.38, hy - r * 0.05, Math.max(0.8, r * 0.11), 0, Math.PI * 2); ctx.fill(); }
-    else for (const e of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + e * r * 0.38, hy - r * 0.08, r * 0.12, 0.2, Math.PI - 0.2); ctx.stroke(); }
+    k.fillStyle = g; k.fill(bp); k.fill(head);
+    k.save(); k.clip(bp);
+    if (c.patch) { k.fillStyle = rgba(c.patch, 0.95); for (const [px, py, rx, ry] of c.spots) { k.beginPath(); k.ellipse(px, py, rx, ry, 0.3, 0, Math.PI * 2); k.fill(); } }
+    for (const [px, py, a, r] of c.dabs) dab(k, px, py, r < 0.5 ? lite : dark, 0.18, 0.06, 0.018, a, 0.3);
+    k.restore();
+    // a soft shadow along the jaw and throat so the head reads against the body
+    k.strokeStyle = rgba(dark, 0.55); k.lineWidth = 0.02;
+    k.beginPath(); k.moveTo(0.36, -0.4); k.quadraticCurveTo(0.44, -0.46 + hy, 0.52, -0.47 + hy); k.stroke();
+    k.strokeStyle = rgba(dark, 0.3); k.lineWidth = 0.015;
+    k.beginPath(); k.moveTo(0.33, -0.64); k.quadraticCurveTo(0.36, -0.52, 0.34, -0.4); k.stroke();
+    // udder, muzzle, nostril, eye, ear, horn
+    k.fillStyle = 'rgba(214,160,150,0.8)'; k.beginPath(); k.ellipse(-0.14, -0.29, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill();
+    k.fillStyle = 'rgba(222,178,166,1)'; k.beginPath(); k.ellipse(0.585, -0.485 + hy, 0.045, 0.042, 0.4, 0, Math.PI * 2); k.fill();
+    k.fillStyle = 'rgba(120,70,64,0.8)'; k.beginPath(); k.ellipse(0.605, -0.49 + hy, 0.01, 0.007, 0.4, 0, Math.PI * 2); k.fill();
+    k.fillStyle = '#211b18'; k.beginPath(); k.arc(0.515, -0.635 + hy, 0.016, 0, Math.PI * 2); k.fill();
+    const flick = reduce ? 0 : Math.max(0, Math.sin(t * 2.3 + c.ph * 2)) ** 8 * 0.4;
+    k.fillStyle = rgba(mix(body, dark, 0.2), 1); k.beginPath(); k.ellipse(0.43, -0.7 + hy, 0.07, 0.026, -0.35 - flick, 0, Math.PI * 2); k.fill();
+    k.fillStyle = 'rgba(210,150,140,0.7)'; k.beginPath(); k.ellipse(0.43, -0.7 + hy, 0.04, 0.012, -0.35 - flick, 0, Math.PI * 2); k.fill();
+    k.strokeStyle = '#e6dac0'; k.lineWidth = 0.02;
+    k.beginPath(); k.moveTo(0.48, -0.74 + hy); k.quadraticCurveTo(0.5, -0.8 + hy, 0.47, -0.82 + hy); k.stroke();
+    k.restore();
+  }
+  // Cindy on her cow: black hair in a low ponytail, black windbreaker and track pants with
+  // a white stripe, white trainers and a backpack, smiling down. Painted soft, like the rest.
+  function drawCindy(sx, sy, u, t, k = ctx) {
+    const sway = reduce ? 0 : Math.sin(t * 1.3) * u * 0.006;
+    const jacket = '#2c2d33', hair = '#1d1a19', skin = '#e9c6ab', pants = '#25252a';
+    k.save(); k.translate(sx + sway, sy); k.lineCap = 'round'; k.lineJoin = 'round';
+    // the leg hanging down the cow's side, with the white stripe, and a trainer
+    k.strokeStyle = pants; k.lineWidth = u * 0.052;
+    k.beginPath(); k.moveTo(-u * 0.01, -u * 0.01); k.quadraticCurveTo(-u * 0.09, u * 0.03, -u * 0.075, u * 0.19); k.stroke();
+    k.strokeStyle = 'rgba(236,234,226,0.8)'; k.lineWidth = u * 0.008;
+    k.beginPath(); k.moveTo(-u * 0.03, -u * 0.012); k.quadraticCurveTo(-u * 0.105, u * 0.03, -u * 0.093, u * 0.185); k.stroke();
+    k.fillStyle = '#f0eee6'; k.beginPath(); k.ellipse(-u * 0.09, u * 0.205, u * 0.045, u * 0.02, 0, 0, Math.PI * 2); k.fill();
+    // backpack, ponytail
+    k.fillStyle = '#3a3b41'; k.beginPath(); k.roundRect(u * 0.035, -u * 0.205, u * 0.075, u * 0.15, u * 0.03); k.fill();
+    k.fillStyle = hair; k.beginPath(); k.ellipse(u * 0.045, -u * 0.215, u * 0.02, u * 0.055, -0.25, 0, Math.PI * 2); k.fill();
+    // body in the windbreaker, lit from the left like the rest of the painting
+    const jg = k.createLinearGradient(-u * 0.08, -u * 0.2, u * 0.07, 0);
+    jg.addColorStop(0, '#4a4b53'); jg.addColorStop(0.45, jacket); jg.addColorStop(1, '#1f2024');
+    k.fillStyle = jg; k.beginPath();
+    k.moveTo(-u * 0.075, 0); k.quadraticCurveTo(-u * 0.08, -u * 0.12, -u * 0.055, -u * 0.195);
+    k.quadraticCurveTo(0, -u * 0.225, u * 0.055, -u * 0.195); k.quadraticCurveTo(u * 0.075, -u * 0.1, u * 0.07, 0); k.closePath(); k.fill();
+    k.strokeStyle = 'rgba(110,112,122,0.6)'; k.lineWidth = u * 0.004; k.beginPath(); k.moveTo(-u * 0.003, -u * 0.2); k.lineTo(-u * 0.006, -u * 0.01); k.stroke();
+    // her arm, resting on the cow
+    k.strokeStyle = '#34353c'; k.lineWidth = u * 0.04;
+    k.beginPath(); k.moveTo(-u * 0.055, -u * 0.17); k.quadraticCurveTo(-u * 0.095, -u * 0.09, -u * 0.085, -u * 0.02); k.stroke();
+    k.fillStyle = skin; k.beginPath(); k.arc(-u * 0.085, -u * 0.012, u * 0.017, 0, Math.PI * 2); k.fill();
+    // head, tipped down a little, smiling with her eyes closed
+    k.fillStyle = '#ddb497'; k.fillRect(-u * 0.015, -u * 0.235, u * 0.03, u * 0.04);
+    const hx = -u * 0.005, hy = -u * 0.275;
+    k.fillStyle = hair; k.beginPath(); k.ellipse(hx + u * 0.004, hy - u * 0.008, u * 0.064, u * 0.066, 0, 0, Math.PI * 2); k.fill();
+    k.fillStyle = skin; k.beginPath(); k.ellipse(hx - u * 0.004, hy + u * 0.012, u * 0.047, u * 0.05, 0, 0, Math.PI * 2); k.fill();
+    k.fillStyle = hair; k.beginPath(); k.moveTo(hx - u * 0.06, hy + u * 0.005);
+    k.quadraticCurveTo(hx - u * 0.04, hy - u * 0.075, hx + u * 0.01, hy - u * 0.06); k.quadraticCurveTo(hx + u * 0.06, hy - u * 0.05, hx + u * 0.055, hy + u * 0.01);
+    k.quadraticCurveTo(hx + u * 0.02, hy - u * 0.035, hx - u * 0.01, hy - u * 0.02); k.quadraticCurveTo(hx - u * 0.04, hy - u * 0.02, hx - u * 0.06, hy + u * 0.005); k.fill();
+    k.strokeStyle = hair; k.lineWidth = u * 0.011;
+    k.beginPath(); k.moveTo(hx - u * 0.048, hy - u * 0.01); k.quadraticCurveTo(hx - u * 0.06, hy + u * 0.035, hx - u * 0.05, hy + u * 0.07); k.stroke();
+    k.beginPath(); k.moveTo(hx + u * 0.043, hy - u * 0.01); k.quadraticCurveTo(hx + u * 0.052, hy + u * 0.035, hx + u * 0.045, hy + u * 0.065); k.stroke();
+    k.strokeStyle = 'rgba(60,40,34,0.85)'; k.lineWidth = Math.max(0.7, u * 0.004);
+    for (const e of [-1, 1]) { k.beginPath(); k.arc(hx - u * 0.004 + e * u * 0.019, hy + u * 0.008, u * 0.009, 0.2, Math.PI - 0.2); k.stroke(); }
+    k.fillStyle = 'rgba(232,150,140,0.35)';
+    for (const e of [-1, 1]) { k.beginPath(); k.ellipse(hx - u * 0.004 + e * u * 0.028, hy + u * 0.03, u * 0.011, u * 0.006, 0, 0, Math.PI * 2); k.fill(); }
+    k.strokeStyle = 'rgba(160,90,80,0.8)'; k.beginPath(); k.arc(hx - u * 0.004, hy + u * 0.03, u * 0.008, 0.3, Math.PI - 0.3); k.stroke();
+    k.restore();
+  }
+  function drawRider(c, t) {
+    const { x, y, L } = c;
+    // a soft shadow in the grass, the cow, Cindy, then grass growing up in front of its legs
+    const sh = ctx.createRadialGradient(x, y, 0, x, y, L * 0.6);
+    sh.addColorStop(0, 'rgba(40,52,28,0.3)'); sh.addColorStop(1, 'rgba(40,52,28,0)');
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(x, y, L * 0.6, L * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    drawBigCow(c, t);
+    drawCindy(x - c.dir * L * 0.05, y - L * 0.63, L * 1.25, t);
+    ctx.lineCap = 'round';
+    for (const b of c.tufts) {
+      const bx = x + b.u * L, sw = reduce ? 0 : Math.sin(t * 1.4 + b.ph) * 0.12;
+      ctx.strokeStyle = rgba(b.col, 0.9); ctx.lineWidth = Math.max(1.2, L * 0.012);
+      ctx.beginPath(); ctx.moveTo(bx, y + L * 0.02);
+      ctx.quadraticCurveTo(bx + (b.lean + sw) * L * 0.05, y - b.h * L * 0.5, bx + (b.lean + sw * 1.5) * L * 0.12, y - b.h * L); ctx.stroke();
+    }
   }
 
   function paintAbout() {
@@ -1191,6 +1249,7 @@
     for (const c of A.cows) drawCow(c, t);
     drawSheen(A.land, t);
     drawGrass(aboutBuckets, t, dt, ox, oy);
+    drawRider(A.rider, t);
   }
 
   function renderHome(t, dt, ox, oy) {
@@ -1350,18 +1409,18 @@
   }
   function closePage() { if (location.hash) history.pushState(null, '', location.pathname + location.search); showPage(); }
   document.querySelectorAll('.sheet .close').forEach(b => b.addEventListener('click', closePage));
-  // the song: the full instrumental from YouTube, looped. The button pauses and plays it;
-  // a small player shows while it plays, as YouTube requires.
+  // the song: the full instrumental from YouTube, looped, from a player kept out of sight.
+  // The button pauses and plays it.
   const SONG = 'Hl9ccwb9CzU';
   const tune = document.getElementById('tune'), player = document.getElementById('player'), tuneIcon = document.getElementById('tune-icon');
   let yt = null, ytWanted = false;
   const setPlaying = on => {
-    player.hidden = !on; tune.setAttribute('aria-expanded', String(on));
+    tune.setAttribute('aria-expanded', String(on));
     tuneIcon.innerHTML = on ? '&#10074;&#10074;' : '&#9834;';
     tune.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + 'Someday We Will Dream About Today');
   };
   const songFailed = () => {
-    player.hidden = false;
+    player.classList.add('failed');
     player.innerHTML = '<p class="fallback">This song can&rsquo;t play here. <a href="https://www.youtube.com/watch?v=' + SONG + '" target="_blank" rel="noopener">Listen on YouTube</a></p>';
   };
   // Browsers never let a page play sound before the visitor interacts with it. So the song
@@ -1370,7 +1429,7 @@
   let heard = false;
   function makePlayer() {
     yt = new YT.Player('yt', {
-      videoId: SONG, width: 256, height: 144,
+      videoId: SONG, width: 200, height: 200,
       playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: SONG, playsinline: 1, rel: 0, modestbranding: 1 },
       events: {
         onReady: e => { e.target.setVolume(70); if (heard) e.target.unMute(); else e.target.mute(); e.target.playVideo(); },
@@ -1408,6 +1467,88 @@
   };
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, firstTouch, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') closePage(); });
+  // the little charms round the About pop-up, painted like the rest of the picture
+  function paintCharms() {
+    const red = ['#b8382f', '#c4463b', '#a83029', '#d0594c', '#93271f'].map(hex);
+    const scale = Math.max(2, devicePixelRatio || 1);
+    const soft = (k, path, cols, n, box, size) => {
+      k.save(); k.clip(path);
+      for (let i = 0; i < n; i++) dab(k, rand(box[0], box[2]), rand(box[1], box[3]), jit(pick(cols), 6), rand(0.2, 0.45), rand(3, 7) * size, rand(1.5, 3) * size, rand(-1, 1), rand(-0.3, 0.3));
+      k.restore();
+    };
+    const face = (k, cx, cy, r) => {
+      const body = '#f1ece0';
+      k.strokeStyle = '#e4d7b8'; k.lineWidth = r * 0.16; k.lineCap = 'round';
+      for (const e of [-1, 1]) { k.beginPath(); k.moveTo(cx + e * r * 0.42, cy - r * 0.7); k.quadraticCurveTo(cx + e * r * 0.62, cy - r * 1.05, cx + e * r * 0.48, cy - r * 1.2); k.stroke(); }
+      for (const e of [-1, 1]) {
+        k.fillStyle = body; k.beginPath(); k.ellipse(cx + e * r * 0.95, cy - r * 0.32, r * 0.42, r * 0.2, e * 0.35, 0, Math.PI * 2); k.fill();
+        k.fillStyle = 'rgba(214,150,140,0.6)'; k.beginPath(); k.ellipse(cx + e * r * 0.98, cy - r * 0.31, r * 0.24, r * 0.09, e * 0.35, 0, Math.PI * 2); k.fill();
+      }
+      const head = new Path2D(); head.ellipse(cx, cy, r * 0.74, r * 0.88, 0, 0, Math.PI * 2);
+      const hg = k.createRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 0.1, cx, cy, r);
+      hg.addColorStop(0, '#fbf8f0'); hg.addColorStop(1, '#d9d0bf');
+      k.fillStyle = hg; k.fill(head);
+      k.save(); k.clip(head); k.fillStyle = 'rgba(142,90,58,0.92)';
+      k.beginPath(); k.ellipse(cx + r * 0.45, cy - r * 0.35, r * 0.45, r * 0.38, 0.4, 0, Math.PI * 2); k.fill(); k.restore();
+      soft(k, head, ['#f4efe4', '#e2d9c8'].map(hex), 40, [cx - r, cy - r, cx + r, cy + r], r / 18);
+      k.fillStyle = '#e4b6a6'; k.beginPath(); k.ellipse(cx, cy + r * 0.5, r * 0.56, r * 0.38, 0, 0, Math.PI * 2); k.fill();
+      k.fillStyle = 'rgba(150,90,82,0.7)';
+      for (const e of [-1, 1]) { k.beginPath(); k.ellipse(cx + e * r * 0.2, cy + r * 0.5, r * 0.07, r * 0.1, 0, 0, Math.PI * 2); k.fill(); }
+      k.fillStyle = '#2a2320';
+      for (const e of [-1, 1]) { k.beginPath(); k.arc(cx + e * r * 0.32, cy - r * 0.08, r * 0.085, 0, Math.PI * 2); k.fill(); }
+    };
+    const heartPath = (cx, cy, w) => {
+      const h = new Path2D(), u = w / 64;
+      h.moveTo(cx, cy + 26 * u);
+      h.bezierCurveTo(cx - 24 * u, cy + 10 * u, cx - 32 * u, cy - 2 * u, cx - 30 * u, cy - 13 * u);
+      h.bezierCurveTo(cx - 28 * u, cy - 26 * u, cx - 10 * u, cy - 30 * u, cx, cy - 15 * u);
+      h.bezierCurveTo(cx + 10 * u, cy - 30 * u, cx + 28 * u, cy - 26 * u, cx + 30 * u, cy - 13 * u);
+      h.bezierCurveTo(cx + 32 * u, cy - 2 * u, cx + 24 * u, cy + 10 * u, cx, cy + 26 * u); h.closePath();
+      return h;
+    };
+    const painters = {
+      heart: [84, 78, k => {
+        const hp = heartPath(42, 40, 76);
+        const g = k.createRadialGradient(28, 22, 4, 42, 40, 44); g.addColorStop(0, '#d4584c'); g.addColorStop(1, '#a12d26');
+        k.fillStyle = g; k.fill(hp);
+        soft(k, hp, red, 140, [0, 0, 84, 78], 1);
+        k.fillStyle = 'rgba(255,240,230,0.28)'; k.beginPath(); k.ellipse(24, 20, 7, 4, -0.6, 0, Math.PI * 2); k.fill();
+        face(k, 42, 40, 15);
+      }],
+      balloon: [86, 140, k => {
+        const cow = makeBigCow(40, 136, 64, 1, '#3a332e', null);
+        k.strokeStyle = 'rgba(120,110,100,0.85)'; k.lineWidth = 1.1;
+        k.beginPath(); k.moveTo(43, 66); k.bezierCurveTo(36, 78, 48, 86, 42, cow.y - cow.L * 0.64); k.stroke();
+        const bp = new Path2D(); bp.ellipse(43, 34, 25, 30, 0, 0, Math.PI * 2);
+        const g = k.createRadialGradient(34, 22, 3, 43, 34, 32); g.addColorStop(0, '#d65a4d'); g.addColorStop(1, '#9f2b24');
+        k.fillStyle = g; k.fill(bp);
+        soft(k, bp, red, 120, [16, 2, 70, 66], 1);
+        k.fillStyle = '#a12d26'; k.beginPath(); k.moveTo(39, 66); k.lineTo(43, 62); k.lineTo(47, 66); k.closePath(); k.fill();
+        k.fillStyle = 'rgba(255,240,230,0.3)'; k.beginPath(); k.ellipse(33, 21, 5, 9, 0.35, 0, Math.PI * 2); k.fill();
+        drawBigCow(cow, 0, k);
+      }],
+      bunny: [52, 46, k => {
+        const g = k.createLinearGradient(0, 10, 0, 44); g.addColorStop(0, '#fbf8f1'); g.addColorStop(1, '#ddd3c3');
+        k.fillStyle = g;
+        for (const [x, y, rx, ry, a] of [[13, 10, 3.4, 9, -0.3], [20, 9, 3.4, 9, 0.12]]) { k.beginPath(); k.ellipse(x, y, rx, ry, a, 0, Math.PI * 2); k.fill(); }
+        k.fillStyle = 'rgba(222,160,152,0.55)';
+        for (const [x, y, a] of [[13, 10, -0.3], [20, 9, 0.12]]) { k.beginPath(); k.ellipse(x, y, 1.4, 6, a, 0, Math.PI * 2); k.fill(); }
+        k.fillStyle = g;
+        const body = new Path2D(); body.ellipse(30, 32, 15, 11, 0, 0, Math.PI * 2); body.arc(16, 24, 9, 0, Math.PI * 2); body.arc(44, 29, 4, 0, Math.PI * 2);
+        k.fill(body);
+        soft(k, body, ['#f6f2e8', '#e2d8c6', '#efe7d8'].map(hex), 50, [6, 12, 48, 44], 0.7);
+        k.fillStyle = '#2a2320'; k.beginPath(); k.arc(12.5, 23, 1.4, 0, Math.PI * 2); k.fill();
+        k.fillStyle = 'rgba(214,140,140,0.7)'; k.beginPath(); k.ellipse(8, 26, 1.3, 1, 0, 0, Math.PI * 2); k.fill();
+      }],
+    };
+    document.querySelectorAll('canvas[data-charm]').forEach(cv => {
+      const [w, h, fn] = painters[cv.dataset.charm];
+      cv.width = w * scale; cv.height = h * scale;
+      const k = cv.getContext('2d'); k.scale(scale, scale); k.lineCap = 'round';
+      fn(k);
+    });
+  }
+  paintCharms();
   addEventListener('hashchange', showPage);
   showPage();
 
@@ -1432,8 +1573,9 @@
     lakeCopy.style.transform = `translateY(${(1 - j) * 30}px)`;
     // the rider stands in the meadow's foreground and moves with the painting
     const ox = Math.min(cam, 1) * W - W, oy = -Math.max(0, cam - 1) * H;
-    const rw = rider.offsetWidth, rh = rider.offsetHeight;
-    const rx = ox + W * 0.58 - rw / 2, ry = oy + H * 0.86 - rh;
+    const rc = A.rider, rw = rc.L * 1.2, rh = rc.L * 1.05;
+    rider.style.width = rw + 'px'; rider.style.height = rh + 'px';
+    const rx = ox + rc.x - rw / 2, ry = oy + rc.y - rh + rc.L * 0.04;
     const seen = rx > -rw && rx < W && ry > -rh && ry < H;
     rider.style.visibility = seen ? 'visible' : 'hidden';
     if (seen) rider.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px)`;

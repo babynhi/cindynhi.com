@@ -1112,17 +1112,18 @@
   // a lifebuoy post to the right, and the quiet road in front.
   function paintBeachSky() {
     const [c, x] = makeCanvas();
-    const sg = x.createLinearGradient(0, 0, 0, H * 0.475);
+    const sg = x.createLinearGradient(0, 0, 0, H * 0.565);
     sg.addColorStop(0, '#c9d9e3'); sg.addColorStop(0.6, '#c0d1da'); sg.addColorStop(1, '#bdcfd4');
     x.fillStyle = sg; x.fillRect(0, 0, W, H);
-    paint(x, null, W * H * 0.002, [0, 0, W, H * 0.475], () => ({ col: jit(hex(pick(['#cfdde6', '#c3d3dc', '#d6e2e8', '#bccdd6'])), 3), a: rand(0.12, 0.25), len: rand(60, 140) * S, w: rand(14, 28) * S, ang: rand(-0.04, 0.04) }));
+    paint(x, null, W * H * 0.002, [0, 0, W, H * 0.565], () => ({ col: jit(hex(pick(['#cfdde6', '#c3d3dc', '#d6e2e8', '#bccdd6'])), 3), a: rand(0.12, 0.25), len: rand(60, 140) * S, w: rand(14, 28) * S, ang: rand(-0.04, 0.04) }));
     return c;
   }
   function paintBeach() {
     const [c, x] = makeCanvas();
     // photo coordinates: x spreads from the centre, so the shelter keeps its shape on narrow screens
-    const Wv = Math.max(W, H * 0.75);
-    const X = f => W / 2 + (f - 0.5) * Wv, Y = f => H * f;
+    // zoomed in on the photo a little, with the shelter drawn slightly taller, so less road shows
+    const Wv = Math.max(W, H * 0.75) * 1.35;
+    const X = f => W / 2 + (f - 0.5) * Wv, Y = f => H * (1.5 * f - 0.145), D = f => H * 1.5 * f;   // D: a height, not a position
     const poly = (pts, fill) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } };
     const rect = (x0, y0, x1, y1, fill) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], fill);
     const hz = Y(0.473), beachTop = Y(0.523), wallTop = Y(0.553), wallFoot = Y(0.625);
@@ -1135,9 +1136,9 @@
       const d = (py - hz) / (beachTop - hz);
       return { col: jit(hex(pick(['#93b9b8', '#6f9d9b', '#a6c6c4', '#7fabaa', '#c2d8d6'])), 4), a: rand(0.25, 0.5), len: lerp(6, 26, d) * S, w: lerp(0.8, 2.2, d) * S, ang: rand(-0.04, 0.04) };
     });
-    const hg = x.createLinearGradient(0, hz - Y(0.025), 0, hz + Y(0.01));
+    const hg = x.createLinearGradient(0, hz - D(0.025), 0, hz + D(0.01));
     hg.addColorStop(0, 'rgba(189,207,212,0)'); hg.addColorStop(0.75, 'rgba(189,207,212,0.8)'); hg.addColorStop(1, 'rgba(189,207,212,0)');
-    x.fillStyle = hg; x.fillRect(0, hz - Y(0.025), W, Y(0.035));
+    x.fillStyle = hg; x.fillRect(0, hz - D(0.025), W, D(0.035));
     // the shingle
     const bg = x.createLinearGradient(0, beachTop, 0, wallTop);
     bg.addColorStop(0, '#d2c3ac'); bg.addColorStop(1, '#c4b49c');
@@ -1186,19 +1187,11 @@
     // bird spikes on the ridge
     x.strokeStyle = 'rgba(130,130,126,0.85)'; x.lineWidth = Math.max(0.6, 0.8 * S);
     for (let i = 0; i < 10; i++) { const px = X(0.418) + i * 3 * S; x.beginPath(); x.moveTo(px, Y(rY)); x.lineTo(px + (i % 3 - 1) * 4 * S, Y(rY) - (8 + (i % 4) * 2) * S); x.stroke(); }
-    // ----- the lifebuoy post on the right -----
-    const lp = 0.95;
-    rect(lp - 0.0025, 0.448, lp + 0.0025, wallTop / H, '#2c5a92');
-    rect(lp - 0.012, 0.445, lp + 0.012, 0.49, '#f2f0ea');
-    rect(lp - 0.012, 0.445, lp + 0.012, 0.45, '#c23b30');
-    for (let i = 0; i < 4; i++) rect(lp - 0.009, 0.454 + i * 0.008, lp + 0.009, 0.458 + i * 0.008, ['#d9b23a', '#7aa9c9', '#d9b23a', '#9bc4a3'][i]);
-    x.fillStyle = '#c8392e'; x.beginPath(); x.ellipse(X(lp - 0.02), Y(0.472), Math.max(4, X(0.008) - X(0)), Y(0.017), 0, 0, Math.PI * 2); x.fill();
-    x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.ellipse(X(lp - 0.02), Y(0.472), Math.max(2, X(0.003) - X(0)), Y(0.007), 0, 0, Math.PI * 2); x.fill();
     // ----- the sea wall: concrete sections with recessed panels and dark weathering at the foot -----
     const wg = x.createLinearGradient(0, wallTop, 0, wallFoot);
     wg.addColorStop(0, '#a29e93'); wg.addColorStop(0.4, '#8f8b81'); wg.addColorStop(1, '#6e6b64');
     x.fillStyle = wg; x.fillRect(0, wallTop, W, wallFoot - wallTop);
-    x.fillStyle = '#b3afa4'; x.fillRect(0, wallTop, W, Y(0.012));
+    x.fillStyle = '#b3afa4'; x.fillRect(0, wallTop, W, D(0.012));
     rect(0.33, 0.551, 0.738, 0.565, '#b9b5aa');                               // the middle section stands a little proud
     paint(x, null, W * H * 0.004, [0, wallTop, W, wallFoot], (px, py) => {
       const d = (py - wallTop) / (wallFoot - wallTop);
@@ -1209,12 +1202,12 @@
     x.strokeStyle = 'rgba(60,58,54,0.35)';
     for (const [a, b] of [[L0, 0.285], [0.335, 0.695], [0.742, R0]]) x.strokeRect(X(a), Y(0.57), X(b) - X(a), Y(0.607) - Y(0.57));
     // a drain grate low in the wall, with a tuft of weeds
-    rect(0.832, 0.592, 0.932, 0.622, '#4a4844');
+    rect(0.06, 0.592, 0.16, 0.622, '#4a4844');
     x.strokeStyle = 'rgba(120,118,112,0.6)'; x.lineWidth = Math.max(0.6, 0.8 * S);
-    for (let f = 0.836; f < 0.93; f += 0.006) { x.beginPath(); x.moveTo(X(f), Y(0.6)); x.lineTo(X(f), Y(0.619)); x.stroke(); }
-    for (let i = 0; i < 60; i++) dab(x, X(rand(0.84, 0.95)), Y(0.624) - rand(0, 6) * S, jit(hex(pick(['#6f8a4a', '#5d7a3e', '#87a05c'])), 6), rand(0.6, 0.9), rand(3, 8) * S, rand(1.5, 3) * S, -Math.PI / 2 + rand(-0.7, 0.7));
+    for (let f = 0.064; f < 0.158; f += 0.006) { x.beginPath(); x.moveTo(X(f), Y(0.6)); x.lineTo(X(f), Y(0.619)); x.stroke(); }
+    for (let i = 0; i < 60; i++) dab(x, X(rand(0.07, 0.18)), Y(0.624) - rand(0, 6) * S, jit(hex(pick(['#6f8a4a', '#5d7a3e', '#87a05c'])), 6), rand(0.6, 0.9), rand(3, 8) * S, rand(1.5, 3) * S, -Math.PI / 2 + rand(-0.7, 0.7));
     // the kerb and the road
-    x.fillStyle = '#b8b2a0'; x.fillRect(0, wallFoot, W, Y(0.006));
+    x.fillStyle = '#b8b2a0'; x.fillRect(0, wallFoot, W, D(0.006));
     const road = x.createLinearGradient(0, Y(0.631), 0, H);
     road.addColorStop(0, '#6b6d6e'); road.addColorStop(1, '#5c5e60');
     x.fillStyle = road; x.fillRect(0, Y(0.631), W, H);
@@ -1223,15 +1216,15 @@
       return { col: jit(hex(pick(['#7a7c7d', '#5f6163', '#858788', '#555759', '#6e7071'])), 4), a: rand(0.3, 0.6), len: r, w: r, ang: rand(0, 3) };
     });
     // a few pale patches and long cracks in the tarmac
-    for (let i = 0; i < 6; i++) dab(x, rand(0, W), Y(rand(0.8, 0.98)), [150, 150, 148], rand(0.1, 0.2), rand(60, 160) * S, rand(14, 40) * S, rand(-0.1, 0.1));
+    for (let i = 0; i < 6; i++) dab(x, rand(0, W), Y(rand(0.66, 0.74)), [150, 150, 148], rand(0.1, 0.2), rand(60, 160) * S, rand(14, 40) * S, rand(-0.1, 0.1));
     x.strokeStyle = 'rgba(40,40,42,0.45)'; x.lineWidth = Math.max(1, 1.3 * S);
     x.strokeStyle = 'rgba(40,40,42,0.3)';
-    for (const [x0, y0, len] of [[0.05, 0.7, 0.35], [0.55, 0.74, 0.3], [0.2, 0.82, 0.45], [0.7, 0.86, 0.25]]) {
+    for (const [x0, y0, len] of [[0.05, 0.655, 0.35], [0.55, 0.675, 0.3], [0.2, 0.7, 0.45], [0.7, 0.72, 0.25]]) {
       x.beginPath(); let px = W * x0, py = Y(y0); x.moveTo(px, py);
       while (px < W * (x0 + len)) { px += rand(10, 30) * S; py += rand(-3, 3) * S; x.lineTo(px, py); }
       x.stroke();
     }
-    x.beginPath(); let cx = X(0.33), cy = Y(0.82); x.moveTo(cx, cy);
+    x.beginPath(); let cx = X(0.33), cy = Y(0.68); x.moveTo(cx, cy);
     for (let i = 0; i < 10; i++) { cx += rand(-8, 8) * S; cy += rand(8, 18) * S; x.lineTo(cx, cy); }
     x.stroke();
     return c;
@@ -1430,21 +1423,23 @@
     if (ox < W - 0.5 && oy > -H + 0.5) panel(ox, oy, () => renderHome(t, dt, ox, oy));
     if (ox > 0.5 && oy > -H + 0.5) panel(ox - W, oy, () => renderAbout(t, dt, ox - W, oy));
     if (oy < -0.5) {
-      const lx = ox - W + ox2, ly = oy + H;
-      if (lx < W - 0.5) panel(lx, ly, () => renderLake(t, dt, lx, ly));
+      // the lake slides off to the left as the seafront comes in from the right
+      const lx = ox - W - ox2, ly = oy + H;
+      if (lx > -W + 0.5) panel(lx, ly, () => renderLake(t, dt, lx, ly));
       // a bank of fog hides the join as you sink from the meadow down to the water
       if (ly > 0.5) {
         const f = ctx.createLinearGradient(0, ly - H * 0.3, 0, ly + H * 0.35);
         f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.45, 'rgba(244,244,238,0.92)'); f.addColorStop(0.55, 'rgba(244,244,238,0.92)'); f.addColorStop(1, 'rgba(244,244,238,0)');
         ctx.fillStyle = f; ctx.fillRect(0, ly - H * 0.3, W, H * 0.65);
       }
-      if (lx > 0.5) panel(lx - W, ly, () => renderBeach(t, lx - W, ly));
-      if (lx > 0.5 && lx < W - 0.5) {
+      const bx = lx + W;
+      if (bx < W - 0.5) panel(bx, ly, () => renderBeach(t, bx, ly));
+      if (bx > 0.5 && bx < W - 0.5) {
         // sea mist drifts across the join between the pond and the front, fading as either painting settles
-        ctx.save(); ctx.globalAlpha = clamp(Math.min(lx, W - lx) / (W * 0.15), 0, 1);
-        const f = ctx.createLinearGradient(lx - W * 0.22, 0, lx + W * 0.22, 0);
+        ctx.save(); ctx.globalAlpha = clamp(Math.min(bx, W - bx) / (W * 0.15), 0, 1);
+        const f = ctx.createLinearGradient(bx - W * 0.22, 0, bx + W * 0.22, 0);
         f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.42, 'rgba(244,244,238,0.9)'); f.addColorStop(0.58, 'rgba(244,244,238,0.9)'); f.addColorStop(1, 'rgba(244,244,238,0)');
-        ctx.fillStyle = f; ctx.fillRect(lx - W * 0.22, ly, W * 0.44, H); ctx.restore();
+        ctx.fillStyle = f; ctx.fillRect(bx - W * 0.22, ly, W * 0.44, H); ctx.restore();
       }
     }
     renderAir(t, dt);
@@ -1474,11 +1469,11 @@
     // sky and drifting cloud first, so the shelter roof stands in front of them
     ctx.drawImage(beachSkyC, 0, 0, W, H);
     const co = reduce ? 0 : (t * 12 * S) % W;
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * 0.473); ctx.clip(); ctx.globalAlpha = 0.25;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * 0.565); ctx.clip(); ctx.globalAlpha = 0.25;
     ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H); ctx.restore();
     ctx.drawImage(beachC, 0, 0, W, H);
     // light moving on the water, and the wash running up the stones
-    const hz = H * 0.473, bt = H * 0.523;
+    const hz = H * 0.565, bt = H * 0.64;
     for (let i = 0; i < 40; i++) {
       const u = hash(i, 7), y = lerp(hz + 4, bt - 3, Math.pow(hash(i, 9), 0.7)), d = (y - hz) / (bt - hz);
       const a = Math.pow(Math.max(0, Math.sin(t * (0.5 + hash(i, 3)) + i)), 3) * 0.35;
@@ -1492,6 +1487,52 @@
     ctx.beginPath();
     for (let px = 0; px <= W; px += 12) { const py = bt + run * 4 * S + Math.sin(px * 0.02 + t) * 1.5 * S; px ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
     ctx.stroke();
+    // every five seconds a cream-and-red seaside bus trundles past along the front
+    if (!reduce) drawBus(((t % 5) / 2.8));
+  }
+  function drawBus(p) {
+    if (p > 1) return;
+    const bh = H * 0.2, bl = bh * 2.7, x0 = -bl + p * (W + bl * 1.05), base = H * 0.965;
+    const k = ctx, r = bh * 0.1, wr = bh * 0.15, bob = Math.sin(p * 40) * bh * 0.006;
+    const rr = (x, y, w, h, rad) => { k.beginPath(); k.roundRect ? k.roundRect(x, y, w, h, rad) : k.rect(x, y, w, h); };
+    k.save(); k.translate(x0, base - bh - wr * 0.6 + bob);
+    // shadow on the road
+    k.fillStyle = 'rgba(30,30,32,0.28)'; k.beginPath(); k.ellipse(bl / 2, bh + wr * 0.6 - bob, bl * 0.52, bh * 0.05, 0, 0, Math.PI * 2); k.fill();
+    // body: cream above, the site's red below, with a thin cream band between
+    rr(0, 0, bl, bh, [r * 1.6, r * 2.2, r * 0.6, r * 0.6]); k.fillStyle = '#f1e9d8'; k.fill();
+    k.save(); rr(0, 0, bl, bh, [r * 1.6, r * 2.2, r * 0.6, r * 0.6]); k.clip();
+    k.fillStyle = '#b8382f'; k.fillRect(0, bh * 0.56, bl, bh * 0.44);
+    k.fillStyle = '#f1e9d8'; k.fillRect(0, bh * 0.62, bl, bh * 0.035);
+    k.fillStyle = 'rgba(255,255,255,0.18)'; k.fillRect(0, bh * 0.04, bl, bh * 0.05);
+    k.fillStyle = 'rgba(60,20,16,0.18)'; k.fillRect(0, bh * 0.9, bl, bh * 0.1);
+    k.restore();
+    // windows, a door at the front, and the driver's windscreen
+    const wy = bh * 0.14, wh = bh * 0.34;
+    for (let i = 0; i < 6; i++) {
+      const wx = bl * 0.06 + i * bl * 0.125;
+      rr(wx, wy, bl * 0.105, wh, r * 0.4);
+      const g = k.createLinearGradient(wx, wy, wx + bl * 0.105, wy + wh);
+      g.addColorStop(0, '#c9d9e0'); g.addColorStop(1, '#8fa7b2'); k.fillStyle = g; k.fill();
+    }
+    rr(bl * 0.82, wy, bl * 0.075, bh * 0.74, r * 0.3); k.fillStyle = '#9fb5bf'; k.fill();
+    k.strokeStyle = '#7a2a24'; k.lineWidth = Math.max(1, bh * 0.012); k.beginPath(); k.moveTo(bl * 0.857, wy); k.lineTo(bl * 0.857, wy + bh * 0.74); k.stroke();
+    rr(bl * 0.915, wy, bl * 0.075, wh * 1.1, [r * 0.3, r * 1.4, r * 0.3, r * 0.3]); k.fillStyle = '#b4c8d0'; k.fill();
+    k.fillStyle = 'rgba(255,255,255,0.35)'; k.fillRect(bl * 0.93, wy + wh * 0.1, bl * 0.012, wh * 0.8);
+    // destination board and lamps
+    rr(bl * 0.06, bh * 0.035, bl * 0.3, bh * 0.07, r * 0.2); k.fillStyle = '#2a2624'; k.fill();
+    k.fillStyle = '#f4d58a'; k.font = `italic ${Math.round(bh * 0.055)}px Fraunces, serif`; k.textBaseline = 'middle'; k.fillText('Seven Sisters', bl * 0.075, bh * 0.072);
+    k.fillStyle = '#fff4d0'; k.beginPath(); k.arc(bl * 0.985, bh * 0.8, bh * 0.035, 0, Math.PI * 2); k.fill();
+    k.fillStyle = '#e0a03a'; k.fillRect(0, bh * 0.76, bl * 0.012, bh * 0.08);
+    // wheels, turning as it goes
+    for (const wx of [bl * 0.2, bl * 0.78]) {
+      k.fillStyle = '#7a2a24'; k.beginPath(); k.arc(wx, bh, wr * 1.22, Math.PI, 0); k.fill();
+      k.fillStyle = '#222'; k.beginPath(); k.arc(wx, bh, wr, 0, Math.PI * 2); k.fill();
+      k.fillStyle = '#b9b5ad'; k.beginPath(); k.arc(wx, bh, wr * 0.45, 0, Math.PI * 2); k.fill();
+      k.strokeStyle = '#6d6a64'; k.lineWidth = Math.max(1, wr * 0.08);
+      const a = p * 60;
+      for (let n = 0; n < 3; n++) { k.beginPath(); k.moveTo(wx, bh); k.lineTo(wx + Math.cos(a + n * 2.09) * wr * 0.42, bh + Math.sin(a + n * 2.09) * wr * 0.42); k.stroke(); }
+    }
+    k.restore();
   }
   function renderAbout(t, dt, ox, oy) {
     ctx.drawImage(aboutC, 0, 0, W, H);
@@ -1947,13 +1988,15 @@
   if (location.hash === '#about') requestAnimationFrame(goAbout);
   cam = scrollTarget();
   function placeWords(goal) {
-    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.6) * 2.5, 0, 1) * (1 - clamp((cam - 2) * 2.6, 0, 1)), b = clamp((cam - 2.6) * 2.5, 0, 1);
+    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.5) * 2.5, 0, 1), b = clamp((cam - 2.3) * 2, 0, 1);
+    // each page's words ride along with their painting, so they slide away with it
+    const W = innerWidth, H = innerHeight, lx = -Math.max(0, cam - 2) * W, ly = (1 - clamp(cam - 1, 0, 1)) * H;
     intro.style.opacity = label.style.opacity = String(1 - k);
     intro.style.transform = `translateX(${Math.min(cam, 1) * 40}px)`;
     lakeCopy.style.opacity = String(j);
-    lakeCopy.style.transform = `translateY(${(1 - j) * 30}px)`;
+    lakeCopy.style.transform = `translate(${lx}px, ${ly}px)`;
     beachCopy.style.opacity = String(b);
-    beachCopy.style.transform = `translateY(${(1 - b) * 30}px)`;
+    beachCopy.style.transform = `translate(${lx + W}px, ${ly}px)`;
   }
   let last = performance.now(), T = 0, wasInMeadow = false;
   function frame(now) {

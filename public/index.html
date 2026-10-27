@@ -71,7 +71,7 @@
   .lake-copy p { margin: 0; font-style: italic; font-size: clamp(1.3rem, 2.4vw, 2rem); color: var(--lighthouse); }
   /* Cindy riding her cow in the meadow: click her for the About pop-up */
   /* a little leaping bunny is the cursor on anything that opens or links somewhere */
-  a, button, .rider, .snap img, .zoom { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="34" height="24" viewBox="0 0 34 24"%3E%3Cg fill="%23fff" stroke="%231d1a19" stroke-width="1.3" stroke-linejoin="round"%3E%3Cellipse cx="5" cy="17" rx="5" ry="1.6" transform="rotate%28-18 5 17%29"/%3E%3Ccircle cx="6" cy="11.5" r="2"/%3E%3Cellipse cx="15" cy="13" rx="9" ry="4.6" transform="rotate%28-8 15 13%29"/%3E%3Cellipse cx="28" cy="15.5" rx="4" ry="1.3" transform="rotate%2822 28 15.5%29"/%3E%3Cellipse cx="20" cy="4.5" rx="4" ry="1.6" transform="rotate%28-35 20 4.5%29"/%3E%3Cellipse cx="25" cy="10" rx="5" ry="4"/%3E%3C/g%3E%3Ccircle cx="27" cy="9" r=".9" fill="%231d1a19"/%3E%3C/svg%3E') 31 10, pointer !important; }
+  a, button, .rider, .snap img, .zoom { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 100 48"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%236f5a4a"/%3E%3Cstop offset=".55" stop-color="%239a8169"/%3E%3Cstop offset="1" stop-color="%23d9ccb9"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z" fill="url%28%23f%29" stroke="%233c2c24" stroke-width="2"/%3E%3Ccircle cx="19" cy="22" r="4.5" fill="%23fbf8f2" stroke="%233c2c24" stroke-width="1"/%3E%3Ccircle cx="84" cy="19" r="2.4" fill="%231e1714"/%3E%3C/svg%3E') 34 8, pointer !important; }
   .rider { position: fixed; left: 0; top: 0; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; visibility: hidden; will-change: transform; }
   .rider .hi { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; white-space: nowrap; color: var(--chalk); font: italic 400 1rem var(--display); text-shadow: 0 1px 8px var(--grass-shadow), 0 0 2px rgba(30, 40, 30, 0.4); opacity: .85; animation: bob 3s ease-in-out infinite; transition: opacity .3s; }
   .rider:hover .hi { opacity: 1; }
@@ -117,7 +117,7 @@
   .charm.balloon { left: -3%; top: 27%; width: 14%; animation: float 4s ease-in-out infinite; }
   .charm.bunnies { left: 22%; bottom: -8%; grid-template-columns: auto auto; column-gap: 4px; align-items: end; }
   .charm.bunnies span { grid-column: 1 / -1; justify-self: center; margin-top: 2px; }
-  .charm.bunnies canvas { width: 11cqw; aspect-ratio: 72 / 40; animation: hop 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+  .charm.bunnies canvas { width: 12cqw; aspect-ratio: 100 / 48; animation: hop 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
   .charm.bunnies .b2 { animation-delay: .35s; }
   .charm canvas { display: block; width: 100%; }
   .charm.heart canvas { aspect-ratio: 100 / 92; }
@@ -190,7 +190,7 @@
   <header>
     <nav aria-label="Main">
       <a href="#about">About</a>
-      <a href="#work">Internships</a>
+      <a href="#work">Experience</a>
       <a href="#journal">Journal</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -219,7 +219,6 @@
   <figure class="snap br"><div class="doily" aria-hidden="true"></div><img src="img/meadow.jpg" alt="Horses and cows grazing below the misty downs" loading="lazy"><div class="frame" aria-hidden="true"></div></figure>
   <div class="pop-body">
     <h2 id="h-about">I&rsquo;m <em>Cindy</em>.</h2>
-    <p>I&rsquo;m a first-year computer science student at Concordia University.</p>
   </div>
   <button class="close" type="button" aria-label="Close">&times;</button>
   <a class="charm heart" href="https://www.linkedin.com/in/cindy-yennhi-nguyen/" target="_blank" rel="noopener"><canvas data-charm="heart" aria-hidden="true"></canvas><span>LinkedIn</span></a>
@@ -230,7 +229,7 @@
 <div class="zoom" id="zoom" hidden><img alt=""><button class="zoom-close" type="button" aria-label="Close the photo">&times;</button></div>
 
 <section class="lake-copy" id="lake-copy" aria-labelledby="h-work">
-  <h2 id="h-work">Internships</h2>
+  <h2 id="h-work">Experience</h2>
   <p>Coming soon.</p>
 </section>
 
@@ -699,19 +698,19 @@
     a.posts = [];
     for (let x = W * 0.44; x < W * 0.93; x += Math.max(W * rand(0.038, 0.05), 34 * S)) a.posts.push({ x: x + rand(-4, 4) * S, base: H * lerp(0.697, 0.672, (x / W - 0.44) / 0.5) + rand(-2, 2) * S, h: H * rand(0.05, 0.064), lean: rand(-0.06, 0.06) });
     // three brown-and-white cows grazing on the far side of the fence, like the ones in Cindy's photo
-    const herd = [[0.56, 0.618, -1, 0], [0.71, 0.603, 1, 1], [0.13, 0.63, 1, 0]];
-    a.cows = herd.map(([fx, fy, dir, looker], i) => {
+    const herd = [[0.56, 0.618, -1, 0], [0.71, 0.603, 1, 1], [0.14, 0.632, 1, 0, 1]];
+    a.cows = herd.map(([fx, fy, dir, looker, lying], i) => {
       const y = H * fy, d = g.depth(y), L = lerp(24, 86, d) * S * 1.5;
       // the red coat: over the back and down the sides, with a ragged lower edge
       const coat = [[-0.62, -0.95], [0.5, -0.95]];
       for (let u = 0.5; u >= -0.62; u -= 0.08) coat.push([u, -0.5 + rand(-0.07, 0.06) + (u < -0.3 ? 0.04 : 0)]);
       // and a ragged white break across the middle of the back
       const bu = rand(0.12, 0.24), gap = Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2, r = rand(0.55, 1.3); return [bu + Math.cos(a) * 0.06 * r, -0.66 + Math.sin(a) * 0.15 * r]; });
-      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, coat, gap, bu,
+      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, coat, gap, bu,
         dabs: Array.from({ length: 90 }, () => [rand(-0.55, 0.55), rand(-0.84, -0.34), rand(-0.6, 0.6), R()]),
         tufts: Array.from({ length: 14 }, () => ({ u: rand(-0.55, 0.85), h: rand(0.05, 0.12), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
     });
-    // one white flower in the foreground, asking to be touched
+    // one pink rose in the foreground, asking to be touched
     const F = clamp(230 * S, 150, 300);
     a.flower = { x: Math.min(W * 0.9, W - F * 0.42), y: H * 0.93, F, hover: 0, want: 0, ph: R() * 6,
       tufts: Array.from({ length: 24 }, () => ({ u: rand(-0.35, 0.35), h: rand(0.08, 0.2), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
@@ -741,7 +740,7 @@
   const COW = {
     body: [[-0.5, -0.74], [-0.42, -0.79], [-0.3, -0.8], [-0.12, -0.77], [0.1, -0.78], [0.3, -0.83], [0.44, -0.76], [0.52, -0.6], [0.5, -0.46], [0.42, -0.38],
       [0.2, -0.35], [0, -0.34], [-0.18, -0.38], [-0.3, -0.42], [-0.44, -0.46], [-0.53, -0.56], [-0.53, -0.66]],
-    graze: [[0.26, -0.82], [0.42, -0.74], [0.55, -0.56], [0.64, -0.38], [0.68, -0.28], [0.72, -0.2], [0.76, -0.08], [0.78, -0.03], [0.74, 0], [0.68, -0.08], [0.62, -0.18], [0.56, -0.3], [0.5, -0.4], [0.44, -0.46]],
+    graze: [[0.26, -0.82], [0.42, -0.74], [0.52, -0.6], [0.58, -0.47], [0.61, -0.4], [0.66, -0.31], [0.7, -0.2], [0.72, -0.13], [0.68, -0.08], [0.62, -0.14], [0.57, -0.22], [0.52, -0.32], [0.48, -0.4], [0.44, -0.46]],
     look: [[0.26, -0.82], [0.42, -0.86], [0.54, -0.92], [0.62, -0.98], [0.67, -1], [0.72, -0.95], [0.78, -0.84], [0.82, -0.74], [0.79, -0.68], [0.72, -0.7], [0.66, -0.74], [0.59, -0.68], [0.54, -0.58], [0.48, -0.48]],
     hind: [[-0.36, -0.52], [-0.2, -0.46], [-0.25, -0.3], [-0.325, -0.19], [-0.33, -0.04], [-0.33, 0], [-0.39, 0], [-0.39, -0.04], [-0.405, -0.2], [-0.45, -0.34], [-0.49, -0.5]],
     fore: [[0.29, -0.52], [0.43, -0.52], [0.405, -0.3], [0.39, -0.2], [0.39, -0.04], [0.395, 0], [0.335, 0], [0.34, -0.04], [0.335, -0.2], [0.315, -0.32]],
@@ -754,18 +753,22 @@
     const { x, y, L, dir } = c, k = ctx;
     const haze = Math.pow(1 - c.d, 2) * 0.55, tone = (h, a = 1) => rgba(mix(hex(h), P.haze, haze), a);
     const s = Math.sin(t * 0.21 + c.ph), lift = reduce ? 0 : clamp((s - 0.72) / 0.18, 0, 1);
-    let up = c.looker ? 1 - lift : lift; up = up * up * (3 - 2 * up);
-    const chew = reduce ? 0 : Math.sin(t * 6 + c.ph) * 0.006 * (1 - up);
+    let up = c.lying ? 1 : c.looker ? 1 - lift : lift; up = up * up * (3 - 2 * up);
+    const chew = reduce ? 0 : Math.sin(t * (c.lying ? 3 : 6) + c.ph) * (c.lying ? 0.008 : 0.006 * (1 - up));
     const head = COW.graze.map((g0, i) => [lerp(g0[0], COW.look[i][0], up), lerp(g0[1], COW.look[i][1], up) + (i > 3 && i < 11 ? chew : 0)]);
     const poll = head[4], muzzle = head[7], jaw = head[10];
     const ax = muzzle[0] - poll[0], ay = muzzle[1] - poll[1], al = Math.hypot(ax, ay), ux = ax / al, uy = ay / al;
     k.save(); k.translate(x, y); k.scale(dir * L, L); k.lineCap = 'round'; k.lineJoin = 'round';
     // soft shadow on the grass
     k.fillStyle = `rgba(40,52,28,${0.3 * (1 - haze)})`; k.beginPath(); k.ellipse(0, 0, 0.55, 0.04, 0, 0, Math.PI * 2); k.fill();
+    // lying down, the whole cow sits low in the grass with its legs folded under
+    if (c.lying) k.translate(0, 0.32);
     // far legs, in shade
-    k.fillStyle = tone('#cbc2b6');
-    for (const pts of [shift(COW.hind, 0.08), shift(COW.fore, -0.07)]) k.fill(smoothPath(pts));
-    k.fillStyle = tone('#4a3c34'); k.fillRect(-0.33, -0.03, 0.07, 0.03); k.fillRect(0.27, -0.03, 0.065, 0.03);
+    if (!c.lying) {
+      k.fillStyle = tone('#cbc2b6');
+      for (const pts of [shift(COW.hind, 0.08), shift(COW.fore, -0.07)]) k.fill(smoothPath(pts));
+      k.fillStyle = tone('#4a3c34'); k.fillRect(-0.33, -0.03, 0.07, 0.03); k.fillRect(0.27, -0.03, 0.065, 0.03);
+    }
     // tail
     const sw = reduce ? 0 : Math.sin(t * 1.3 + c.ph) * 0.03;
     k.strokeStyle = tone('#a2552a'); k.lineWidth = 0.022;
@@ -801,9 +804,14 @@
       k.restore();
     }
     // udder
-    k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill();
+    if (!c.lying) { k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill(); }
+    // a folded foreleg tucked under the chest
+    if (c.lying) {
+      k.fillStyle = tone('#eee5d8'); k.beginPath(); k.ellipse(0.4, -0.06, 0.13, 0.04, 0.1, 0, Math.PI * 2); k.fill();
+      k.fillStyle = tone('#4a3c34'); k.beginPath(); k.ellipse(0.52, -0.05, 0.03, 0.022, 0, 0, Math.PI * 2); k.fill();
+    }
     // near legs: white, the thigh still red, shaded on the inside, dark hooves
-    for (const pts of [COW.hind, COW.fore]) {
+    if (!c.lying) for (const pts of [COW.hind, COW.fore]) {
       const lp = smoothPath(pts);
       const lg = k.createLinearGradient(0, -0.52, 0, 0); lg.addColorStop(0, tone('#f3ebdf')); lg.addColorStop(1, tone('#d8cdbf'));
       k.fillStyle = lg; k.fill(lp);
@@ -826,73 +834,107 @@
     drawTufts(c.tufts, x, y, L, t);
   }
 
-  // a white flower in the foreground, like a wind anemone: six soft petals round a green heart
-  // ringed with dark stamens. It sways, sparkles now and then, and opens up when touched.
+  // A pink garden rose painted like a botanical plate: watercolour washes in pink and sage,
+  // drawn round with a thin brown ink line, on a thorny stem with serrated leaves and a bud.
+  // It is painted once onto its own canvas, then swayed, lit and sparkled each frame.
+  function paintRose(F) {
+    const w = F * 0.9, h = F * 1.18, c = document.createElement('canvas');
+    c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
+    const k = c.getContext('2d'); k.setTransform(DPR, 0, 0, DPR, 0, 0); k.translate(w * 0.5, h); k.scale(F, F);
+    k.lineCap = 'round'; k.lineJoin = 'round';
+    const ink = 'rgba(96,64,50,0.85)', lw = 1.1 / F;
+    const inked = (path, a = 1) => { k.save(); k.globalAlpha = a; k.strokeStyle = ink; k.lineWidth = lw; k.stroke(path); k.restore(); };
+    // a leaf: a pointed oval with a sawtooth edge, a sage wash darker at the base, and a midrib
+    const leaf = (x, y, len, ang, wid = 0.42) => {
+      const pts = [], n = 18;
+      for (let i = 0; i <= n; i++) { const u = i / n, r = Math.sin(Math.PI * Math.pow(u, 0.8)) * wid * len * (i % 2 ? 0.92 : 1); pts.push([u * len, -r]); }
+      for (let i = n - 1; i > 0; i--) { const u = i / n, r = Math.sin(Math.PI * Math.pow(u, 0.8)) * wid * len * (i % 2 ? 0.92 : 1); pts.push([u * len, r]); }
+      k.save(); k.translate(x, y); k.rotate(ang);
+      const path = new Path2D(); path.moveTo(0, 0); for (const [px, py] of pts) path.lineTo(px, py); path.closePath();
+      const g = k.createLinearGradient(0, 0, len, 0); g.addColorStop(0, 'rgba(84,112,72,0.9)'); g.addColorStop(1, 'rgba(146,170,120,0.85)');
+      k.fillStyle = g; k.fill(path);
+      k.fillStyle = 'rgba(255,255,245,0.18)'; k.beginPath(); k.ellipse(len * 0.55, -len * 0.08, len * 0.25, len * 0.08, 0, 0, Math.PI * 2); k.fill();
+      inked(path);
+      k.strokeStyle = 'rgba(70,90,58,0.7)'; k.lineWidth = lw; k.beginPath(); k.moveTo(0, 0); k.lineTo(len * 0.9, 0); k.stroke();
+      for (let u = 0.25; u < 0.85; u += 0.17) { k.beginPath(); k.moveTo(len * u, 0); k.lineTo(len * (u + 0.1), -wid * len * 0.55); k.moveTo(len * u, 0); k.lineTo(len * (u + 0.1), wid * len * 0.55); k.stroke(); }
+      k.restore();
+    };
+    // a petal: a cupped fan from its base, pink deepening toward the heart, its edge inked
+    const petal = (x, y, ang, len, wid, deep = 0.5) => {
+      k.save(); k.translate(x, y); k.rotate(ang);
+      const path = new Path2D();
+      path.moveTo(0, -wid * 0.25);
+      path.bezierCurveTo(len * 0.35, -wid * 0.9, len * 0.85, -wid * 1.05, len, -wid * 0.35);
+      path.quadraticCurveTo(len * 1.06, 0, len * 0.97, wid * 0.4);
+      path.bezierCurveTo(len * 0.85, wid * 1.05, len * 0.35, wid * 0.9, 0, wid * 0.25); path.closePath();
+      const g = k.createLinearGradient(0, 0, len, 0);
+      g.addColorStop(0, `rgba(205,${110 + 20 * (1 - deep)},${122 + 15 * (1 - deep)},0.92)`); g.addColorStop(0.55, 'rgba(236,170,176,0.85)'); g.addColorStop(1, 'rgba(250,222,222,0.9)');
+      k.fillStyle = g; k.fill(path);
+      // a darker bloom of pigment along the edge, as watercolour dries
+      k.save(); k.clip(path); k.strokeStyle = 'rgba(214,120,134,0.35)'; k.lineWidth = wid * 0.18; k.stroke(path); k.restore();
+      inked(path, 0.9);
+      k.restore();
+    };
+    // stem with thorns, from the ground up to the flower
+    const stem = new Path2D(); stem.moveTo(0, 0); stem.bezierCurveTo(-0.04, -0.3, 0.05, -0.55, 0.02, -0.78);
+    k.strokeStyle = 'rgba(78,102,62,1)'; k.lineWidth = 0.02; k.stroke(stem);
+    k.strokeStyle = ink; k.lineWidth = lw; k.save(); k.translate(-0.01, 0); k.stroke(stem); k.translate(0.02, 0); k.stroke(stem); k.restore();
+    for (const [tx, ty, d] of [[-0.022, -0.16, -1], [0.018, -0.34, 1], [-0.01, -0.5, -1], [0.03, -0.64, 1]]) {
+      k.fillStyle = 'rgba(96,74,52,0.9)'; k.beginPath(); k.moveTo(tx, ty); k.lineTo(tx + d * 0.025, ty - 0.02); k.lineTo(tx, ty - 0.015); k.closePath(); k.fill();
+    }
+    // a side branch with three leaves, and two more leaves higher up
+    k.strokeStyle = 'rgba(78,102,62,1)'; k.lineWidth = 0.01;
+    k.beginPath(); k.moveTo(-0.01, -0.36); k.quadraticCurveTo(-0.14, -0.4, -0.24, -0.38); k.stroke();
+    leaf(-0.24, -0.38, 0.17, Math.PI + 0.2); leaf(-0.16, -0.39, 0.13, -2.2); leaf(-0.16, -0.39, 0.13, 2.4);
+    k.beginPath(); k.moveTo(0.015, -0.52); k.quadraticCurveTo(0.1, -0.56, 0.16, -0.54); k.stroke();
+    leaf(0.16, -0.54, 0.15, 0.25); leaf(0.1, -0.555, 0.11, -0.8);
+    // a bud on its own little stem
+    k.beginPath(); k.moveTo(0.02, -0.66); k.quadraticCurveTo(0.14, -0.72, 0.2, -0.82); k.stroke();
+    petal(0.2, -0.82, -1.35, 0.1, 0.05, 1); petal(0.2, -0.82, -1.75, 0.09, 0.045, 1);
+    leaf(0.2, -0.82, 0.07, -0.9, 0.3); leaf(0.2, -0.82, 0.07, -2.3, 0.3);
+    // the rose: back petals rising behind, outer petals spreading, a cup of inner petals, the
+    // furled heart, and the front lip of the cup curling over it, each a little irregular
+    const cx = 0.02, cy = -0.9, jj = (v, r) => v + rand(-r, r);
+    for (let a = -2.75; a <= -0.4; a += 0.45) petal(cx, cy + 0.04, jj(a, 0.1), jj(0.24, 0.02), 0.13, 0.25);
+    for (const a of [3.25, 2.8, -0.05, 0.38]) petal(cx, cy + 0.04, jj(a, 0.06), jj(0.28, 0.02), 0.14, 0.35);
+    for (let a = -2.45; a <= -0.65; a += 0.45) petal(cx, cy + 0.01, jj(a, 0.1), jj(0.16, 0.015), 0.1, 0.6);
+    for (const a of [-2.0, -1.55, -1.1]) petal(cx, cy - 0.01, jj(a, 0.1), 0.09, 0.06, 0.9);
+    k.strokeStyle = ink; k.lineWidth = lw; k.beginPath();
+    for (let i = 0; i <= 30; i++) { const a = i / 30 * Math.PI * 3.2 - 1, r = 0.012 + i * 0.0014; k.lineTo(cx + Math.cos(a) * r * 1.3, cy - 0.05 + Math.sin(a) * r * 0.7); }
+    k.stroke();
+    for (const [a, len, wid] of [[2.35, 0.2, 0.15], [0.8, 0.2, 0.15], [1.95, 0.15, 0.2], [1.2, 0.15, 0.2], [1.57, 0.13, 0.22]]) petal(cx, cy - 0.03, jj(a, 0.05), len, wid, 0.2);
+    // the sepals peeping out under the flower
+    leaf(cx, cy + 0.12, 0.07, 2.4, 0.25); leaf(cx, cy + 0.12, 0.07, 0.7, 0.25);
+    return { c, w, h };
+  }
   function drawFlower(f, t) {
     const { x, y, F } = f, k = ctx;
+    if (!f.img) f.img = paintRose(F);
     f.hover += (f.want - f.hover) * 0.12;
     const h = f.hover, sway = reduce ? 0 : Math.sin(t * 0.9 + f.ph) * 0.05 + Math.sin(t * 2.3) * 0.012;
-    const bx = x + sway * F, by = y - F * 0.88, rB = F * 0.24 * (1 + 0.12 * h);
-    k.save(); k.lineCap = 'round'; k.lineJoin = 'round';
-    // stem, with a bud on a side stem and two long leaves
-    k.strokeStyle = '#4f6633'; k.lineWidth = F * 0.02;
-    k.beginPath(); k.moveTo(x, y); k.quadraticCurveTo(x - F * 0.04, y - F * 0.5, bx, by); k.stroke();
-    const sx = x - F * 0.02, sy = y - F * 0.45, ux = sx - F * 0.18 + sway * F * 0.6, uy = y - F * 0.68;
-    k.lineWidth = F * 0.014; k.beginPath(); k.moveTo(sx, sy); k.quadraticCurveTo(sx - F * 0.12, sy - F * 0.1, ux, uy); k.stroke();
-    k.fillStyle = '#f4f1e8'; k.beginPath(); k.ellipse(ux, uy - F * 0.025, F * 0.026, F * 0.04, -0.3, 0, Math.PI * 2); k.fill();
-    k.fillStyle = '#7d9354'; k.beginPath(); k.ellipse(ux + F * 0.004, uy, F * 0.022, F * 0.014, -0.3, 0, Math.PI); k.fill();
-    for (const [dx, len, a] of [[1, 0.34, -0.9], [-1, 0.28, -2.3]]) {
-      const lx = x - F * 0.01, ly = y - F * 0.08, tx = lx + Math.cos(a) * F * len, ty = ly + Math.sin(a) * F * len;
-      const g = k.createLinearGradient(lx, ly, tx, ty); g.addColorStop(0, '#5d773e'); g.addColorStop(1, '#93a865');
-      k.fillStyle = g; k.beginPath(); k.moveTo(lx, ly);
-      k.quadraticCurveTo((lx + tx) / 2 + dx * F * 0.06, (ly + ty) / 2 + F * 0.03, tx, ty);
-      k.quadraticCurveTo((lx + tx) / 2 - dx * F * 0.02, (ly + ty) / 2 - F * 0.03, lx, ly); k.fill();
-    }
+    const bx = x + sway * F * 0.9, by = y - F * 0.9, rB = F * 0.26;
     // a glow when the pointer is near
     if (h > 0.01) {
       const gl = k.createRadialGradient(bx, by, 0, bx, by, rB * 2.4);
-      gl.addColorStop(0, `rgba(255,253,245,${0.55 * h})`); gl.addColorStop(1, 'rgba(255,253,245,0)');
+      gl.addColorStop(0, `rgba(255,248,245,${0.6 * h})`); gl.addColorStop(1, 'rgba(255,248,245,0)');
       k.fillStyle = gl; k.beginPath(); k.arc(bx, by, rB * 2.4, 0, Math.PI * 2); k.fill();
     }
-    // the bloom, tipped a little toward us
-    k.save(); k.translate(bx, by); k.rotate(sway * 0.8); k.scale(1, 0.84);
-    for (const pass of [0, 1]) for (let i = pass; i < 6; i += 2) {
-      const a = i / 6 * Math.PI * 2 + 0.3 + (reduce ? 0 : Math.sin(t * 2 + i * 1.7) * 0.03) + (pass ? 0.08 : 0);
-      const pr = rB * (pass ? 1 : 0.94) * (1 + 0.06 * h);
-      k.save(); k.rotate(a);
-      const pg = k.createRadialGradient(0, 0, 0, 0, 0, pr);
-      pg.addColorStop(0, '#d9e0e2'); pg.addColorStop(0.35, '#f7f7f2'); pg.addColorStop(1, pass ? '#fffefb' : '#f1efe8');
-      k.fillStyle = pg; k.beginPath(); k.moveTo(0, 0);
-      k.bezierCurveTo(pr * 0.25, -pr * 0.42, pr * 0.95, -pr * 0.42, pr, 0); k.bezierCurveTo(pr * 0.95, pr * 0.42, pr * 0.25, pr * 0.42, 0, 0); k.fill();
-      k.strokeStyle = 'rgba(150,158,165,0.35)'; k.lineWidth = Math.max(0.6, F * 0.004); k.stroke();
-      k.strokeStyle = 'rgba(170,178,184,0.28)';
-      for (const v of [-0.12, 0, 0.12]) { k.beginPath(); k.moveTo(pr * 0.2, 0); k.quadraticCurveTo(pr * 0.55, v * pr, pr * 0.85, v * pr * 1.6); k.stroke(); }
-      k.restore();
-    }
-    // its heart: a green dome ringed with dark stamens
-    for (let i = 0; i < 26; i++) {
-      const a = i / 26 * Math.PI * 2, r1 = rB * 0.14, r2 = rB * (0.28 + (i % 3) * 0.03);
-      k.strokeStyle = 'rgba(90,96,70,0.5)'; k.lineWidth = Math.max(0.5, F * 0.003);
-      k.beginPath(); k.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); k.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); k.stroke();
-      k.fillStyle = '#3a3542'; k.beginPath(); k.arc(Math.cos(a) * r2, Math.sin(a) * r2, Math.max(0.8, F * 0.007), 0, Math.PI * 2); k.fill();
-    }
-    const cg = k.createRadialGradient(-rB * 0.05, -rB * 0.06, 0, 0, 0, rB * 0.17);
-    cg.addColorStop(0, '#e2e59a'); cg.addColorStop(1, '#9fae52');
-    k.fillStyle = cg; k.beginPath(); k.arc(0, 0, rB * 0.16, 0, Math.PI * 2); k.fill();
+    k.save(); k.translate(x, y); k.rotate(sway); k.scale(1 + 0.05 * h, 1 + 0.05 * h);
+    k.drawImage(f.img.c, -f.img.w / 2, -f.img.h, f.img.w, f.img.h);
     k.restore();
     // sparkles twinkling round it, brighter when touched
     for (let i = 0; i < 4; i++) {
       const a = t * 0.25 + i * 1.6 + f.ph, tw = Math.max(0, Math.sin(t * 1.7 + i * 2.1));
       const al = (reduce ? 0.5 : tw * tw) * (0.55 + 0.45 * h);
       if (al < 0.03) continue;
-      const px = bx + Math.cos(a) * rB * 1.7, py = by + Math.sin(a) * rB * 1.3, sz = rB * (0.16 + 0.1 * tw);
+      const px = bx + Math.cos(a) * rB * 1.6, py = by + Math.sin(a) * rB * 1.25, sz = rB * (0.14 + 0.08 * tw);
       k.strokeStyle = `rgba(255,255,250,${al})`; k.lineWidth = Math.max(1, F * 0.007);
       k.beginPath(); k.moveTo(px - sz, py); k.quadraticCurveTo(px, py, px, py - sz * 1.3); k.quadraticCurveTo(px, py, px + sz, py);
       k.quadraticCurveTo(px, py, px, py + sz * 1.3); k.quadraticCurveTo(px, py, px - sz, py); k.stroke();
     }
-    k.restore();
     drawTufts(f.tufts, x, y, F, t);
   }
+
 
   function paintAbout() {
     const [c, x] = makeCanvas(); const a = A, g = G;
@@ -1526,6 +1568,7 @@
   });
   zoom.addEventListener('click', closeZoom);
   addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!zoom.hidden) closeZoom(); else closePage(); });
+  const RABBIT = 'M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z';
   // the little charms round the About pop-up, drawn in wax crayon: black, white and a little red
   function paintCharms() {
     const ink = '#211d1b', red = '#c0392b', paper = '#fdfbf6';
@@ -1597,16 +1640,25 @@
         crayon(k, k => { k.moveTo(56, 60); k.bezierCurveTo(50, 76, 62, 88, 54, 104); }, red, 1.2, 3);
         k.save(); k.translate(-6, 68); k.scale(0.85, 0.85); cow(k); k.restore();
       }],
-      bunny: [72, 40, k => {
-        // a bunny mid-leap, stretched out, ears back, drawn in a thin black line
-        const part = (cx, cy, rx, ry, a) => { k.beginPath(); k.ellipse(cx, cy, rx, ry, a, 0, Math.PI * 2); k.fillStyle = '#fff'; k.fill(); k.strokeStyle = ink; k.lineWidth = 1.5; k.stroke(); };
-        part(12, 30, 11, 3, -0.3); part(13, 19, 4, 4, 0);
-        part(32, 22, 19, 9, -0.12);
-        part(60, 28, 8, 2.6, 0.4);
-        part(46, 8, 8, 3, -0.55);
-        part(55, 17, 10, 8, 0);
-        k.fillStyle = ink; k.beginPath(); k.arc(58, 15, 1.4, 0, Math.PI * 2); k.fill();
-        k.fillStyle = 'rgba(192,57,43,0.6)'; k.beginPath(); k.arc(64.5, 18, 1, 0, Math.PI * 2); k.fill();
+      bunny: [100, 48, k => {
+        // a wild rabbit mid-leap: brown fur darker along the back, a pale belly, white scut
+        const body = new Path2D(RABBIT);
+        const g = k.createLinearGradient(0, 2, 0, 44); g.addColorStop(0, '#6f5a4a'); g.addColorStop(0.55, '#9a8169'); g.addColorStop(1, '#d9ccb9');
+        k.fillStyle = g; k.fill(body);
+        k.save(); k.clip(body);
+        for (let i = 0; i < 220; i++) {
+          const fx = rand(0, 95), fy = rand(0, 44), lt = fy > 28 ? 0.6 : 0;
+          k.strokeStyle = R() < 0.5 ? `rgba(60,44,34,${0.25 + lt * 0.2})` : `rgba(235,222,204,${0.2 + lt})`;
+          k.lineWidth = 0.5; k.beginPath(); k.moveTo(fx, fy); k.lineTo(fx - 2.2, fy + rand(-0.4, 0.6)); k.stroke();
+        }
+        k.fillStyle = 'rgba(214,170,160,0.55)'; k.beginPath(); k.ellipse(70, 8.5, 6, 1.4, 0.55, 0, Math.PI * 2); k.fill();
+        k.restore();
+        k.strokeStyle = 'rgba(60,44,36,0.6)'; k.lineWidth = 0.7; k.stroke(body);
+        k.fillStyle = '#fbf8f2'; k.beginPath(); k.arc(19, 22, 4.2, 0, Math.PI * 2); k.fill();
+        k.fillStyle = '#1e1714'; k.beginPath(); k.arc(84, 19, 1.7, 0, Math.PI * 2); k.fill();
+        k.fillStyle = 'rgba(255,255,255,0.8)'; k.beginPath(); k.arc(84.5, 18.4, 0.5, 0, Math.PI * 2); k.fill();
+        k.strokeStyle = 'rgba(235,225,210,0.6)'; k.lineWidth = 0.6; k.beginPath(); k.arc(84, 19, 2.4, 0, Math.PI * 2); k.stroke();
+        k.fillStyle = 'rgba(150,100,96,0.8)'; k.beginPath(); k.arc(92.5, 22, 0.9, 0, Math.PI * 2); k.fill();
       }],
     };
     document.querySelectorAll('canvas[data-charm]').forEach(cv => {

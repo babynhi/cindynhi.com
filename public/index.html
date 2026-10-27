@@ -698,23 +698,22 @@
     a.gate = { x0: W * 0.2, x1: W * 0.37, base: H * 0.7, h: H * 0.075 };
     a.posts = [];
     for (let x = W * 0.44; x < W * 0.93; x += Math.max(W * rand(0.038, 0.05), 34 * S)) a.posts.push({ x: x + rand(-4, 4) * S, base: H * lerp(0.697, 0.672, (x / W - 0.44) / 0.5) + rand(-2, 2) * S, h: H * rand(0.05, 0.064), lean: rand(-0.06, 0.06) });
-    // brown-and-white cows grazing on the far side of the fence, white faces, short horns, a bell
-    const herd = [[0.53, 0.616, -1], [0.595, 0.604, 1], [0.665, 0.622, -1], [0.765, 0.598, 1], [0.11, 0.626, 1], [0.415, 0.609, -1]];
-    a.cows = herd.map(([fx, fy, dir], i) => {
-      const y = H * fy, d = g.depth(y), L = lerp(22, 80, d) * S * 1.45;
-      const patch = (u, v, r, n) => Array.from({ length: n }, () => [u + rand(-r, r) * 0.9, v + rand(-r, r) * 0.35, r * rand(0.35, 0.6), rand(0, 3)]);
-      return { x: W * fx, y, d, L, dir, ph: R() * 20, seed: 101 + i * 17, looker: i % 2 === 1,
-        spots: [...patch(-0.22, -0.64, 0.2, 9), ...patch(0.1, -0.66, 0.14, 6), ...patch(0.26, -0.7, 0.07, 3)],
-        tufts: Array.from({ length: 10 }, () => ({ u: rand(-0.5, 0.55), h: rand(0.06, 0.14), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
+    // three brown-and-white cows grazing on the far side of the fence, like the ones in Cindy's photo
+    const herd = [[0.56, 0.618, -1, 0], [0.71, 0.603, 1, 1], [0.13, 0.63, 1, 0]];
+    a.cows = herd.map(([fx, fy, dir, looker], i) => {
+      const y = H * fy, d = g.depth(y), L = lerp(24, 86, d) * S * 1.5;
+      // the red coat: over the back and down the sides, with a ragged lower edge
+      const coat = [[-0.62, -0.95], [0.5, -0.95]];
+      for (let u = 0.5; u >= -0.62; u -= 0.08) coat.push([u, -0.5 + rand(-0.07, 0.06) + (u < -0.3 ? 0.04 : 0)]);
+      // and a ragged white break across the middle of the back
+      const bu = rand(0.12, 0.24), gap = Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2, r = rand(0.55, 1.3); return [bu + Math.cos(a) * 0.06 * r, -0.66 + Math.sin(a) * 0.15 * r]; });
+      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, coat, gap, bu,
+        dabs: Array.from({ length: 90 }, () => [rand(-0.55, 0.55), rand(-0.84, -0.34), rand(-0.6, 0.6), R()]),
+        tufts: Array.from({ length: 14 }, () => ({ u: rand(-0.55, 0.85), h: rand(0.05, 0.12), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
     });
-    // bunnies sitting about in the long grass, now and then giving a little hop
-    const B = clamp(60 * S, 34, 78);
-    a.bunnies = [[0.3, 0.84, 1, '#b3a8a2', '#8d7f79', 0], [0.5, 0.885, -1, '#f6f1e8', '#9b8a80', 1], [0.84, 0.8, -1, '#b98f7e', '#f6efe6', 0]]
-      .map(([fx, fy, dir, fur, patch, lop]) => ({ x: W * fx, y: H * fy, B, dir, fur: hex(fur), patch: hex(patch), lop, ph: R(),
-        tufts: Array.from({ length: 8 }, () => ({ u: rand(-0.6, 0.6), h: rand(0.12, 0.3), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) }));
     // one white flower in the foreground, asking to be touched
     const F = clamp(230 * S, 150, 300);
-    a.flower = { x: Math.max(W * 0.08, F * 0.42), y: H * 0.93, F, hover: 0, want: 0, ph: R() * 6,
+    a.flower = { x: Math.min(W * 0.9, W - F * 0.42), y: H * 0.93, F, hover: 0, want: 0, ph: R() * 6,
       tufts: Array.from({ length: 24 }, () => ({ u: rand(-0.35, 0.35), h: rand(0.08, 0.2), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
     return a;
   }
@@ -729,106 +728,102 @@
       ctx.quadraticCurveTo(bx + (b.lean + sw) * size * 0.05, y - b.h * size * 0.5, bx + (b.lean + sw * 1.5) * size * 0.1, y - b.h * size); ctx.stroke();
     }
   }
-  // a brown-and-white cow, like a soft watercolour sketch: rust patches washed over white,
-  // a white face, pale horns, a pink nose and a bell, drawn round with a thin warm-brown line.
-  // It grazes, and now and then lifts its head to look round.
+  // a closed shape drawn smoothly through a list of points
+  function smoothPath(pts) {
+    const p = new Path2D(), n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let m = mid(pts[n - 1], pts[0]); p.moveTo(m[0], m[1]);
+    for (let i = 0; i < n; i++) { const m2 = mid(pts[i], pts[(i + 1) % n]); p.quadraticCurveTo(pts[i][0], pts[i][1], m2[0], m2[1]); }
+    p.closePath(); return p;
+  }
+  // A cow's outline, side on and facing right, one body-length wide, standing on y = 0:
+  // the back with its hip bones and withers, a deep chest, legs with knees and hocks, and the
+  // neck and head either down in the grass or lifted.
+  const COW = {
+    body: [[-0.5, -0.74], [-0.42, -0.79], [-0.3, -0.8], [-0.12, -0.77], [0.1, -0.78], [0.3, -0.83], [0.44, -0.76], [0.52, -0.6], [0.5, -0.46], [0.42, -0.38],
+      [0.2, -0.35], [0, -0.34], [-0.18, -0.38], [-0.3, -0.42], [-0.44, -0.46], [-0.53, -0.56], [-0.53, -0.66]],
+    graze: [[0.26, -0.82], [0.42, -0.74], [0.55, -0.56], [0.64, -0.38], [0.68, -0.28], [0.72, -0.2], [0.76, -0.08], [0.78, -0.03], [0.74, 0], [0.68, -0.08], [0.62, -0.18], [0.56, -0.3], [0.5, -0.4], [0.44, -0.46]],
+    look: [[0.26, -0.82], [0.42, -0.86], [0.54, -0.92], [0.62, -0.98], [0.67, -1], [0.72, -0.95], [0.78, -0.84], [0.82, -0.74], [0.79, -0.68], [0.72, -0.7], [0.66, -0.74], [0.59, -0.68], [0.54, -0.58], [0.48, -0.48]],
+    hind: [[-0.36, -0.52], [-0.2, -0.46], [-0.25, -0.3], [-0.325, -0.19], [-0.33, -0.04], [-0.33, 0], [-0.39, 0], [-0.39, -0.04], [-0.405, -0.2], [-0.45, -0.34], [-0.49, -0.5]],
+    fore: [[0.29, -0.52], [0.43, -0.52], [0.405, -0.3], [0.39, -0.2], [0.39, -0.04], [0.395, 0], [0.335, 0], [0.34, -0.04], [0.335, -0.2], [0.315, -0.32]],
+  };
+  const shift = (pts, dx) => pts.map(([px, py]) => [px + dx, py]);
+  // a brown-and-white cow, painted from life: rust-red patches over white, a white face, short
+  // pale horns, a pink nose, shaded round its belly and lit along its back. It grazes, and now
+  // and then lifts its head to look round, flicking an ear and swishing its tail.
   function drawCalf(c, t) {
     const { x, y, L, dir } = c, k = ctx;
-    const haze = Math.pow(1 - c.d, 2) * 0.5, tone = h => rgba(mix(hex(h), P.haze, haze), 1);
-    const white = tone('#fbf7f0'), shade = tone('#e6dccf'), rust = tone('#b4632f'), rustDeep = tone('#8f4a22');
-    const pink = tone('#eab0a8'), horn = tone('#e8dcc2'), line = `rgba(92,62,48,${0.8 - haze * 0.6})`;
-    const s = Math.sin(t * 0.21 + c.ph), lift = reduce ? 0 : clamp((s - 0.72) / 0.18, 0, 1), up = c.looker ? 1 - lift : lift;
-    const chew = reduce ? 0 : Math.sin(t * 6 + c.ph) * 0.008 * (1 - up);
-    const jr = rng(c.seed), j = () => (jr() - 0.5) * 0.018;
+    const haze = Math.pow(1 - c.d, 2) * 0.55, tone = (h, a = 1) => rgba(mix(hex(h), P.haze, haze), a);
+    const s = Math.sin(t * 0.21 + c.ph), lift = reduce ? 0 : clamp((s - 0.72) / 0.18, 0, 1);
+    let up = c.looker ? 1 - lift : lift; up = up * up * (3 - 2 * up);
+    const chew = reduce ? 0 : Math.sin(t * 6 + c.ph) * 0.006 * (1 - up);
+    const head = COW.graze.map((g0, i) => [lerp(g0[0], COW.look[i][0], up), lerp(g0[1], COW.look[i][1], up) + (i > 3 && i < 11 ? chew : 0)]);
+    const poll = head[4], muzzle = head[7], jaw = head[10];
+    const ax = muzzle[0] - poll[0], ay = muzzle[1] - poll[1], al = Math.hypot(ax, ay), ux = ax / al, uy = ay / al;
     k.save(); k.translate(x, y); k.scale(dir * L, L); k.lineCap = 'round'; k.lineJoin = 'round';
-    const lw = Math.max(0.7, L * 0.011) / L;
-    const leg = (lx, lean) => { const p = new Path2D(); p.moveTo(lx - 0.048, -0.44); p.lineTo(lx + 0.048, -0.44); p.lineTo(lx + 0.034 + lean, -0.18); p.quadraticCurveTo(lx + 0.042 + lean, -0.15, lx + 0.034 + lean, -0.12); p.lineTo(lx + 0.034 + lean, 0); p.lineTo(lx - 0.034 + lean, 0); p.lineTo(lx - 0.034 + lean, -0.12); p.quadraticCurveTo(lx - 0.042 + lean, -0.15, lx - 0.034 + lean, -0.18); p.closePath(); return p; };
-    const legsFar = [leg(-0.24, 0.02), leg(0.24, -0.02)], legsNear = [leg(-0.33, -0.01), leg(0.16, 0.01)];
-    const body = new Path2D();
-    body.moveTo(-0.42, -0.7); body.quadraticCurveTo(-0.1, -0.81, 0.24, -0.77); body.quadraticCurveTo(0.38, -0.72, 0.35, -0.52);
-    body.quadraticCurveTo(0.32, -0.4, 0.16, -0.41); body.quadraticCurveTo(-0.05, -0.35, -0.32, -0.41); body.quadraticCurveTo(-0.48, -0.47, -0.42, -0.7); body.closePath();
-    const hx = lerp(0.5, 0.47, up), hy = lerp(-0.2 + chew, -0.84, up), hr = lerp(1.0, 0.25, up);
-    const head = new Path2D(); head.ellipse(0, 0, 0.13, 0.095, 0, 0, Math.PI * 2); head.ellipse(0.11, 0.035, 0.066, 0.06, 0, 0, Math.PI * 2);
-    const ear = new Path2D(); ear.ellipse(-0.07, -0.07, 0.075, 0.034, -0.45, 0, Math.PI * 2);
-    const neck = new Path2D(); neck.moveTo(0.22, -0.74); neck.quadraticCurveTo(0.38, -0.72, hx - 0.03, hy - 0.06); neck.lineTo(hx + 0.02, hy + 0.06); neck.quadraticCurveTo(0.38, -0.5, 0.28, -0.46); neck.closePath();
-    const inHead = fn => { k.save(); k.translate(hx, hy); k.rotate(hr); fn(); k.restore(); };
-    // far legs, then the body washed with rust patches and a soft shadow underneath
-    k.fillStyle = shade; for (const p of legsFar) k.fill(p);
-    k.fillStyle = white; k.fill(neck); k.fill(body);
-    k.save(); k.clip(neck); k.fillStyle = rust; k.globalAlpha = 0.85; k.beginPath(); k.ellipse(0.3, -0.72, 0.1, 0.08, 0, 0, Math.PI * 2); k.fill(); k.restore();
+    // soft shadow on the grass
+    k.fillStyle = `rgba(40,52,28,${0.3 * (1 - haze)})`; k.beginPath(); k.ellipse(0, 0, 0.55, 0.04, 0, 0, Math.PI * 2); k.fill();
+    // far legs, in shade
+    k.fillStyle = tone('#cbc2b6');
+    for (const pts of [shift(COW.hind, 0.08), shift(COW.fore, -0.07)]) k.fill(smoothPath(pts));
+    k.fillStyle = tone('#4a3c34'); k.fillRect(-0.33, -0.03, 0.07, 0.03); k.fillRect(0.27, -0.03, 0.065, 0.03);
+    // tail
+    const sw = reduce ? 0 : Math.sin(t * 1.3 + c.ph) * 0.03;
+    k.strokeStyle = tone('#a2552a'); k.lineWidth = 0.022;
+    k.beginPath(); k.moveTo(-0.5, -0.74); k.quadraticCurveTo(-0.56, -0.6, -0.55 - sw, -0.34); k.stroke();
+    k.fillStyle = tone('#efe7da'); k.beginPath(); k.ellipse(-0.55 - sw, -0.3, 0.022, 0.05, sw, 0, Math.PI * 2); k.fill();
+    // body, neck and head in white, washed with shade underneath
+    const body = smoothPath(COW.body), neck = smoothPath(head);
+    const base = k.createLinearGradient(0, -0.84, 0, -0.32);
+    base.addColorStop(0, tone('#fffaf0')); base.addColorStop(0.6, tone('#efe6d8')); base.addColorStop(1, tone('#c9bdae'));
+    k.fillStyle = tone('#f7f0e4'); k.fill(neck); k.fillStyle = base; k.fill(body);
+    // rust-red patches, laid on in soft layers so their edges blur
     k.save(); k.clip(body);
-    k.fillStyle = rust; k.globalAlpha = 0.88;
-    for (const [u, v, r, a] of c.spots) { k.beginPath(); k.ellipse(u, v, r * 1.3, r, a, 0, Math.PI * 2); k.fill(); }
-    k.globalAlpha = 0.2; k.fillStyle = rustDeep;
-    for (const [u, v, r, a] of c.spots) { k.beginPath(); k.ellipse(u + r * 0.2, v + r * 0.25, r * 0.8, r * 0.5, a, 0, Math.PI * 2); k.fill(); }
-    k.globalAlpha = 0.5; k.fillStyle = shade; k.beginPath(); k.ellipse(-0.02, -0.38, 0.38, 0.07, 0, 0, Math.PI * 2); k.fill();
+    const coat = smoothPath(c.coat);
+    for (const [dy, a] of [[0.02, 0.3], [0.01, 0.45], [0, 0.85]]) { k.save(); k.translate(0, -dy); k.fillStyle = tone('#a5552a', a); k.fill(coat); k.restore(); }
+    const gap = smoothPath(c.gap);
+    for (const [f, a] of [[1.15, 0.35], [1, 0.9]]) { k.save(); k.translate(c.bu * (1 - f), -0.66 * (1 - f)); k.scale(f, f); k.fillStyle = tone('#f6efe3', a); k.fill(gap); k.restore(); }
     k.restore();
-    for (const p of legsNear) { k.fillStyle = white; k.fill(p); k.save(); k.clip(p); k.fillStyle = shade; k.fillRect(-0.5, -0.05, 1, 0.05); k.restore(); }
-    // the bell, hanging under the chin when the head is up
-    if (up > 0.5) {
-      k.globalAlpha = (up - 0.5) * 2; k.fillStyle = tone('#a7a49c');
-      k.beginPath(); k.moveTo(hx - 0.06, hy + 0.08); k.lineTo(hx - 0.02, hy + 0.08); k.lineTo(hx - 0.01, hy + 0.15); k.lineTo(hx - 0.07, hy + 0.15); k.closePath(); k.fill();
-      k.globalAlpha = 1;
-    }
-    inHead(() => {
-      k.strokeStyle = horn; k.lineWidth = 0.022;
-      k.beginPath(); k.moveTo(-0.03, -0.075); k.quadraticCurveTo(-0.01, -0.15, 0.04, -0.15); k.stroke();
-      k.fillStyle = rust; k.fill(ear);
-      k.fillStyle = white; k.fill(head);
-      k.save(); k.clip(head); k.fillStyle = pink; k.beginPath(); k.ellipse(0.13, 0.04, 0.06, 0.055, 0, 0, Math.PI * 2); k.fill(); k.restore();
-      k.fillStyle = '#2a201c'; k.beginPath(); k.arc(0.005, -0.025, 0.012, 0, Math.PI * 2); k.fill();
-      k.strokeStyle = line; k.lineWidth = lw; k.stroke(head); k.stroke(ear);
-    });
-    // the thin brown line round it all, gone over lightly a second time
-    k.strokeStyle = line; k.lineWidth = lw;
-    for (let i = 0; i < 2; i++) {
-      k.save(); k.globalAlpha = i ? 0.35 : 1; k.translate(j(), j());
-      for (const p of [...legsFar, ...legsNear, body]) k.stroke(p);
+    k.save(); k.clip(neck);
+    for (const [f, a] of [[1.1, 0.35], [1, 0.55], [0.88, 0.85]]) { k.fillStyle = tone('#a5552a', a); k.beginPath(); k.ellipse(0.4, -0.72, 0.13 * f, 0.13 * f, 0, 0, Math.PI * 2); k.fill(); }
+    k.restore();
+    // light along the back and on the hip and shoulder, shadow under the belly
+    for (const path of [body, neck]) {
+      k.save(); k.clip(path);
+      const lg = path === neck ? k.createLinearGradient(0, -1, 0, 0.6) : k.createLinearGradient(0, -0.84, 0, -0.3);
+      lg.addColorStop(0, 'rgba(255,246,226,0.28)'); lg.addColorStop(0.45, 'rgba(255,246,226,0)'); lg.addColorStop(0.8, 'rgba(70,50,36,0.12)'); lg.addColorStop(1, 'rgba(60,42,30,0.35)');
+      k.fillStyle = lg; k.fillRect(-0.7, -1.1, 1.6, 1.1);
+      for (const [hx2, hy2, r] of [[-0.32, -0.72, 0.16], [0.36, -0.7, 0.13]]) {
+        const hg = k.createRadialGradient(hx2, hy2, 0, hx2, hy2, r);
+        hg.addColorStop(0, 'rgba(255,240,215,0.22)'); hg.addColorStop(1, 'rgba(255,240,215,0)');
+        k.fillStyle = hg; k.fillRect(hx2 - r, hy2 - r, r * 2, r * 2);
+      }
+      for (const [u, v, a, r] of c.dabs) dab(k, u, v, r < 0.5 ? [255, 248, 236] : [90, 60, 40], 0.08, 0.06, 0.014, a);
       k.restore();
     }
-    k.beginPath(); k.moveTo(-0.42, -0.68); k.quadraticCurveTo(-0.5, -0.55, -0.47 - (reduce ? 0 : Math.sin(t * 1.6 + c.ph) * 0.04), -0.36); k.stroke();
-    k.fillStyle = rustDeep; k.beginPath(); k.ellipse(-0.47 - (reduce ? 0 : Math.sin(t * 1.6 + c.ph) * 0.04), -0.34, 0.015, 0.03, 0, 0, Math.PI * 2); k.fill();
+    // udder
+    k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill();
+    // near legs: white, the thigh still red, shaded on the inside, dark hooves
+    for (const pts of [COW.hind, COW.fore]) {
+      const lp = smoothPath(pts);
+      const lg = k.createLinearGradient(0, -0.52, 0, 0); lg.addColorStop(0, tone('#f3ebdf')); lg.addColorStop(1, tone('#d8cdbf'));
+      k.fillStyle = lg; k.fill(lp);
+      k.save(); k.clip(lp);
+      if (pts === COW.hind) { k.fillStyle = tone('#a5552a', 0.85); k.beginPath(); k.ellipse(-0.36, -0.5, 0.14, 0.1, 0, 0, Math.PI * 2); k.fill(); }
+      k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04);
+      k.restore();
+    }
+    // the face: horns, ears, a pink nose and a dark eye
+    const flick = reduce ? 0 : Math.max(0, Math.sin(t * 2.1 + c.ph * 3)) ** 10 * 0.5;
+    const ea = lerp(0.9, -0.25, up) - flick;
+    k.fillStyle = tone('#9d5028'); k.beginPath(); k.ellipse(poll[0] - 0.035, poll[1] + 0.035, 0.065, 0.025, ea, 0, Math.PI * 2); k.fill();
+    const ha = lerp(0.6, -1.2, up);
+    k.strokeStyle = tone('#ddd0b4'); k.lineWidth = 0.016;
+    k.beginPath(); k.moveTo(poll[0], poll[1] + 0.01); k.quadraticCurveTo(poll[0] + Math.cos(ha) * 0.03, poll[1] + Math.sin(ha) * 0.03, poll[0] + Math.cos(ha + 0.6) * 0.05, poll[1] + Math.sin(ha + 0.6) * 0.05); k.stroke();
+    k.fillStyle = tone('#d9a69a'); k.beginPath(); k.ellipse(muzzle[0] - ux * 0.03, muzzle[1] - uy * 0.03, 0.04, 0.034, Math.atan2(uy, ux), 0, Math.PI * 2); k.fill();
+    const eyx = lerp(poll[0], jaw[0], 0.4) + ux * 0.03, eyy = lerp(poll[1], jaw[1], 0.4) + uy * 0.03;
+    k.fillStyle = tone('#241a16'); k.beginPath(); k.arc(eyx, eyy, 0.012, 0, Math.PI * 2); k.fill();
     k.restore();
     drawTufts(c.tufts, x, y, L, t);
-  }
-
-  // a bunny like a soft watercolour sketch: round, with a wash of colour, a darker patch round the
-  // eye, ears up (or lopped), a pink nose that twitches, and now and then a little hop
-  function drawBunny(b, t) {
-    const { x, y, B, dir } = b, k = ctx;
-    const p = (t * 0.11 + b.ph) % 1, hop = reduce || p > 0.07 ? 0 : Math.sin(p / 0.07 * Math.PI);
-    const twitch = reduce ? 0 : Math.max(0, Math.sin(t * 9 + b.ph * 20)) * 0.01;
-    // its shadow stays on the ground while it hops
-    k.fillStyle = `rgba(40,52,28,${0.25 - hop * 0.12})`; k.beginPath(); k.ellipse(x, y, B * 0.42, B * 0.07, 0, 0, Math.PI * 2); k.fill();
-    k.save(); k.translate(x, y - hop * B * 0.45); k.scale(dir * B * (1 - hop * 0.08), B * (1 + hop * 0.1)); k.lineJoin = 'round'; k.lineCap = 'round';
-    const fur = rgba(b.fur, 1), dark = rgba(mix(b.patch, b.fur, 0.2), 0.75), line = 'rgba(92,70,62,0.85)', lw = Math.max(0.8, B * 0.022) / B;
-    const body = new Path2D(); body.ellipse(-0.04, -0.36, 0.42, 0.34, 0, 0, Math.PI * 2);
-    const head = new Path2D(); head.ellipse(0.27, -0.6, 0.23, 0.21, 0, 0, Math.PI * 2);
-    const ears = b.lop ? [[0.15, -0.58, 0.07, 0.18, 0.35], [0.36, -0.6, 0.065, 0.16, -0.25]] : [[0.18, -0.92, 0.065, 0.2, -0.22], [0.3, -0.95, 0.065, 0.2, 0.14]];
-    const wash = (path, cx, cy, r) => {
-      const g = k.createRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 0.1, cx, cy, r);
-      g.addColorStop(0, rgba(mix(b.fur, [255, 255, 255], 0.35), 1)); g.addColorStop(1, fur);
-      k.fillStyle = g; k.fill(path);
-    };
-    if (!b.lop) for (const [ex, ey, rx, ry, a] of ears) {
-      const e = new Path2D(); e.ellipse(ex, ey, rx, ry, a, 0, Math.PI * 2); wash(e, ex, ey, ry);
-      k.fillStyle = 'rgba(236,170,170,0.55)'; k.beginPath(); k.ellipse(ex, ey + 0.02, rx * 0.45, ry * 0.7, a, 0, Math.PI * 2); k.fill();
-      k.strokeStyle = line; k.lineWidth = lw; k.stroke(e);
-    }
-    const tail = new Path2D(); tail.arc(-0.45, -0.3, 0.08, 0, Math.PI * 2);
-    k.fillStyle = rgba(mix(b.fur, [255, 255, 255], 0.5), 1); k.fill(tail); k.strokeStyle = line; k.lineWidth = lw; k.stroke(tail);
-    wash(body, -0.04, -0.36, 0.42); k.stroke(body);
-    k.fillStyle = rgba(mix(b.fur, [255, 255, 255], 0.3), 1); k.beginPath(); k.ellipse(0.3, -0.04, 0.1, 0.045, 0, 0, Math.PI * 2); k.fill(); k.stroke();
-    wash(head, 0.27, -0.6, 0.23);
-    k.save(); k.clip(head); k.fillStyle = dark; k.beginPath(); k.ellipse(0.3, -0.64, 0.11, 0.09, 0.3, 0, Math.PI * 2); k.fill(); k.restore();
-    k.stroke(head);
-    if (b.lop) for (const [ex, ey, rx, ry, a] of ears) { const e = new Path2D(); e.ellipse(ex, ey, rx, ry, a, 0, Math.PI * 2); k.fillStyle = dark; k.fill(e); k.stroke(e); }
-    k.fillStyle = '#231b18'; k.beginPath(); k.arc(0.33, -0.63, 0.03, 0, Math.PI * 2); k.fill();
-    k.fillStyle = '#fff'; k.beginPath(); k.arc(0.34, -0.64, 0.01, 0, Math.PI * 2); k.fill();
-    k.fillStyle = 'rgba(232,140,150,0.9)'; k.beginPath(); k.ellipse(0.48, -0.58 + twitch, 0.025, 0.018, 0, 0, Math.PI * 2); k.fill();
-    k.fillStyle = 'rgba(240,160,165,0.35)'; k.beginPath(); k.ellipse(0.32, -0.52, 0.06, 0.03, 0, 0, Math.PI * 2); k.fill();
-    k.restore();
-    drawTufts(b.tufts, x, y, B, t);
   }
 
   // a white flower in the foreground, like a wind anemone: six soft petals round a green heart
@@ -1303,7 +1298,6 @@
     drawSheen(A.land, t);
     drawGrass(aboutBuckets, t, dt, ox, oy);
     for (const c of A.cows) drawCalf(c, t);
-    for (const b of A.bunnies) drawBunny(b, t);
     drawFlower(A.flower, t);
   }
 

@@ -1319,8 +1319,7 @@
     const c = cowAt(e.clientX, e.clientY);
     if (c) { heartBurst(c.sx + c.sdir * 0.62 * c.L, c.y - 0.95 * c.L, c.L); moo(A.cows.indexOf(c)); }
   });
-  // a moo, made on the spot with Web Audio like a voice: a steady hum shaped by the mouth,
-  // closed "mm" opening wide to "ooo-aw" and closing again, long and smooth so it never sounds like a raspberry
+  // a little cartoon "moo~", made on the spot with Web Audio: short, high and round, lifting at the end so it sounds happy
   let ac = null;
   function moo(n) {
     try {
@@ -1330,42 +1329,34 @@
     } catch (err) {}
   }
   function mooInto(ac, dest, t, n) {
-    const len = 1.6 + (n % 3) * 0.2, f = [158, 146, 172, 138][n % 4] * (0.97 + Math.random() * 0.06);
+    const len = 0.55 + (n % 3) * 0.08, f = [330, 300, 370, 280][n % 4] * (0.97 + Math.random() * 0.06);
     const at = (p) => t + len * p;
-    // the voice: a buzz softened so only its lower harmonics are left
-    const voice = ac.createOscillator(); voice.type = 'sawtooth';
-    voice.frequency.setValueAtTime(f * 0.88, t);
-    voice.frequency.linearRampToValueAtTime(f * 1.06, at(0.3));
-    voice.frequency.linearRampToValueAtTime(f, at(0.7));
-    voice.frequency.linearRampToValueAtTime(f * 0.8, at(1));
-    const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 2400; soft.Q.value = 0.5;
-    voice.connect(soft);
-    // the mouth: three resonances, swept from "m" to "oo-aw" and back
-    const mix = ac.createGain(); mix.gain.value = 1;
-    const formant = (pts, q, g) => {
-      const bp = ac.createBiquadFilter(), gn = ac.createGain();
-      bp.type = 'bandpass'; bp.Q.value = q; gn.gain.value = g;
-      pts.forEach(([p, hz], i) => i ? bp.frequency.linearRampToValueAtTime(hz, at(p)) : bp.frequency.setValueAtTime(hz, at(p)));
-      soft.connect(bp); bp.connect(gn); gn.connect(mix);
-    };
-    formant([[0, 260], [0.18, 300], [0.45, 640], [0.75, 560], [1, 330]], 4, 2.2);
-    formant([[0, 900], [0.18, 850], [0.45, 1100], [0.75, 1000], [1, 820]], 7, 1.1);
-    formant([[0, 2300], [1, 2500]], 9, 0.35);
-    // a little breath through the nose
-    const nb = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = nb.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const noise = ac.createBufferSource(); noise.buffer = nb;
-    const nf = ac.createBiquadFilter(), ng = ac.createGain(); nf.type = 'bandpass'; nf.frequency.value = 700; nf.Q.value = 1; ng.gain.value = 0.05;
-    noise.connect(nf); nf.connect(ng); ng.connect(mix);
-    // loudness: swells in, holds, and fades away
+    // the voice: a soft round tone with a touch of buzz, gliding up, dipping, and lifting again
+    const mix = ac.createGain();
+    for (const [type, g] of [['triangle', 0.9], ['sawtooth', 0.12]]) {
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type = type; og.gain.value = g;
+      o.frequency.setValueAtTime(f * 0.86, t);
+      o.frequency.exponentialRampToValueAtTime(f * 1.08, at(0.25));
+      o.frequency.exponentialRampToValueAtTime(f * 0.96, at(0.7));
+      o.frequency.exponentialRampToValueAtTime(f * 1.12, at(1));
+      const wob = ac.createOscillator(), wg = ac.createGain();
+      wob.frequency.value = 7; wg.gain.value = f * 0.012; wob.connect(wg); wg.connect(o.frequency);
+      o.connect(og); og.connect(mix);
+      for (const x of [o, wob]) { x.start(t); x.stop(at(1) + 0.05); }
+    }
+    // the mouth: starts closed ("m") and opens to a round "oo"
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.5;
+    lp.frequency.setValueAtTime(500, t);
+    lp.frequency.exponentialRampToValueAtTime(1600, at(0.3));
+    lp.frequency.exponentialRampToValueAtTime(1100, at(1));
+    // loudness: a quick soft start and a gentle fade
     const out = ac.createGain();
     out.gain.setValueAtTime(0.0001, t);
-    out.gain.exponentialRampToValueAtTime(0.25, at(0.22));
-    out.gain.linearRampToValueAtTime(0.32, at(0.45));
-    out.gain.linearRampToValueAtTime(0.22, at(0.8));
+    out.gain.exponentialRampToValueAtTime(0.28, at(0.15));
+    out.gain.setValueAtTime(0.28, at(0.6));
     out.gain.exponentialRampToValueAtTime(0.0001, at(1));
-    mix.connect(out); out.connect(dest);
-    for (const o of [voice, noise]) { o.start(t); o.stop(at(1) + 0.05); }
+    mix.connect(lp); lp.connect(out); out.connect(dest);
   }
   addEventListener('pointermove', e => { document.documentElement.classList.toggle('over-cow', !!cowAt(e.clientX, e.clientY)); }, { passive: true });
 

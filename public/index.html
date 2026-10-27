@@ -69,19 +69,69 @@
   .lake-copy { position: fixed; z-index: 1; pointer-events: none; opacity: 0; top: max(84px, calc(env(safe-area-inset-top, 0px) + 72px)); left: max(clamp(16px, 4vw, 52px), env(safe-area-inset-left, 0px)); display: grid; gap: 10px; }
   .lake-copy h2 { margin: 0; font-weight: 300; font-size: clamp(2.9rem, 6.6vw, 5.8rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; }
   .lake-copy p { margin: 0; font-style: italic; font-size: clamp(1.3rem, 2.4vw, 2rem); color: var(--lighthouse); }
-  /* the cow links at the foot of the About page */
-  .cows { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; padding: 0; list-style: none; }
-  .sheet .cows a { display: grid; justify-items: center; gap: 2px; text-decoration: none; color: var(--ink-soft); font-size: 0.85rem; font-style: italic; }
-  .cows svg { width: 76px; height: 57px; transform-origin: 50% 100%; transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
-  .sheet .cows a:hover, .sheet .cows a:focus-visible { color: var(--ink); }
-  .cows a:hover svg, .cows a:focus-visible svg { transform: translateY(-4px) rotate(-6deg); }
-  .cows a:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 4px; border-radius: 6px; }
-  @media (prefers-reduced-motion: reduce) { .cows svg { transition: none; } }
+  /* Cindy riding her cow in the meadow: click her for the About pop-up */
+  /* a little leaping bunny is the cursor on anything that opens or links somewhere */
+  a, button, .rider, .snap img, .zoom { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 100 48"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%236f5a4a"/%3E%3Cstop offset=".55" stop-color="%239a8169"/%3E%3Cstop offset="1" stop-color="%23d9ccb9"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z" fill="url%28%23f%29" stroke="%233c2c24" stroke-width="2"/%3E%3Ccircle cx="19" cy="22" r="4.5" fill="%23fbf8f2" stroke="%233c2c24" stroke-width="1"/%3E%3Ccircle cx="84" cy="19" r="2.4" fill="%231e1714"/%3E%3C/svg%3E') 34 8, pointer !important; }
+  .rider { position: fixed; left: 0; top: 0; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; visibility: hidden; will-change: transform; }
+  .rider .hi { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; white-space: nowrap; color: var(--chalk); font: italic 400 1rem var(--display); text-shadow: 0 1px 8px var(--grass-shadow), 0 0 2px rgba(30, 40, 30, 0.4); opacity: .85; animation: bob 3s ease-in-out infinite; transition: opacity .3s; }
+  .rider:hover .hi { opacity: 1; }
+  .rider:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 4px; border-radius: 12px; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  /* the About pop-up: a small cloud with little charms around it that are links */
+  .cowpop { position: fixed; z-index: 6; left: 50%; top: 53%; transform: translate(-50%, -50%); width: min(640px, calc(100vw - 28px)); aspect-ratio: 600 / 420; container-type: inline-size; animation: pop .5s cubic-bezier(.3,1.4,.5,1); }
+  .cowpop[hidden] { display: none; }
+  .cowpop .card svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1px rgba(60, 60, 50, 0.25)) drop-shadow(0 14px 26px rgba(30, 44, 40, 0.28)); }
+  .pop-body { position: absolute; left: 21%; right: 21%; top: 27%; bottom: 27%; display: grid; place-content: center; gap: 2.2cqw; text-align: center; }
+  .pop-body h2 { margin: 0; font-weight: 300; font-size: 7.4cqw; line-height: 1; font-variation-settings: "opsz" 144; }
+  .pop-body h2 em { color: var(--lighthouse); font-weight: 400; }
+  .pop-body p { margin: 0; font: 400 max(11px, 2.5cqw)/1.6 var(--mono); color: var(--ink-soft); text-wrap: balance; }
+  .cowpop .close { position: absolute; top: 27%; right: 21%; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); font: 400 1.3rem/1 var(--display); cursor: pointer; }
+  .cowpop .close:hover { background: var(--paper-deep); color: var(--ink); }
+  .cowpop .close:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 2px; }
+  /* two snapshots pinned at the corners, in white filigree frames on lace */
+  .snap { position: absolute; width: 27%; margin: 0; z-index: 1; }
+  .snap.tl { left: -4%; top: -5%; rotate: -7deg; }
+  .snap.br { right: -4%; bottom: -5%; rotate: 5deg; }
+  .snap img { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: sepia(.08) saturate(.92) contrast(.98); box-shadow: 0 6px 16px rgba(30, 44, 40, 0.3); }
+  .snap::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(214, 232, 240, 0.04)); pointer-events: none; }
+  .snap .frame, .snap .doily { position: absolute; pointer-events: none; }
+  .snap .frame { inset: 0; z-index: 1; }
+  .snap .doily { inset: -20% -14%; z-index: -1; rotate: 10deg; }
+  .snap.br .doily { rotate: -14deg; }
+  .zoom { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(28, 34, 30, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .3s ease; }
+  .zoom[hidden] { display: none; }
+  .zoom img { max-width: min(92vw, 1000px); max-height: 84vh; border: 10px solid #fdfcf8; border-radius: 2px; rotate: -1.5deg; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); animation: zoomin .4s cubic-bezier(.3,1.3,.5,1); }
+  .zoom-close { position: fixed; top: 14px; right: 16px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(253, 252, 248, 0.9); color: var(--ink); font: 400 1.5rem/1 var(--display); }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes zoomin { from { opacity: 0; scale: .85; } }
+  .snap img:hover { filter: sepia(.04) saturate(1) contrast(1); }
+  .snap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%, -46%) scale(.85); } }
+  .charm { position: absolute; display: grid; justify-items: center; color: var(--ink); text-decoration: none; font: italic 400 0.9rem var(--display); }
+  .charm span { padding: 2px 9px; border-radius: 999px; background: rgba(255, 253, 248, 0.92); box-shadow: 0 3px 10px rgba(30, 44, 40, 0.15); transition: transform .2s; }
+  .charm:hover span, .charm:focus-visible span { transform: scale(1.08); }
+  .charm:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 4px; border-radius: 12px; }
+  .charm { z-index: 2; }
+  .charm.heart { right: 1%; top: -12%; width: 15%; animation: beat 1.8s ease-in-out infinite; }
+  .charm.balloon { left: -3%; top: 27%; width: 14%; animation: float 4s ease-in-out infinite; }
+  .charm.bunnies { left: 22%; bottom: -8%; grid-template-columns: auto auto; column-gap: 4px; align-items: end; }
+  .charm.bunnies span { grid-column: 1 / -1; justify-self: center; margin-top: 2px; }
+  .charm.bunnies canvas { width: 12cqw; aspect-ratio: 100 / 48; animation: hop 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+  .charm.bunnies .b2 { animation-delay: .35s; }
+  .charm canvas { display: block; width: 100%; }
+  .charm.heart canvas { aspect-ratio: 100 / 92; }
+  .charm.balloon canvas { aspect-ratio: 100 / 150; }
+  @keyframes beat { 0%, 100% { transform: scale(1) rotate(-6deg); } 50% { transform: scale(1.08) rotate(-2deg); } }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotate(4deg); } 50% { transform: translateY(-10px) rotate(-3deg); } }
+  @keyframes hop { 0%, 100% { translate: 0 0; scale: 1.06 .92; } 35% { translate: 0 -16px; scale: .95 1.06; } 60% { translate: 0 -12px; scale: 1 1; } 85% { translate: 0 0; scale: 1.08 .9; } }
+  @media (prefers-reduced-motion: reduce) { .rider .hi, .charm, .charm canvas, .cowpop { animation: none !important; } }
   footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; color: var(--chalk); text-shadow: 0 1px 8px var(--grass-shadow); }
   .label { font-family: var(--mono); font-size: 0.7rem; line-height: 1.7; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   .label b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 0.95rem; letter-spacing: 0; }
   .music { display: grid; justify-items: end; gap: 10px; pointer-events: auto; margin-left: auto; }
-  .player iframe { display: block; border: 0; border-radius: 12px; box-shadow: 0 10px 30px rgba(30, 44, 40, 0.3); width: 256px; height: 144px; max-width: calc(100vw - 32px); }
+  /* the song plays from a YouTube player kept out of sight, so only the music is there */
+  .player:not(.failed) { position: fixed; left: -9999px; top: 0; width: 200px; height: 200px; overflow: hidden; opacity: 0; pointer-events: none; }
   .player .fallback { margin: 0; padding: 8px 14px; border-radius: 12px; background: rgba(40, 54, 44, 0.55); font-style: italic; }
   .player .fallback a { text-decoration: underline; }
   .tune {
@@ -130,6 +180,7 @@
 
 <canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at the Seven Sisters, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
 <div class="grain" id="grain"></div>
+<button class="rider" id="rider" type="button" aria-label="About me"><span class="hi" aria-hidden="true">touch me</span></button>
 <div class="track" aria-hidden="true"><div></div><div></div><div></div></div>
 <div class="dream"></div>
 <div class="haze"></div>
@@ -139,7 +190,7 @@
   <header>
     <nav aria-label="Main">
       <a href="#about">About</a>
-      <a href="#work">Internships</a>
+      <a href="#work">Experience</a>
       <a href="#journal">Journal</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -154,7 +205,7 @@
       <b>Seven Sisters, from the cliff path</b>
     </div>
     <div class="music">
-      <div class="player" id="player" hidden>
+      <div class="player" id="player">
         <div id="yt"></div>
       </div>
       <button class="tune" id="tune" type="button" aria-expanded="false" aria-controls="player"><b id="tune-icon">&#9834;</b> <span>Someday We Will Dream About Today</span></button>
@@ -162,21 +213,23 @@
   </footer>
 </div>
 
-<article class="sheet" id="page-about" aria-labelledby="h-about" hidden>
+<article class="cowpop" id="page-about" aria-labelledby="h-about" hidden>
+  <div class="card" id="lace-card" aria-hidden="true"></div>
+  <figure class="snap tl"><div class="doily" aria-hidden="true"></div><img src="img/lake.jpg" data-full="img/lake-full.jpg" alt="Cindy by the river at the Seven Sisters, on a misty day" loading="lazy"><div class="frame" aria-hidden="true"></div></figure>
+  <figure class="snap br"><div class="doily" aria-hidden="true"></div><img src="img/meadow.jpg" alt="Horses and cows grazing below the misty downs" loading="lazy"><div class="frame" aria-hidden="true"></div></figure>
+  <div class="pop-body">
+    <h2 id="h-about">I&rsquo;m <em>Cindy</em>.</h2>
+  </div>
   <button class="close" type="button" aria-label="Close">&times;</button>
-  <p class="meta">About</p>
-  <h2 id="h-about">I&rsquo;m <em>Cindy</em>.</h2>
-  <p>I&rsquo;m a first-year computer science student at Concordia University.</p>
-  <p>This is my little corner of the internet: the things I&rsquo;m making, the places I&rsquo;ve walked, and the notes I want to keep.</p>
-  <ul class="cows" aria-label="Find me">
-    <li><a href="https://www.linkedin.com/in/cindy-yennhi-nguyen/" target="_blank" rel="noopener"><svg viewBox="0 0 64 48" aria-hidden="true"><g fill="#5e3b26"><rect x="17" y="31" width="4" height="12" rx="2"/><rect x="24" y="32" width="4" height="11" rx="2"/><rect x="40" y="32" width="4" height="11" rx="2"/><rect x="47" y="31" width="4" height="12" rx="2"/></g><path d="M54 20q7 5 4 15" fill="none" stroke="#5e3b26" stroke-width="1.6" stroke-linecap="round"/><circle cx="58" cy="35" r="2" fill="#5e3b26"/><rect x="14" y="14" width="42" height="21" rx="10" fill="#9a6542"/><ellipse cx="40" cy="20" rx="7" ry="4" fill="#7c4c30"/><ellipse cx="5" cy="11" rx="4.5" ry="2.2" fill="#9a6542" transform="rotate(-20 5 11)"/><ellipse cx="22" cy="10" rx="4.5" ry="2.2" fill="#9a6542" transform="rotate(20 22 10)"/><ellipse cx="13.5" cy="18" rx="9" ry="8.5" fill="#9a6542"/><ellipse cx="13.5" cy="23.5" rx="6.5" ry="4.5" fill="#f1b6ab"/><circle cx="11.3" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="15.7" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="10" cy="15.5" r="1.4" fill="#262220"/><circle cx="17" cy="15.5" r="1.4" fill="#262220"/></svg>LinkedIn</a></li>
-    <li><a href="https://github.com/babynhi" target="_blank" rel="noopener"><svg viewBox="0 0 64 48" aria-hidden="true"><g fill="#3a3532"><rect x="17" y="31" width="4" height="12" rx="2"/><rect x="24" y="32" width="4" height="11" rx="2"/><rect x="40" y="32" width="4" height="11" rx="2"/><rect x="47" y="31" width="4" height="12" rx="2"/></g><path d="M54 20q7 5 4 15" fill="none" stroke="#3a3532" stroke-width="1.6" stroke-linecap="round"/><circle cx="58" cy="35" r="2" fill="#3a3532"/><rect x="14" y="14" width="42" height="21" rx="10" fill="#f4f0e6"/><path d="M28 14h10q2 6-3 9t-9-3z" fill="#2c2826"/><ellipse cx="47" cy="27" rx="5" ry="4" fill="#2c2826"/><ellipse cx="18" cy="12.5" rx="3" ry="2.4" fill="#2c2826"/><ellipse cx="5" cy="11" rx="4.5" ry="2.2" fill="#f4f0e6" transform="rotate(-20 5 11)"/><ellipse cx="22" cy="10" rx="4.5" ry="2.2" fill="#f4f0e6" transform="rotate(20 22 10)"/><ellipse cx="13.5" cy="18" rx="9" ry="8.5" fill="#f4f0e6"/><ellipse cx="13.5" cy="23.5" rx="6.5" ry="4.5" fill="#f1b6ab"/><circle cx="11.3" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="15.7" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="10" cy="15.5" r="1.4" fill="#262220"/><circle cx="17" cy="15.5" r="1.4" fill="#262220"/></svg>GitHub</a></li>
-    <li><a href="mailto:cinnhing@gmail.com"><svg viewBox="0 0 64 48" aria-hidden="true"><g fill="#1f1c1a"><rect x="17" y="31" width="4" height="12" rx="2"/><rect x="24" y="32" width="4" height="11" rx="2"/><rect x="40" y="32" width="4" height="11" rx="2"/><rect x="47" y="31" width="4" height="12" rx="2"/></g><path d="M54 20q7 5 4 15" fill="none" stroke="#1f1c1a" stroke-width="1.6" stroke-linecap="round"/><circle cx="58" cy="35" r="2" fill="#1f1c1a"/><rect x="14" y="14" width="42" height="21" rx="10" fill="#34302d"/><ellipse cx="34" cy="29" rx="9" ry="3.5" fill="#f4f0e6" opacity=".9"/><ellipse cx="5" cy="11" rx="4.5" ry="2.2" fill="#34302d" transform="rotate(-20 5 11)"/><ellipse cx="22" cy="10" rx="4.5" ry="2.2" fill="#34302d" transform="rotate(20 22 10)"/><ellipse cx="13.5" cy="18" rx="9" ry="8.5" fill="#34302d"/><ellipse cx="13.5" cy="23.5" rx="6.5" ry="4.5" fill="#f1b6ab"/><circle cx="11.3" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="15.7" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="10" cy="15.5" r="1.4" fill="#262220"/><circle cx="17" cy="15.5" r="1.4" fill="#262220"/></svg>Email</a></li>
-  </ul>
+  <a class="charm heart" href="https://www.linkedin.com/in/cindy-yennhi-nguyen/" target="_blank" rel="noopener"><canvas data-charm="heart" aria-hidden="true"></canvas><span>LinkedIn</span></a>
+  <a class="charm balloon" href="mailto:cinnhing@gmail.com"><canvas data-charm="balloon" aria-hidden="true"></canvas><span>Email</span></a>
+  <a class="charm bunnies" href="https://github.com/babynhi" target="_blank" rel="noopener"><canvas class="b1" data-charm="bunny" aria-hidden="true"></canvas><canvas class="b2" data-charm="bunny" aria-hidden="true"></canvas><span>GitHub</span></a>
 </article>
 
+<div class="zoom" id="zoom" hidden><img alt=""><button class="zoom-close" type="button" aria-label="Close the photo">&times;</button></div>
+
 <section class="lake-copy" id="lake-copy" aria-labelledby="h-work">
-  <h2 id="h-work">Internships</h2>
+  <h2 id="h-work">Experience</h2>
   <p>Coming soon.</p>
 </section>
 
@@ -644,53 +697,285 @@
     a.gate = { x0: W * 0.2, x1: W * 0.37, base: H * 0.7, h: H * 0.075 };
     a.posts = [];
     for (let x = W * 0.44; x < W * 0.93; x += Math.max(W * rand(0.038, 0.05), 34 * S)) a.posts.push({ x: x + rand(-4, 4) * S, base: H * lerp(0.697, 0.672, (x / W - 0.44) / 0.5) + rand(-2, 2) * S, h: H * rand(0.05, 0.064), lean: rand(-0.06, 0.06) });
-    // cows grazing on the far side of the fence: brown, black, white, and a black-and-white one
-    const herd = [
-      [0.53, 0.616, '#8e5a3a', null, -1], [0.595, 0.604, '#f2eee4', '#2d2926', 1], [0.665, 0.622, '#34302c', null, -1],
-      [0.765, 0.598, '#b07a50', null, 1], [0.11, 0.626, '#efeadf', null, 1], [0.415, 0.609, '#6f4630', null, -1],
-    ];
-    a.cows = herd.map(([fx, fy, body, spot, dir]) => {
-      const y = H * fy, d = g.depth(y);
-      return { x: W * fx, y, d, L: lerp(18, 70, d) * S * 1.35, body: hex(body), spot: spot && hex(spot), dir, ph: R() * 20,
-        spots: [0, 1, 2].map(() => [rand(-0.35, 0.35), rand(-0.3, 0.3), rand(0.1, 0.2)]) };
+    // three brown-and-white cows grazing on the far side of the fence, like the ones in Cindy's photo
+    // two cows: one stands nodding, the other wanders slowly up and down the fence
+    const herd = [[0.58, 0.618, -1, 0, 0, 0], [0.74, 0.603, 1, 0, 0, 1]];
+    a.cows = herd.map(([fx, fy, dir, looker, lying, walk], i) => {
+      const y = H * fy, d = g.depth(y), L = lerp(24, 86, d) * S * 1.5;
+      // the red coat: over the back and down the sides, with a ragged lower edge
+      const coat = [[-0.62, -0.95], [0.5, -0.95]];
+      for (let u = 0.5; u >= -0.62; u -= 0.08) coat.push([u, -0.5 + rand(-0.07, 0.06) + (u < -0.3 ? 0.04 : 0)]);
+      // and a ragged white break across the middle of the back
+      const bu = rand(0.12, 0.24), gap = Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2, r = rand(0.55, 1.3); return [bu + Math.cos(a) * 0.06 * r, -0.66 + Math.sin(a) * 0.15 * r]; });
+      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, walk: !!walk, coat, gap, bu,
+        dabs: Array.from({ length: 90 }, () => [rand(-0.55, 0.55), rand(-0.84, -0.34), rand(-0.6, 0.6), R()]),
+        tufts: Array.from({ length: lying ? 5 : 14 }, () => ({ u: rand(-0.55, 0.85), h: rand(0.05, lying ? 0.07 : 0.12), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
     });
+    // one pink rose in the foreground, asking to be touched
+    const F = clamp(230 * S, 150, 300);
+    a.flower = { x: Math.min(W * 0.9, W - F * 0.42), y: H * 0.93, F, hover: 0, want: 0, ph: R() * 6,
+      tufts: Array.from({ length: 24 }, () => ({ u: rand(-0.35, 0.35), h: rand(0.08, 0.2), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
     return a;
   }
 
-  // a cow with its head down in the grass, now and then lifting it to look around and swishing its tail
-  function drawCow(c, t) {
-    const { x, y, L, dir } = c, h = L * 0.44, bx = x, by = y - L * 0.47;
-    const haze = Math.pow(1 - c.d, 2) * 0.45;
-    const body = mix(c.body, P.haze, haze), dark = mix(mix(c.body, hex('#2a231d'), 0.45), P.haze, haze);
-    const s = Math.sin(t * 0.21 + c.ph), up = reduce ? 0 : clamp((s - 0.72) / 0.18, 0, 1);
-    const chew = reduce ? 0 : Math.sin(t * 6 + c.ph) * 0.6 * (1 - up);
-    // legs
-    ctx.fillStyle = rgba(dark, 1);
-    for (const f of [-0.34, -0.2, 0.2, 0.33]) ctx.fillRect(bx + f * L - L * 0.035, by + h * 0.2, L * 0.07, y - by - h * 0.2);
-    // tail
-    const sw = reduce ? 0 : Math.sin(t * 1.6 + c.ph) * 0.35, tx = bx - dir * L * 0.5, ty = by - h * 0.3;
-    ctx.strokeStyle = rgba(dark, 1); ctx.lineWidth = Math.max(1, L * 0.025);
-    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - dir * L * 0.06, ty + L * 0.15, tx - dir * Math.sin(sw) * L * 0.2, ty + L * 0.36); ctx.stroke();
-    // body
-    ctx.save();
-    ctx.beginPath(); ctx.roundRect(bx - L / 2, by - h / 2, L, h, h * 0.45);
-    ctx.fillStyle = rgba(body, 1); ctx.fill(); ctx.clip();
-    if (c.spot) { ctx.fillStyle = rgba(mix(c.spot, P.haze, haze), 1); for (const [u, v, r] of c.spots) { ctx.beginPath(); ctx.ellipse(bx + u * L, by + v * h, r * L, r * L * 0.7, u, 0, Math.PI * 2); ctx.fill(); } }
-    const sh = ctx.createLinearGradient(0, by - h / 2, 0, by + h / 2);
-    sh.addColorStop(0, 'rgba(255,250,235,0.18)'); sh.addColorStop(0.55, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(40,32,24,0.3)');
-    ctx.fillStyle = sh; ctx.fillRect(bx - L, by - h, L * 2, h * 2);
-    ctx.restore();
-    // neck and head: down in the grass, or raised
-    const fx = bx + dir * L * 0.42, fy = by - h * 0.1;
-    const hx = lerp(fx + dir * L * 0.16, fx + dir * L * 0.22, up), hy = lerp(y - L * 0.1 + chew * 0.6, by - h * 0.55, up);
-    ctx.strokeStyle = rgba(body, 1); ctx.lineWidth = h * 0.55; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(fx - dir * L * 0.04, fy); ctx.lineTo(hx - dir * L * 0.04, hy); ctx.stroke();
-    ctx.save(); ctx.translate(hx, hy); ctx.rotate(dir * lerp(1.15, 0.35, up));
-    ctx.fillStyle = rgba(body, 1); ctx.beginPath(); ctx.ellipse(0, 0, L * 0.09, L * 0.13, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = rgba(mix(hex('#e9b3a6'), body, 0.35 + haze), 1); ctx.beginPath(); ctx.ellipse(0, L * 0.08, L * 0.065, L * 0.05, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = rgba(body, 1); ctx.beginPath(); ctx.ellipse(-dir * L * 0.09, -L * 0.07, L * 0.05, L * 0.022, -0.4 * dir, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+  // grass blades growing up in front of something standing in the meadow
+  function drawTufts(tufts, x, y, size, t) {
+    ctx.lineCap = 'round';
+    for (const b of tufts) {
+      const bx = x + b.u * size, sw = reduce ? 0 : Math.sin(t * 1.4 + b.ph) * 0.12;
+      ctx.strokeStyle = rgba(b.col, 0.9); ctx.lineWidth = Math.max(1, size * 0.012);
+      ctx.beginPath(); ctx.moveTo(bx, y + size * 0.02);
+      ctx.quadraticCurveTo(bx + (b.lean + sw) * size * 0.05, y - b.h * size * 0.5, bx + (b.lean + sw * 1.5) * size * 0.1, y - b.h * size); ctx.stroke();
+    }
   }
+  // a closed shape drawn smoothly through a list of points
+  function smoothPath(pts) {
+    const p = new Path2D(), n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let m = mid(pts[n - 1], pts[0]); p.moveTo(m[0], m[1]);
+    for (let i = 0; i < n; i++) { const m2 = mid(pts[i], pts[(i + 1) % n]); p.quadraticCurveTo(pts[i][0], pts[i][1], m2[0], m2[1]); }
+    p.closePath(); return p;
+  }
+  // A cow's outline, side on and facing right, one body-length wide, standing on y = 0:
+  // the back with its hip bones and withers, a deep chest, legs with knees and hocks, and the
+  // neck and head either down in the grass or lifted.
+  const COW = {
+    body: [[-0.5, -0.74], [-0.42, -0.79], [-0.3, -0.8], [-0.12, -0.77], [0.1, -0.78], [0.3, -0.83], [0.44, -0.76], [0.52, -0.6], [0.5, -0.46], [0.42, -0.38],
+      [0.2, -0.35], [0, -0.34], [-0.18, -0.38], [-0.3, -0.42], [-0.44, -0.46], [-0.53, -0.56], [-0.53, -0.66]],
+    graze: [[0.26, -0.82], [0.42, -0.76], [0.5, -0.64], [0.54, -0.54], [0.57, -0.46], [0.61, -0.37], [0.64, -0.25], [0.66, -0.17], [0.62, -0.13], [0.58, -0.17], [0.55, -0.24], [0.52, -0.32], [0.49, -0.4], [0.45, -0.46]],
+    look: [[0.26, -0.82], [0.42, -0.86], [0.54, -0.92], [0.62, -0.98], [0.67, -1], [0.72, -0.95], [0.78, -0.84], [0.82, -0.74], [0.79, -0.68], [0.72, -0.7], [0.66, -0.74], [0.59, -0.68], [0.54, -0.58], [0.48, -0.48]],
+    hind: [[-0.36, -0.52], [-0.2, -0.46], [-0.25, -0.3], [-0.325, -0.19], [-0.33, -0.04], [-0.33, 0], [-0.39, 0], [-0.39, -0.04], [-0.405, -0.2], [-0.45, -0.34], [-0.49, -0.5]],
+    fore: [[0.29, -0.52], [0.43, -0.52], [0.405, -0.3], [0.39, -0.2], [0.39, -0.04], [0.395, 0], [0.335, 0], [0.34, -0.04], [0.335, -0.2], [0.315, -0.32]],
+  };
+  const shift = (pts, dx) => pts.map(([px, py]) => [px + dx, py]);
+  // a brown-and-white cow, painted from life: rust-red patches over white, a white face, short
+  // pale horns, a pink nose, shaded round its belly and lit along its back. It grazes, and now
+  // and then lifts its head to look round, flicking an ear and swishing its tail.
+  function drawCalf(c, t) {
+    const { y, L } = c, k = ctx;
+    // a walker ambles back and forth, turning round where it slows to a stop
+    const wp = t * 0.035 + c.ph, x = c.walk && !reduce ? c.x + Math.sin(wp) * W * 0.06 : c.x;
+    const speed = c.walk && !reduce ? Math.abs(Math.cos(wp)) : 0, dir = c.walk && !reduce ? (Math.cos(wp) >= 0 ? 1 : -1) : c.dir;
+    const swing = Math.sin(t * 3.2 + c.ph) * 0.2 * Math.min(1, speed * 2.5);
+    const haze = Math.pow(1 - c.d, 2) * 0.55, tone = (h, a = 1) => rgba(mix(hex(h), P.haze, haze), a);
+    // the head stays up, nodding slowly up and down, and bobbing in step when walking
+    const nod = reduce ? 0 : Math.sin(t * 0.7 + c.ph) * 0.035 + Math.sin(t * 6.4 + c.ph) * 0.008 * Math.min(1, speed * 2.5);
+    const up = 1;
+    const head = COW.look.map(([hx0, hy0], i) => [hx0, hy0 + (i >= 3 && i <= 11 ? nod * (i <= 7 ? (i - 2) / 5 : (12 - i) / 5) : 0)]);
+    const legAt = (pts, pivot, a) => { k.save(); k.translate(pivot[0], pivot[1]); k.rotate(a); k.translate(-pivot[0], -pivot[1]); const lp = smoothPath(pts); return lp; };
+    const poll = head[4], muzzle = head[7], jaw = head[10];
+    const ax = muzzle[0] - poll[0], ay = muzzle[1] - poll[1], al = Math.hypot(ax, ay), ux = ax / al, uy = ay / al;
+    k.save(); k.translate(x, y); k.scale(dir * L, L); k.lineCap = 'round'; k.lineJoin = 'round';
+    // soft shadow on the grass
+    k.fillStyle = `rgba(40,52,28,${0.3 * (1 - haze)})`; k.beginPath(); k.ellipse(0, 0, 0.55, 0.04, 0, 0, Math.PI * 2); k.fill();
+    // lying down, the whole cow sits low in the grass with its legs folded under
+    if (c.lying) k.translate(0, 0.27);
+    // far legs, in shade
+    if (!c.lying) {
+      for (const [pts, pv, a] of [[shift(COW.hind, 0.08), [-0.26, -0.5], swing], [shift(COW.fore, -0.07), [0.29, -0.52], -swing]]) {
+        const lp = legAt(pts, pv, a);
+        k.fillStyle = tone('#cbc2b6'); k.fill(lp);
+        k.save(); k.clip(lp); k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04); k.restore();
+        k.restore();
+      }
+    }
+    // tail
+    const sw = reduce ? 0 : Math.sin(t * 1.3 + c.ph) * 0.03;
+    k.strokeStyle = tone('#a2552a'); k.lineWidth = 0.022;
+    k.beginPath(); k.moveTo(-0.5, -0.74); k.quadraticCurveTo(-0.56, -0.6, -0.55 - sw, -0.34); k.stroke();
+    k.fillStyle = tone('#efe7da'); k.beginPath(); k.ellipse(-0.55 - sw, -0.3, 0.022, 0.05, sw, 0, Math.PI * 2); k.fill();
+    // body, neck and head in white, washed with shade underneath
+    const body = smoothPath(COW.body), neck = smoothPath(head);
+    const base = k.createLinearGradient(0, -0.84, 0, -0.32);
+    base.addColorStop(0, tone('#fffaf0')); base.addColorStop(0.6, tone('#efe6d8')); base.addColorStop(1, tone('#c9bdae'));
+    k.fillStyle = tone('#f7f0e4'); k.fill(neck); k.fillStyle = base; k.fill(body);
+    // rust-red patches, laid on in soft layers so their edges blur
+    k.save(); k.clip(body);
+    const coat = smoothPath(c.coat);
+    for (const [dy, a] of [[0.02, 0.3], [0.01, 0.45], [0, 0.85]]) { k.save(); k.translate(0, -dy); k.fillStyle = tone('#a5552a', a); k.fill(coat); k.restore(); }
+    const gap = smoothPath(c.gap);
+    for (const [f, a] of [[1.15, 0.35], [1, 0.9]]) { k.save(); k.translate(c.bu * (1 - f), -0.66 * (1 - f)); k.scale(f, f); k.fillStyle = tone('#f6efe3', a); k.fill(gap); k.restore(); }
+    k.restore();
+    k.save(); k.clip(neck);
+    for (const [f, a] of [[1.1, 0.35], [1, 0.55], [0.88, 0.85]]) { k.fillStyle = tone('#a5552a', a); k.beginPath(); k.ellipse(0.4, -0.72, 0.13 * f, 0.13 * f, 0, 0, Math.PI * 2); k.fill(); }
+    k.restore();
+    // light along the back and on the hip and shoulder, shadow under the belly
+    for (const path of [body, neck]) {
+      k.save(); k.clip(path);
+      const lg = path === neck ? k.createLinearGradient(0, -1, 0, 0.6) : k.createLinearGradient(0, -0.84, 0, -0.3);
+      lg.addColorStop(0, 'rgba(255,246,226,0.28)'); lg.addColorStop(0.45, 'rgba(255,246,226,0)'); lg.addColorStop(0.8, 'rgba(70,50,36,0.12)'); lg.addColorStop(1, 'rgba(60,42,30,0.35)');
+      k.fillStyle = lg; k.fillRect(-0.7, -1.1, 1.6, 1.1);
+      for (const [hx2, hy2, r] of [[-0.32, -0.72, 0.16], [0.36, -0.7, 0.13]]) {
+        const hg = k.createRadialGradient(hx2, hy2, 0, hx2, hy2, r);
+        hg.addColorStop(0, 'rgba(255,240,215,0.22)'); hg.addColorStop(1, 'rgba(255,240,215,0)');
+        k.fillStyle = hg; k.fillRect(hx2 - r, hy2 - r, r * 2, r * 2);
+      }
+      for (const [u, v, a, r] of c.dabs) dab(k, u, v, r < 0.5 ? [255, 248, 236] : [90, 60, 40], 0.08, 0.06, 0.014, a);
+      k.restore();
+    }
+    // udder
+    if (!c.lying) { k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill(); }
+    // lying down: one foreleg stretched out along the ground, the other folded at the knee,
+    // and a hind leg folded under the belly with its hoof showing
+    if (c.lying) {
+      const limb = pts => { const lp = smoothPath(pts); const lg = k.createLinearGradient(0, -0.22, 0, 0.05); lg.addColorStop(0, tone('#f6efe4')); lg.addColorStop(1, tone('#cfc3b4')); k.fillStyle = lg; k.fill(lp); k.strokeStyle = tone('#9a8c7e', 0.6); k.lineWidth = 0.01; k.stroke(lp); };
+      const hoof = (hx, hy, a) => { k.fillStyle = tone('#3e322b'); k.beginPath(); k.ellipse(hx, hy, 0.038, 0.03, a, 0, Math.PI * 2); k.fill(); };
+      k.save(); k.translate(0, -0.27);   // the legs lie on the ground itself
+      // the hind leg folded under, hock out behind, hoof tucked forward under the belly
+      limb([[-0.4, -0.24], [-0.22, -0.2], [-0.08, -0.1], [-0.02, -0.03], [-0.06, 0.04], [-0.26, 0.02], [-0.42, -0.04], [-0.46, -0.14]]); hoof(-0.02, 0.01, 0);
+      // a foreleg folded at the knee, and the other stretched out in front
+      limb([[0.26, -0.16], [0.42, -0.14], [0.5, -0.08], [0.47, 0.03], [0.32, 0.03], [0.26, -0.06]]); hoof(0.47, 0.01, 0.3);
+      limb([[0.36, -0.12], [0.58, -0.08], [0.74, -0.06], [0.77, -0.005], [0.58, 0.03], [0.38, 0.0]]); hoof(0.78, -0.02, 0);
+      k.restore();
+    }
+    // near legs: white, the thigh still red, shaded on the inside, dark hooves
+    if (!c.lying) for (const pts of [COW.hind, COW.fore]) {
+      const lp = legAt(pts, pts === COW.hind ? [-0.34, -0.5] : [0.36, -0.52], pts === COW.hind ? -swing : swing);
+      const lg = k.createLinearGradient(0, -0.52, 0, 0); lg.addColorStop(0, tone('#f3ebdf')); lg.addColorStop(1, tone('#d8cdbf'));
+      k.fillStyle = lg; k.fill(lp);
+      k.save(); k.clip(lp);
+      if (pts === COW.hind) { k.fillStyle = tone('#a5552a', 0.85); k.beginPath(); k.ellipse(-0.36, -0.5, 0.14, 0.1, 0, 0, Math.PI * 2); k.fill(); }
+      k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04);
+      k.restore();
+      k.restore();
+    }
+    // the face: horns, ears, a pink nose and a dark eye
+    const flick = reduce ? 0 : Math.max(0, Math.sin(t * 2.1 + c.ph * 3)) ** 10 * 0.5;
+    const ea = lerp(0.9, -0.25, up) - flick;
+    k.fillStyle = tone('#9d5028'); k.beginPath(); k.ellipse(poll[0] - 0.035, poll[1] + 0.035, 0.065, 0.025, ea, 0, Math.PI * 2); k.fill();
+    const ha = lerp(0.6, -1.2, up);
+    k.strokeStyle = tone('#ddd0b4'); k.lineWidth = 0.016;
+    k.beginPath(); k.moveTo(poll[0], poll[1] + 0.01); k.quadraticCurveTo(poll[0] + Math.cos(ha) * 0.03, poll[1] + Math.sin(ha) * 0.03, poll[0] + Math.cos(ha + 0.6) * 0.05, poll[1] + Math.sin(ha + 0.6) * 0.05); k.stroke();
+    k.fillStyle = tone('#d9a69a'); k.beginPath(); k.ellipse(muzzle[0] - ux * 0.03, muzzle[1] - uy * 0.03, 0.04, 0.034, Math.atan2(uy, ux), 0, Math.PI * 2); k.fill();
+    const eyx = lerp(poll[0], jaw[0], 0.4) + ux * 0.03, eyy = lerp(poll[1], jaw[1], 0.4) + uy * 0.03;
+    k.fillStyle = tone('#241a16'); k.beginPath(); k.arc(eyx, eyy, 0.012, 0, Math.PI * 2); k.fill();
+    k.restore();
+    drawTufts(c.tufts, x, y, L, t);
+  }
+
+  // A pink garden rose painted like a botanical plate: watercolour washes in pink and sage,
+  // drawn round with a thin brown ink line, on a thorny stem with serrated leaves and a bud.
+  // It is painted once onto its own canvas, then swayed, lit and sparkled each frame.
+  function paintRose(F) {
+    const w = F * 0.9, h = F * 1.18, c = document.createElement('canvas');
+    c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
+    const k = c.getContext('2d'); k.setTransform(DPR, 0, 0, DPR, 0, 0); k.translate(w * 0.5, h); k.scale(F, F);
+    k.lineCap = 'round'; k.lineJoin = 'round';
+    const ink = 'rgba(96,64,50,0.85)', lw = 1.1 / F;
+    const inked = (path, a = 1) => { k.save(); k.globalAlpha = a; k.strokeStyle = ink; k.lineWidth = lw; k.stroke(path); k.restore(); };
+    // a leaf: a pointed oval with a sawtooth edge, a sage wash darker at the base, and a midrib
+    const leaf = (x, y, len, ang, wid = 0.42) => {
+      const pts = [], n = 18;
+      for (let i = 0; i <= n; i++) { const u = i / n, r = Math.sin(Math.PI * Math.pow(u, 0.8)) * wid * len * (i % 2 ? 0.92 : 1); pts.push([u * len, -r]); }
+      for (let i = n - 1; i > 0; i--) { const u = i / n, r = Math.sin(Math.PI * Math.pow(u, 0.8)) * wid * len * (i % 2 ? 0.92 : 1); pts.push([u * len, r]); }
+      k.save(); k.translate(x, y); k.rotate(ang);
+      const path = new Path2D(); path.moveTo(0, 0); for (const [px, py] of pts) path.lineTo(px, py); path.closePath();
+      const g = k.createLinearGradient(0, 0, len, 0); g.addColorStop(0, 'rgba(84,112,72,0.9)'); g.addColorStop(1, 'rgba(146,170,120,0.85)');
+      k.fillStyle = g; k.fill(path);
+      k.fillStyle = 'rgba(255,255,245,0.18)'; k.beginPath(); k.ellipse(len * 0.55, -len * 0.08, len * 0.25, len * 0.08, 0, 0, Math.PI * 2); k.fill();
+      inked(path);
+      k.strokeStyle = 'rgba(70,90,58,0.7)'; k.lineWidth = lw; k.beginPath(); k.moveTo(0, 0); k.lineTo(len * 0.9, 0); k.stroke();
+      for (let u = 0.25; u < 0.85; u += 0.17) { k.beginPath(); k.moveTo(len * u, 0); k.lineTo(len * (u + 0.1), -wid * len * 0.55); k.moveTo(len * u, 0); k.lineTo(len * (u + 0.1), wid * len * 0.55); k.stroke(); }
+      k.restore();
+    };
+    // a petal: a cupped fan from its base, pink deepening toward the heart, its edge inked
+    const petal = (x, y, ang, len, wid, deep = 0.5) => {
+      k.save(); k.translate(x, y); k.rotate(ang);
+      const path = new Path2D();
+      path.moveTo(0, -wid * 0.25);
+      path.bezierCurveTo(len * 0.35, -wid * 0.9, len * 0.85, -wid * 1.05, len, -wid * 0.35);
+      path.quadraticCurveTo(len * 1.06, 0, len * 0.97, wid * 0.4);
+      path.bezierCurveTo(len * 0.85, wid * 1.05, len * 0.35, wid * 0.9, 0, wid * 0.25); path.closePath();
+      const g = k.createLinearGradient(0, 0, len, 0);
+      g.addColorStop(0, `rgba(${200 + 30 * (1 - deep)},${200 + 28 * (1 - deep)},${196 + 26 * (1 - deep)},0.95)`); g.addColorStop(0.55, 'rgba(246,244,238,0.96)'); g.addColorStop(1, 'rgba(255,254,250,0.98)');
+      k.fillStyle = g; k.fill(path);
+      // a darker bloom of pigment along the edge, as watercolour dries
+      k.save(); k.clip(path); k.strokeStyle = 'rgba(190,196,204,0.4)'; k.lineWidth = wid * 0.18; k.stroke(path); k.restore();
+      inked(path, 0.9);
+      k.restore();
+    };
+    // stem with thorns, from the ground up to the flower
+    const stem = new Path2D(); stem.moveTo(0, 0); stem.bezierCurveTo(-0.04, -0.3, 0.05, -0.55, 0.02, -0.78);
+    k.strokeStyle = 'rgba(78,102,62,1)'; k.lineWidth = 0.02; k.stroke(stem);
+    k.strokeStyle = ink; k.lineWidth = lw; k.save(); k.translate(-0.01, 0); k.stroke(stem); k.translate(0.02, 0); k.stroke(stem); k.restore();
+    for (const [tx, ty, d] of [[-0.022, -0.16, -1], [0.018, -0.34, 1], [-0.01, -0.5, -1], [0.03, -0.64, 1]]) {
+      k.fillStyle = 'rgba(96,74,52,0.9)'; k.beginPath(); k.moveTo(tx, ty); k.lineTo(tx + d * 0.025, ty - 0.02); k.lineTo(tx, ty - 0.015); k.closePath(); k.fill();
+    }
+    // a side branch with three leaves, and two more leaves higher up
+    k.strokeStyle = 'rgba(78,102,62,1)'; k.lineWidth = 0.01;
+    k.beginPath(); k.moveTo(-0.01, -0.36); k.quadraticCurveTo(-0.14, -0.4, -0.24, -0.38); k.stroke();
+    leaf(-0.24, -0.38, 0.17, Math.PI + 0.2); leaf(-0.16, -0.39, 0.13, -2.2); leaf(-0.16, -0.39, 0.13, 2.4);
+    k.beginPath(); k.moveTo(0.015, -0.52); k.quadraticCurveTo(0.1, -0.56, 0.16, -0.54); k.stroke();
+    leaf(0.16, -0.54, 0.15, 0.25); leaf(0.1, -0.555, 0.11, -0.8);
+    // a bud on its own little stem
+    k.beginPath(); k.moveTo(0.02, -0.66); k.quadraticCurveTo(0.14, -0.72, 0.2, -0.82); k.stroke();
+    petal(0.2, -0.82, -1.35, 0.1, 0.05, 1); petal(0.2, -0.82, -1.75, 0.09, 0.045, 1);
+    leaf(0.2, -0.82, 0.07, -0.9, 0.3); leaf(0.2, -0.82, 0.07, -2.3, 0.3);
+    // the rose, a full white garden rose seen a little from the side: rows of cupped petals
+    // from the furled heart at the back to the wide outer petals at the front, each a scallop
+    // with a soft grey shadow pooled at its base and its top edge inked
+    const cx = 0.02, cy = -0.9, R0 = 0.3, jj = (v, r) => v + rand(-r, r);
+    const scallop = (px, py, w, h, tilt, down) => {
+      k.save(); k.translate(px, py); k.rotate(tilt); if (down) k.scale(1, -1);
+      const top = new Path2D();
+      const b1 = rand(0.9, 1.08), b2 = rand(0.9, 1.08), dip = rand(0.8, 0.92);
+      top.moveTo(-w / 2, 0); top.bezierCurveTo(-w * 0.55, -h * 0.7, -w * 0.3, -h * b1, -w * 0.08, -h * dip);
+      top.quadraticCurveTo(0, -h * (dip - 0.04), w * 0.08, -h * dip);
+      top.bezierCurveTo(w * 0.3, -h * b2, w * 0.55, -h * 0.7, w / 2, 0);
+      const shape = new Path2D(top); shape.bezierCurveTo(w * 0.42, h * 0.32, -w * 0.42, h * 0.32, -w / 2, 0); shape.closePath();
+      const g = k.createLinearGradient(0, -h, 0, h * 0.3);
+      g.addColorStop(0, 'rgba(255,254,250,0.97)'); g.addColorStop(0.5, 'rgba(247,243,234,0.97)'); g.addColorStop(0.85, 'rgba(222,216,204,0.95)'); g.addColorStop(1, 'rgba(190,196,204,0.95)');
+      k.fillStyle = g; k.fill(shape);
+      k.save(); k.clip(shape); k.strokeStyle = 'rgba(200,205,212,0.45)'; k.lineWidth = w * 0.08; k.stroke(top); k.restore();
+      k.strokeStyle = ink; k.lineWidth = lw; k.setLineDash([w * rand(0.3, 0.6), w * rand(0.03, 0.08)]); k.lineDashOffset = rand(0, w); k.stroke(top);
+      k.setLineDash([]); k.globalAlpha = 0.25; k.stroke(shape);
+      k.restore();
+    };
+    // petals rising at the back, behind the open top of the cup
+    for (const [u, w, h, tl] of [[-0.3, 0.5, 0.3, -0.35], [0.05, 0.55, 0.34, 0.05], [0.33, 0.48, 0.28, 0.4]]) scallop(cx + u * R0, cy - 0.42 * R0, w * R0, h * R0, tl, false);
+    // the open top: a shadowed hollow with the inner petals furled inside it
+    k.fillStyle = 'rgba(206,208,206,0.95)'; k.beginPath(); k.ellipse(cx, cy - 0.45 * R0, 0.48 * R0, 0.14 * R0, 0, 0, Math.PI * 2); k.fill();
+    k.strokeStyle = ink; k.lineWidth = lw;
+    for (const [ox2, rx, a0, a1] of [[-0.12, 0.2, 3.4, 5.6], [0.1, 0.18, 3.6, 6.0], [0, 0.1, 3.2, 6.2], [-0.02, 0.32, 3.5, 5.2]]) { k.beginPath(); k.ellipse(cx + ox2 * R0, cy - 0.44 * R0, rx * R0, rx * 0.35 * R0, 0, a0, a1); k.stroke(); }
+    // the body of the cup: wide petals overlapping in loose rows, each a little askew
+    for (const [ry, rw, n, rh] of [[-0.3, 1.0, 3, 0.34], [-0.12, 1.2, 4, 0.36], [0.06, 1.2, 3, 0.34]]) for (let i = 0; i < n; i++) {
+      const u = i / (n - 1) - 0.5, w = rw / n * 1.9 * R0;
+      scallop(cx + u * rw * R0 + jj(0, 0.01), cy + ry * R0 + Math.abs(u) * 0.1 * R0 + jj(0, 0.006), w * jj(1, 0.1), rh * R0 * jj(1, 0.1), u * 0.45 + jj(0, 0.12), false);
+    }
+    // the outer petals flaring out at each side, and the lip of the cup curling down in front
+    for (const sd of [-1, 1]) scallop(cx + sd * 0.62 * R0, cy + 0.12 * R0, 0.42 * R0, 0.4 * R0, sd * 1.25, false);
+    for (let i = 0; i < 2; i++) { const u = i - 0.5; scallop(cx + u * 0.5 * R0, cy + 0.16 * R0, 0.6 * R0, 0.26 * R0, -u * 0.35 + jj(0, 0.1), true); }
+    // the sepals peeping out under the flower
+    leaf(cx, cy + 0.12, 0.07, 2.4, 0.25); leaf(cx, cy + 0.12, 0.07, 0.7, 0.25);
+    return { c, w, h };
+  }
+  function drawFlower(f, t) {
+    const { x, y, F } = f, k = ctx;
+    if (!f.img) f.img = paintRose(F);
+    f.hover += (f.want - f.hover) * 0.12;
+    const h = f.hover, sway = reduce ? 0 : Math.sin(t * 0.9 + f.ph) * 0.05 + Math.sin(t * 2.3) * 0.012;
+    const bx = x + sway * F * 0.9, by = y - F * 0.9, rB = F * 0.26;
+    // a glow when the pointer is near
+    if (h > 0.01) {
+      const gl = k.createRadialGradient(bx, by, 0, bx, by, rB * 2.4);
+      gl.addColorStop(0, `rgba(255,248,245,${0.6 * h})`); gl.addColorStop(1, 'rgba(255,248,245,0)');
+      k.fillStyle = gl; k.beginPath(); k.arc(bx, by, rB * 2.4, 0, Math.PI * 2); k.fill();
+    }
+    k.save(); k.translate(x, y); k.rotate(sway); k.scale(1 + 0.05 * h, 1 + 0.05 * h);
+    k.drawImage(f.img.c, -f.img.w / 2, -f.img.h, f.img.w, f.img.h);
+    k.restore();
+    // sparkles twinkling round it, brighter when touched
+    for (let i = 0; i < 4; i++) {
+      const a = t * 0.25 + i * 1.6 + f.ph, tw = Math.max(0, Math.sin(t * 1.7 + i * 2.1));
+      const al = (reduce ? 0.5 : tw * tw) * (0.55 + 0.45 * h);
+      if (al < 0.03) continue;
+      const px = bx + Math.cos(a) * rB * 1.6, py = by + Math.sin(a) * rB * 1.25, sz = rB * (0.14 + 0.08 * tw);
+      k.strokeStyle = `rgba(255,255,250,${al})`; k.lineWidth = Math.max(1, F * 0.007);
+      k.beginPath(); k.moveTo(px - sz, py); k.quadraticCurveTo(px, py, px, py - sz * 1.3); k.quadraticCurveTo(px, py, px + sz, py);
+      k.quadraticCurveTo(px, py, px, py + sz * 1.3); k.quadraticCurveTo(px, py, px - sz, py); k.stroke();
+    }
+    drawTufts(f.tufts, x, y, F, t);
+  }
+
 
   function paintAbout() {
     const [c, x] = makeCanvas(); const a = A, g = G;
@@ -1093,9 +1378,10 @@
   }
   function renderAbout(t, dt, ox, oy) {
     ctx.drawImage(aboutC, 0, 0, W, H);
-    for (const c of A.cows) drawCow(c, t);
     drawSheen(A.land, t);
     drawGrass(aboutBuckets, t, dt, ox, oy);
+    for (const c of A.cows) drawCalf(c, t);
+    drawFlower(A.flower, t);
   }
 
   function renderHome(t, dt, ox, oy) {
@@ -1254,19 +1540,19 @@
     if (open && focus) open.querySelector('.close').focus({ preventScroll: true });
   }
   function closePage() { if (location.hash) history.pushState(null, '', location.pathname + location.search); showPage(); }
-  document.querySelectorAll('.sheet .close').forEach(b => b.addEventListener('click', closePage));
-  // the song: the full instrumental from YouTube, looped. The button pauses and plays it;
-  // a small player shows while it plays, as YouTube requires.
+  document.querySelectorAll('.sheet .close, .cowpop .close').forEach(b => b.addEventListener('click', closePage));
+  // the song: the full instrumental from YouTube, looped, from a player kept out of sight.
+  // The button pauses and plays it.
   const SONG = 'Hl9ccwb9CzU';
   const tune = document.getElementById('tune'), player = document.getElementById('player'), tuneIcon = document.getElementById('tune-icon');
   let yt = null, ytWanted = false;
   const setPlaying = on => {
-    player.hidden = !on; tune.setAttribute('aria-expanded', String(on));
+    tune.setAttribute('aria-expanded', String(on));
     tuneIcon.innerHTML = on ? '&#10074;&#10074;' : '&#9834;';
     tune.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + 'Someday We Will Dream About Today');
   };
   const songFailed = () => {
-    player.hidden = false;
+    player.classList.add('failed');
     player.innerHTML = '<p class="fallback">This song can&rsquo;t play here. <a href="https://www.youtube.com/watch?v=' + SONG + '" target="_blank" rel="noopener">Listen on YouTube</a></p>';
   };
   // Browsers never let a page play sound before the visitor interacts with it. So the song
@@ -1275,7 +1561,7 @@
   let heard = false;
   function makePlayer() {
     yt = new YT.Player('yt', {
-      videoId: SONG, width: 256, height: 144,
+      videoId: SONG, width: 200, height: 200,
       playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: SONG, playsinline: 1, rel: 0, modestbranding: 1 },
       events: {
         onReady: e => { e.target.setVolume(70); if (heard) e.target.unMute(); else e.target.mute(); e.target.playVideo(); },
@@ -1312,36 +1598,222 @@
     soundOn();
   };
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, firstTouch, true);
-  addEventListener('keydown', e => { if (e.key === 'Escape') closePage(); });
+  // the snapshots open up big when clicked
+  const zoom = document.getElementById('zoom'), zoomImg = zoom.querySelector('img');
+  const closeZoom = () => { zoom.hidden = true; };
+  document.querySelectorAll('.snap img').forEach(im => {
+    im.tabIndex = 0; im.setAttribute('role', 'button');
+    const open = () => { zoomImg.src = im.dataset.full || im.src; zoomImg.alt = im.alt; zoom.hidden = false; zoom.querySelector('.zoom-close').focus({ preventScroll: true }); };
+    im.addEventListener('click', open);
+    im.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+  zoom.addEventListener('click', closeZoom);
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!zoom.hidden) closeZoom(); else closePage(); });
+  const RABBIT = 'M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z';
+  // the little charms round the About pop-up, drawn in wax crayon: black, white and a little red
+  function paintCharms() {
+    const ink = '#211d1b', red = '#c0392b', paper = '#fdfbf6';
+    const scale = Math.max(2, devicePixelRatio || 1);
+    // each line goes down a few times, slightly off, like a crayon
+    const crayon = (k, draw, col, w, passes = 4) => {
+      for (let i = 0; i < passes; i++) {
+        k.save(); k.translate(rand(-0.5, 0.5), rand(-0.5, 0.5)); k.globalAlpha = rand(0.45, 0.75);
+        k.strokeStyle = col; k.lineWidth = w * rand(0.6, 1); k.beginPath(); draw(k); k.stroke(); k.restore();
+      }
+    };
+    // a patch filled in with scribbles
+    const scribble = (k, draw, col, w, gap = 1.6) => {
+      k.save(); k.beginPath(); draw(k); k.clip();
+      k.fillStyle = col; k.globalAlpha = 0.75; k.fill();
+      k.globalAlpha = 0.5; k.strokeStyle = col; k.lineWidth = w;
+      for (let i = -60; i < 160; i += gap) { k.beginPath(); k.moveTo(i, -10); k.lineTo(i + 30 + rand(-3, 3), 170); k.stroke(); }
+      k.restore();
+    };
+    const grain = (k, w, h) => {
+      k.save(); k.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < w * h * 0.12; i++) { k.fillStyle = `rgba(0,0,0,${rand(0.15, 0.6)})`; k.fillRect(rand(0, w), rand(0, h), 0.6, 0.6); }
+      k.restore();
+    };
+    const ell = (cx, cy, rx, ry, a = 0) => k => k.ellipse(cx, cy, rx, ry, a, 0, Math.PI * 2);
+    // a round little cow, side on, facing right, with a big snout: drawn in a 120 x 90 box
+    const cow = k => {
+      const body = k => k.roundRect(14, 30, 76, 36, 17), head = ell(96, 42, 20, 17);
+      k.fillStyle = paper;
+      for (const lx of [24, 36, 68, 80]) k.fillRect(lx - 4, 56, 8, 26);
+      k.beginPath(); body(k); k.fill(); k.beginPath(); head(k); k.fill();
+      k.beginPath(); ell(79, 31, 7, 4, -0.5)(k); ell(114, 30, 7, 4, 0.5)(k); k.fill();
+      k.save(); k.beginPath(); body(k); k.clip();
+      for (const [x, y, rx, ry] of [[30, 38, 11, 8], [60, 60, 9, 7], [72, 33, 6, 5]]) scribble(k, ell(x, y, rx, ry, 0.4), ink, 1.2);
+      k.restore();
+      k.save(); k.beginPath(); head(k); k.clip(); scribble(k, ell(84, 32, 9, 8, 0.3), ink, 1.2); k.restore();
+      for (const lx of [24, 36, 68, 80]) scribble(k, k => k.rect(lx - 4.5, 77, 9, 6), ink, 1);
+      crayon(k, k => { for (const lx of [24, 36, 68, 80]) { k.moveTo(lx - 4, 60); k.lineTo(lx - 4, 82); k.moveTo(lx + 4, 60); k.lineTo(lx + 4, 82); } }, ink, 1.8);
+      crayon(k, body, ink, 2.2); crayon(k, head, ink, 2.2);
+      crayon(k, k => { ell(79, 31, 7, 4, -0.5)(k); }, ink, 1.8); crayon(k, k => { ell(114, 30, 7, 4, 0.5)(k); }, ink, 1.8);
+      crayon(k, k => { k.moveTo(89, 27); k.quadraticCurveTo(88, 21, 92, 21); k.moveTo(103, 26); k.quadraticCurveTo(105, 20, 101, 20); }, ink, 1.8);
+      k.fillStyle = paper; k.beginPath(); ell(100, 49, 11, 7.5)(k); k.fill();
+      crayon(k, ell(100, 49, 11, 7.5), ink, 2);
+      k.fillStyle = ink; for (const [x, y, r] of [[96, 49, 1.6], [104, 49, 1.6], [90, 39, 1.8], [108, 38, 1.8]]) { k.beginPath(); k.arc(x, y, r, 0, Math.PI * 2); k.fill(); }
+      crayon(k, k => { k.moveTo(14, 40); k.quadraticCurveTo(6, 50, 8, 64); }, ink, 1.8);
+      scribble(k, ell(8, 66, 2.6, 4), ink, 1);
+      crayon(k, k => { k.moveTo(38, 66); k.quadraticCurveTo(44, 74, 50, 66); }, ink, 1.6);
+    };
+    const heartPath = k => {
+      k.moveTo(50, 84); k.bezierCurveTo(22, 64, 6, 48, 8, 30); k.bezierCurveTo(10, 12, 36, 6, 50, 26);
+      k.bezierCurveTo(64, 6, 90, 12, 92, 30); k.bezierCurveTo(94, 48, 78, 64, 50, 84); k.closePath();
+    };
+    const painters = {
+      heart: [100, 92, k => {
+        crayon(k, heartPath, red, 2.6);
+        // a cow's face, a bit smug
+        const head = ell(50, 47, 21, 16);
+        k.fillStyle = paper; k.beginPath(); head(k); ell(26, 40, 7, 4, -0.4)(k); ell(74, 40, 7, 4, 0.4)(k); k.fill();
+        k.save(); k.beginPath(); head(k); k.clip(); scribble(k, ell(38, 40, 10, 8, 0.4), ink, 1.1); k.restore();
+        crayon(k, head, ink, 2); crayon(k, ell(26, 40, 7, 4, -0.4), ink, 1.6); crayon(k, ell(74, 40, 7, 4, 0.4), ink, 1.6);
+        crayon(k, k => { k.moveTo(42, 32); k.quadraticCurveTo(40, 25, 44, 25); k.moveTo(58, 32); k.quadraticCurveTo(60, 25, 56, 25); }, ink, 1.6);
+        k.fillStyle = paper; k.beginPath(); ell(50, 54, 12, 7.5)(k); k.fill(); crayon(k, ell(50, 54, 12, 7.5), ink, 1.9);
+        k.fillStyle = ink; for (const x of [46, 54]) { k.beginPath(); k.arc(x, 54, 1.5, 0, Math.PI * 2); k.fill(); }
+        crayon(k, k => { k.moveTo(38, 43); k.lineTo(44, 44); k.moveTo(56, 44); k.lineTo(62, 43); }, ink, 1.8);
+      }],
+      balloon: [100, 150, k => {
+        scribble(k, ell(56, 34, 23, 26), red, 1.4, 2.2);
+        crayon(k, ell(56, 34, 23, 26), red, 2.2);
+        crayon(k, k => { k.moveTo(56, 60); k.bezierCurveTo(50, 76, 62, 88, 54, 104); }, red, 1.2, 3);
+        k.save(); k.translate(-6, 68); k.scale(0.85, 0.85); cow(k); k.restore();
+      }],
+      bunny: [100, 48, k => {
+        // a wild rabbit mid-leap: brown fur darker along the back, a pale belly, white scut
+        const body = new Path2D(RABBIT);
+        // white fur with black patches, like the cows: dark ears and eye patch, a patch on the back
+        const g = k.createLinearGradient(0, 2, 0, 44); g.addColorStop(0, '#fdfbf7'); g.addColorStop(0.7, '#f1ece4'); g.addColorStop(1, '#d9d2c8');
+        k.fillStyle = g; k.fill(body);
+        k.save(); k.clip(body);
+        k.fillStyle = '#26211f';
+        for (const [px, py, rx, ry, a] of [[66, 8, 13, 6, 0.55], [83, 18, 6, 5, 0.3], [40, 16, 11, 7, -0.1], [30, 20, 7, 6, 0.4], [50, 21, 6, 4, 0]]) { k.beginPath(); k.ellipse(px, py, rx, ry, a, 0, Math.PI * 2); k.fill(); }
+        for (let i = 0; i < 220; i++) {
+          const fx = rand(0, 95), fy = rand(0, 44);
+          k.strokeStyle = R() < 0.5 ? 'rgba(120,110,104,0.22)' : 'rgba(255,255,255,0.3)';
+          k.lineWidth = 0.5; k.beginPath(); k.moveTo(fx, fy); k.lineTo(fx - 2.2, fy + rand(-0.4, 0.6)); k.stroke();
+        }
+        k.restore();
+        k.strokeStyle = 'rgba(60,44,36,0.6)'; k.lineWidth = 0.7; k.stroke(body);
+        k.fillStyle = '#fbf8f2'; k.beginPath(); k.arc(19, 22, 4.2, 0, Math.PI * 2); k.fill();
+        k.fillStyle = '#0e0b0a'; k.beginPath(); k.arc(84, 19, 1.7, 0, Math.PI * 2); k.fill();
+        k.fillStyle = 'rgba(255,255,255,0.8)'; k.beginPath(); k.arc(84.5, 18.4, 0.5, 0, Math.PI * 2); k.fill();
+        k.strokeStyle = 'rgba(235,225,210,0.6)'; k.lineWidth = 0.6; k.beginPath(); k.arc(84, 19, 2.4, 0, Math.PI * 2); k.stroke();
+        k.fillStyle = 'rgba(214,140,146,0.9)'; k.beginPath(); k.arc(92.5, 22, 1, 0, Math.PI * 2); k.fill();
+      }],
+    };
+    document.querySelectorAll('canvas[data-charm]').forEach(cv => {
+      const [w, h, fn] = painters[cv.dataset.charm];
+      cv.width = w * scale; cv.height = h * scale;
+      const k = cv.getContext('2d'); k.scale(scale, scale); k.lineCap = 'round'; k.lineJoin = 'round';
+      fn(k); grain(k, w, h);
+    });
+  }
+
+  // a scroll, as in cut paper or wrought iron: a gentle stem that winds into a spiral
+  function curl(x0, y0, x1, y1, bend, r, turns, dir) {
+    const mx = (x0 + x1) / 2 - (y1 - y0) * bend, my = (y0 + y1) / 2 + (x1 - x0) * bend;
+    let d = `M${x0} ${y0}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x1} ${y1}`;
+    const a0 = Math.atan2(y1 - my, x1 - mx) - dir * Math.PI / 2;
+    const cx = x1 - r * Math.cos(a0), cy = y1 - r * Math.sin(a0), n = Math.round(turns * 40);
+    for (let i = 1; i <= n; i++) {
+      const f = i / n, a = a0 + dir * f * turns * Math.PI * 2, rr = r * (1 - 0.75 * f);
+      d += `L${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`;
+    }
+    return d;
+  }
+  const mirrors = (id, w, h, both = true) => `<use href="#${id}"/><use href="#${id}" transform="matrix(-1 0 0 1 ${w} 0)"/>` +
+    (both ? `<use href="#${id}" transform="matrix(1 0 0 -1 0 ${h})"/><use href="#${id}" transform="matrix(-1 0 0 -1 ${w} ${h})"/>` : '');
+  // the About card: a white paper doily with a mesh of tiny holes, swirls laid over it, a plain
+  // panel in the middle and cut filigree rising above and below
+  function laceCard() {
+    const X0 = 40, X1 = 560, Y0 = 72, Y1 = 348, PX0 = 120, PX1 = 480, PY0 = 112, PY1 = 308;
+    let picots = '';
+    for (let x = X0; x <= X1; x += 10) picots += `<circle cx="${x}" cy="${Y0}" r="4.5"/><circle cx="${x}" cy="${Y1}" r="4.5"/>`;
+    for (let y = Y0 + 10; y < Y1; y += 10) picots += `<circle cx="${X0}" cy="${y}" r="4.5"/><circle cx="${X1}" cy="${y}" r="4.5"/>`;
+    let pin = '';
+    for (let x = X0; x <= X1; x += 10) pin += `<circle cx="${x}" cy="${Y0 - 1}" r="1.4"/><circle cx="${x}" cy="${Y1 + 1}" r="1.4"/>`;
+    for (let y = Y0 + 10; y < Y1; y += 10) pin += `<circle cx="${X0 - 1}" cy="${y}" r="1.4"/><circle cx="${X1 + 1}" cy="${y}" r="1.4"/>`;
+    const swirls = [curl(48, 80, 92, 104, -0.25, 9, 1.2, 1), curl(128, 80, 160, 104, 0.25, 7, 1.15, -1), curl(196, 80, 228, 104, 0.25, 7, 1.15, -1),
+      curl(296, 104, 262, 84, 0.2, 7, 1.15, 1), curl(48, 128, 84, 150, 0.2, 9, 1.15, -1), curl(48, 196, 86, 178, -0.2, 9, 1.15, 1), curl(112, 210, 92, 196, 0, 6, 1, -1)].join('');
+    const crown = [curl(300, 74, 320, 34, -0.3, 12, 1.15, -1), curl(332, 74, 374, 30, 0.25, 14, 1.2, 1), curl(396, 74, 440, 38, 0.2, 12, 1.15, 1),
+      curl(460, 74, 500, 50, 0.2, 10, 1.1, 1), curl(524, 74, 556, 56, 0.15, 8, 1.1, 1), curl(562, 116, 588, 96, 0.3, 8, 1.1, -1),
+      curl(562, 168, 590, 184, -0.3, 8, 1.1, 1), curl(374, 30, 420, 14, -0.15, 6, 1, 1)].join('');
+    return `<svg viewBox="0 0 600 420"><defs>
+      <pattern id="mesh" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.15" fill="#000"/></pattern>
+      <path id="sw" d="${swirls}"/><path id="cr" d="${crown}"/>
+      <mask id="lace" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="420">
+        <g fill="#fff"><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}"/>${picots}</g>
+        <rect x="${X0 + 9}" y="${Y0 + 9}" width="${X1 - X0 - 18}" height="${Y1 - Y0 - 18}" fill="url(#mesh)"/>
+        <g fill="#000">${pin}</g>
+        <rect x="${PX0 - 9}" y="${PY0 - 9}" width="${PX1 - PX0 + 18}" height="${PY1 - PY0 + 18}" rx="10" fill="#fff"/>
+        <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">${mirrors('sw', 600, 420)}</g>
+      </mask></defs>
+      <rect width="600" height="420" fill="#fbfaf5" mask="url(#lace)"/>
+      <g fill="none" stroke="#fbfaf5" stroke-width="6" stroke-linecap="round">${mirrors('cr', 600, 420)}</g>
+      <rect x="${PX0 - 2}" y="${PY0 - 2}" width="${PX1 - PX0 + 4}" height="${PY1 - PY0 + 4}" rx="6" fill="none" stroke="rgba(120,110,95,0.18)"/>
+    </svg>`;
+  }
+  // a little lace doily to tuck behind a snapshot
+  function doily(id) {
+    let edge = '';
+    for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; edge += `<circle cx="${(100 + 92 * Math.cos(a)).toFixed(1)}" cy="${(70 + 62 * Math.sin(a)).toFixed(1)}" r="7"/>`; }
+    let petals = '';
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; petals += curl(+(100 + 60 * Math.cos(a)).toFixed(1), +(70 + 40 * Math.sin(a)).toFixed(1), +(100 + 78 * Math.cos(a + 0.2)).toFixed(1), +(70 + 52 * Math.sin(a + 0.2)).toFixed(1), 0.2, 5, 1, 1); }
+    return `<svg viewBox="0 0 200 140"><defs>
+      <pattern id="m${id}" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.3" fill="#000"/></pattern>
+      <mask id="d${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="140">
+        <g fill="#fff"><ellipse cx="100" cy="70" rx="92" ry="62"/>${edge}</g>
+        <ellipse cx="100" cy="70" rx="86" ry="56" fill="url(#m${id})"/>
+        <path d="${petals}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="100" cy="70" rx="86" ry="56" fill="none" stroke="#fff" stroke-width="3"/>
+      </mask></defs>
+      <rect width="200" height="140" fill="#e9e3d6" mask="url(#d${id})"/></svg>`;
+  }
+  // white filigree drawn over each snapshot
+  function blueFrame() {
+    const d = [curl(46, 20, 150, 16, -0.04, 9, 1.15, 1), curl(18, 46, 16, 130, 0.04, 9, 1.15, -1), curl(34, 34, 22, 22, 0, 7, 1.2, 1),
+      curl(200, 34, 214, 18, -0.3, 8, 1.1, -1), curl(160, 16, 178, 30, 0.3, 5, 1, 1)].join('');
+    return `<svg viewBox="0 0 400 300" preserveAspectRatio="none"><defs><path id="bf" d="${d}"/></defs>
+      <g fill="none" stroke="#fdfcf8" stroke-width="4.5" stroke-linecap="round" style="filter: drop-shadow(0 1px 1.5px rgba(40,40,30,0.45))">${mirrors('bf', 400, 300)}</g></svg>`;
+  }
+  document.getElementById('lace-card').innerHTML = laceCard();
+  document.querySelectorAll('.snap .doily').forEach((el, i) => { el.innerHTML = doily(i); });
+  document.querySelectorAll('.snap .frame').forEach(el => { el.innerHTML = blueFrame(); });
+  paintCharms();
   addEventListener('hashchange', showPage);
   showPage();
 
   grain(); setup();
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setup, 180); });
-  // scrolling: each screen of scroll pans one painting to the left. Arriving in the
-  // meadow pops up the About page; heading back to the cliff puts it away again.
+  // scrolling: each screen of scroll pans one painting to the left, then down to the lake.
+  // In the meadow, Cindy ambles about on her cow; click her for the About pop-up.
   const intro = document.querySelector('.intro'), label = document.querySelector('footer .label');
   const scrollTarget = () => clamp(scrollY / Math.max(1, innerHeight), 0, 2);
-  const lakeCopy = document.getElementById('lake-copy');
+  const lakeCopy = document.getElementById('lake-copy'), rider = document.getElementById('rider');
+  rider.addEventListener('click', () => { location.hash = 'about'; });
+  for (const [ev, v] of [['pointerenter', 1], ['pointerleave', 0], ['focus', 1], ['blur', 0]]) rider.addEventListener(ev, () => { A.flower.want = v; });
   const goAbout = () => { if (Math.abs(scrollTarget() - 1) > 0.01) scrollTo({ top: innerHeight, behavior: reduce ? 'auto' : 'smooth' }); };
   document.querySelectorAll('a[href="#work"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); scrollTo({ top: innerHeight * 2, behavior: reduce ? 'auto' : 'smooth' }); }));
   addEventListener('hashchange', () => { if (location.hash === '#about') goAbout(); });
   if (location.hash === '#about') requestAnimationFrame(goAbout);
   cam = scrollTarget();
-  let autoAbout = Math.abs(cam - 1) < 0.01;
   function placeWords(goal) {
     const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.6) * 2.5, 0, 1);
     intro.style.opacity = label.style.opacity = String(1 - k);
     intro.style.transform = `translateX(${Math.min(cam, 1) * 40}px)`;
     lakeCopy.style.opacity = String(j);
     lakeCopy.style.transform = `translateY(${(1 - j) * 30}px)`;
-    if (Math.abs(goal - 1) < 0.01 && Math.abs(cam - 1) < 0.03 && !autoAbout) {
-      autoAbout = true;
-      if (!location.hash) { history.replaceState(null, '', '#about'); showPage(false); }
-    } else if (Math.abs(goal - 1) > 0.3 && autoAbout) {
-      autoAbout = false;
-      if (location.hash === '#about') { history.replaceState(null, '', location.pathname + location.search); showPage(false); }
-    }
+    // the flower stands in the meadow's foreground and moves with the painting
+    const ox = Math.min(cam, 1) * W - W, oy = -Math.max(0, cam - 1) * H;
+    const rc = A.flower, rw = rc.F * 0.75, rh = rc.F * 1.2;
+    rider.style.width = rw + 'px'; rider.style.height = rh + 'px';
+    const rx = ox + rc.x - rw / 2, ry = oy + rc.y - rh;
+    const seen = rx > -rw && rx < W && ry > -rh && ry < H;
+    rider.style.visibility = seen ? 'visible' : 'hidden';
+    if (seen) rider.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px)`;
   }
   let last = performance.now(), T = 0;
   function frame(now) {

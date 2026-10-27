@@ -117,8 +117,13 @@
   .clouds.leave .puff { transition: transform 2.2s cubic-bezier(.6,0,.8,.5), opacity 2s ease; opacity: 0; }
   .clouds.leave { opacity: 0; pointer-events: none; }
   .clouds .enter { position: relative; display: grid; gap: 12px; justify-items: center; padding: 18px 26px; border: 0; background: none; color: var(--ink); font: 300 clamp(1.4rem, 3.6vw, 2.2rem) var(--display); }
-  .clouds .enter i { font-style: italic; opacity: 0; transition: opacity 1.2s ease 1.4s; }
+  .clouds .enter i { font-style: italic; opacity: 0; transition: opacity 1.2s ease 0.4s; }
   .clouds .enter span { font: italic 400 1rem var(--display); color: var(--ink-soft); letter-spacing: 0.04em; transition: opacity .8s; }
+  /* the progress bar: a swan swimming once round a little pond */
+  .clouds .pond { width: min(360px, 78vw); height: min(150px, 33vw); opacity: 0; transition: opacity 1.2s ease 0.4s; }
+  .clouds .wait { opacity: 0; transition: opacity 1.2s ease 0.4s; }
+  .clouds.covered .pond, .clouds.covered .wait { opacity: 1; }
+  .clouds.ready .pond { opacity: 0; transition: opacity .6s; }
   .clouds .enter:focus, .clouds .enter:focus-visible { outline: none; }
   .clouds.covered .enter i { opacity: 1; }
   .clouds .go { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; font-size: clamp(1.1rem, 2.4vw, 1.5rem); }
@@ -215,7 +220,7 @@
 
 <div class="clouds" id="clouds" aria-live="polite">
   <div class="puffs" aria-hidden="true"></div>
-  <button class="enter" id="enter" type="button" disabled><i>Loading Cindy&rsquo;s journey&hellip;</i><span class="wait">&nbsp;</span><span class="go">click anywhere to begin</span></button>
+  <button class="enter" id="enter" type="button" disabled><i>Loading Cindy&rsquo;s journey&hellip;</i><canvas class="pond" id="pond" aria-hidden="true"></canvas><span class="wait">&nbsp;</span><span class="go">click anywhere to begin</span></button>
 </div>
 
 <div class="ui">
@@ -334,10 +339,17 @@
       };
 
   let W, H, DPR, S, G;
-  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC, beachC, beachSkyC;
-  let cam = 0;   // 0 = the clifftop; 1 = panned one screen left, into the meadow; 2 = down again, to the lake; 3 = right again, to the clouds
+  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC, LF, beachC, beachSkyC;
+  let cam = 0;   // 0 = the clifftop; then each screen of scroll pans one painting further left: 1 the meadow, 2 the lake, 3 the clouds
   let buckets = [], aboutBuckets = [], lakeBuckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
 
+  // Where each painting sits for a camera position: every one is a screen to the left of the
+  // last, except that the lake overlaps the meadow's left edge a little, so a sliver of water
+  // shows beside the cows; the overlap closes up as the lake pans in.
+  function lanes(c, w = W) {
+    const peek = Math.max(w * 0.12, 56), lx = (c - 2) * w + peek * clamp(2 - c, 0, 1);
+    return { hx: c * w, mx: (c - 1) * w, lx, bx: lx - w };
+  }
   function makeCanvas() {
     const c = document.createElement('canvas');
     c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
@@ -1121,6 +1133,24 @@
     return c;
   }
 
+  // the right-hand strip of the lake, fading out to the right, laid over the meadow where they meet
+  function lakeFade() {
+    const F = Math.round(Math.max(W * 0.12, 56) * 0.75), c = document.createElement('canvas');
+    c.width = Math.round(F * DPR); c.height = Math.round(H * DPR);
+    const x = c.getContext('2d');
+    x.drawImage(lakeC, lakeC.width - c.width, 0, c.width, c.height, 0, 0, c.width, c.height);
+    // each row fades out at its own place, so the edge reads as a ragged shore rather than a straight cut
+    const mask = document.createElement('canvas'); mask.width = c.width; mask.height = c.height;
+    const mx = mask.getContext('2d');
+    for (let y = 0; y < c.height; y += 3 * DPR) {
+      const u = 0.35 + 0.3 * nA(y / DPR * 0.012 / S + 9) + 0.1 * nB(y / DPR * 0.05 / S + 2), a = c.width * clamp(u - 0.3, 0, 1), b = c.width * clamp(u + 0.3, 0, 1);
+      const g = mx.createLinearGradient(a, 0, b, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      mx.fillStyle = g; mx.fillRect(0, y, c.width, 3 * DPR);
+    }
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0);
+    return c;
+  }
+
   // ---------- the last screen, one to the right of the lake: just clouds, for now ----------
   // Soft white puffs like the loading screen's, on the same pale sky; "Coming soon" sits on top.
   function paintPuffs(c, x, n, seed, sky) {
@@ -1152,23 +1182,28 @@
     // wake
     ctx.strokeStyle = 'rgba(232,238,236,0.35)'; ctx.lineWidth = Math.max(0.6, Ls * 0.03);
     for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x - dir * Ls * 0.4, yy + 1); ctx.lineTo(x - dir * Ls * 1.6, yy + k * Ls * 0.12 + 2); ctx.stroke(); }
+    swanShape(ctx, x, yy, Ls, dir);
+  }
+
+  // a swan and its reflection, facing dir (1 = right), floating at x, yy
+  function swanShape(c, x, yy, Ls, dir) {
     for (const flip of [1, -1]) {
-      ctx.save(); ctx.translate(x, yy); ctx.scale(dir, flip);
-      if (flip < 0) ctx.globalAlpha = 0.22;
+      c.save(); c.translate(x, yy); c.scale(dir, flip);
+      if (flip < 0) c.globalAlpha = 0.22;
       // body
-      ctx.fillStyle = flip > 0 ? '#f8f6ef' : '#e8ecea';
-      ctx.beginPath(); ctx.moveTo(-Ls * 0.55, -Ls * 0.22);
-      ctx.quadraticCurveTo(-Ls * 0.2, -Ls * 0.32, Ls * 0.35, -Ls * 0.12);
-      ctx.quadraticCurveTo(Ls * 0.5, 0, Ls * 0.3, 0); ctx.lineTo(-Ls * 0.45, 0);
-      ctx.quadraticCurveTo(-Ls * 0.6, -Ls * 0.08, -Ls * 0.55, -Ls * 0.22); ctx.fill();
-      ctx.fillStyle = 'rgba(150,160,170,0.35)'; ctx.fillRect(-Ls * 0.45, -Ls * 0.07, Ls * 0.8, Ls * 0.07);
+      c.fillStyle = flip > 0 ? '#f8f6ef' : '#e8ecea';
+      c.beginPath(); c.moveTo(-Ls * 0.55, -Ls * 0.22);
+      c.quadraticCurveTo(-Ls * 0.2, -Ls * 0.32, Ls * 0.35, -Ls * 0.12);
+      c.quadraticCurveTo(Ls * 0.5, 0, Ls * 0.3, 0); c.lineTo(-Ls * 0.45, 0);
+      c.quadraticCurveTo(-Ls * 0.6, -Ls * 0.08, -Ls * 0.55, -Ls * 0.22); c.fill();
+      c.fillStyle = 'rgba(150,160,170,0.35)'; c.fillRect(-Ls * 0.45, -Ls * 0.07, Ls * 0.8, Ls * 0.07);
       // neck and head
-      ctx.strokeStyle = flip > 0 ? '#f8f6ef' : '#e8ecea'; ctx.lineWidth = Ls * 0.09; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(Ls * 0.25, -Ls * 0.15); ctx.bezierCurveTo(Ls * 0.45, -Ls * 0.3, Ls * 0.18, -Ls * 0.55, Ls * 0.32, -Ls * 0.72); ctx.stroke();
-      ctx.fillStyle = flip > 0 ? '#f8f6ef' : '#e8ecea'; ctx.beginPath(); ctx.ellipse(Ls * 0.36, -Ls * 0.73, Ls * 0.08, Ls * 0.055, 0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#e0773a'; ctx.beginPath(); ctx.moveTo(Ls * 0.42, -Ls * 0.75); ctx.lineTo(Ls * 0.56, -Ls * 0.68); ctx.lineTo(Ls * 0.42, -Ls * 0.69); ctx.fill();
-      ctx.fillStyle = '#2b2a28'; ctx.beginPath(); ctx.arc(Ls * 0.41, -Ls * 0.735, Ls * 0.022, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      c.strokeStyle = flip > 0 ? '#f8f6ef' : '#e8ecea'; c.lineWidth = Ls * 0.09; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(Ls * 0.25, -Ls * 0.15); c.bezierCurveTo(Ls * 0.45, -Ls * 0.3, Ls * 0.18, -Ls * 0.55, Ls * 0.32, -Ls * 0.72); c.stroke();
+      c.fillStyle = flip > 0 ? '#f8f6ef' : '#e8ecea'; c.beginPath(); c.ellipse(Ls * 0.36, -Ls * 0.73, Ls * 0.08, Ls * 0.055, 0.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#e0773a'; c.beginPath(); c.moveTo(Ls * 0.42, -Ls * 0.75); c.lineTo(Ls * 0.56, -Ls * 0.68); c.lineTo(Ls * 0.42, -Ls * 0.69); c.fill();
+      c.fillStyle = '#2b2a28'; c.beginPath(); c.arc(Ls * 0.41, -Ls * 0.735, Ls * 0.022, 0, Math.PI * 2); c.fill();
+      c.restore();
     }
   }
 
@@ -1250,7 +1285,7 @@
   // which cow, if any, is under a point on the screen
   function cowAt(cx, cy) {
     if (!A || cam > 1.5) return null;
-    const px = cx - (Math.min(cam, 1) * W - W), py = cy + Math.max(0, cam - 1) * H;
+    const px = cx - lanes(cam).mx, py = cy;
     return A.cows.find(c => c.sx != null && Math.abs(px - (c.sx + c.sdir * 0.12 * c.L)) < 0.7 * c.L && py < c.y + 0.05 * c.L && py > c.y - 1.05 * c.L) || null;
   }
   addEventListener('click', e => {
@@ -1330,29 +1365,31 @@
     const co = reduce ? 0 : (t * 24 * S) % W;
     ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H);
     ctx.lineCap = 'round';
-    // across to the meadow first, down to the lake, then across again to the clouds
-    const ox = Math.min(cam, 1) * W, oy = -clamp(cam - 1, 0, 1) * H, ox2 = Math.max(0, cam - 2) * W;
-    if (ox < W - 0.5 && oy > -H + 0.5) panel(ox, oy, () => renderHome(t, dt, ox, oy));
-    if (ox > 0.5 && oy > -H + 0.5) panel(ox - W, oy, () => renderAbout(t, dt, ox - W, oy));
-    if (oy < -0.5) {
-      // the lake slides off to the left as the clouds come in from the right
-      const lx = ox - W - ox2, ly = oy + H;
-      if (lx > -W + 0.5) panel(lx, ly, () => renderLake(t, dt, lx, ly));
-      // a bank of fog hides the join as you sink from the meadow down to the water
-      if (ly > 0.5) {
-        const f = ctx.createLinearGradient(0, ly - H * 0.3, 0, ly + H * 0.35);
-        f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.45, 'rgba(244,244,238,0.92)'); f.addColorStop(0.55, 'rgba(244,244,238,0.92)'); f.addColorStop(1, 'rgba(244,244,238,0)');
-        ctx.fillStyle = f; ctx.fillRect(0, ly - H * 0.3, W, H * 0.65);
+    const p = lanes(cam), on = x => x > -W + 0.5 && x < W - 0.5;
+    if (on(p.bx)) panel(p.bx, 0, () => renderBeach(t, p.bx, 0));
+    if (p.hx < W - 0.5) panel(p.hx, 0, () => renderHome(t, dt, p.hx, 0));
+    if (on(p.mx)) panel(p.mx, 0, () => renderAbout(t, dt, p.mx, 0));
+    if (on(p.lx)) {
+      // the lake lies over the meadow's left edge, its last strip of water fading raggedly into the grass
+      const F = Math.min(LF.width / DPR, p.lx + W - p.mx);
+      ctx.save(); ctx.beginPath(); ctx.rect(p.lx - 0.5, -0.5, W - F + 1, H + 1); ctx.clip();
+      panel(p.lx, 0, () => renderLake(t, dt, p.lx, 0)); ctx.restore();
+      if (F > 0.5) ctx.drawImage(LF, p.lx + W - F, 0, F, H);
+      // and while it slides past, a drift of mist hides the join
+      const m = clamp(Math.min(cam - 1, 2 - cam) / 0.2, 0, 1), sx = p.lx + W - F / 2;
+      if (m > 0.01 && sx > 0 && sx < W) {
+        ctx.save(); ctx.globalAlpha = m;
+        const f = ctx.createLinearGradient(sx - W * 0.1, 0, sx + W * 0.1, 0);
+        f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.5, 'rgba(244,244,238,0.45)'); f.addColorStop(1, 'rgba(244,244,238,0)');
+        ctx.fillStyle = f; ctx.fillRect(sx - W * 0.1, 0, W * 0.2, H); ctx.restore();
       }
-      const bx = lx + W;
-      if (bx < W - 0.5) panel(bx, ly, () => renderBeach(t, bx, ly));
-      if (bx > 0.5 && bx < W - 0.5) {
-        // sea mist drifts across the join between the pond and the front, fading as either painting settles
-        ctx.save(); ctx.globalAlpha = clamp(Math.min(bx, W - bx) / (W * 0.15), 0, 1);
-        const f = ctx.createLinearGradient(bx - W * 0.22, 0, bx + W * 0.22, 0);
-        f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.42, 'rgba(244,244,238,0.9)'); f.addColorStop(0.58, 'rgba(244,244,238,0.9)'); f.addColorStop(1, 'rgba(244,244,238,0)');
-        ctx.fillStyle = f; ctx.fillRect(bx - W * 0.22, ly, W * 0.44, H); ctx.restore();
-      }
+    }
+    if (p.lx > 0.5 && p.lx < W - 0.5) {
+      // mist drifts across the join between the lake and the clouds, fading as either settles
+      ctx.save(); ctx.globalAlpha = clamp(Math.min(p.lx, W - p.lx) / (W * 0.15), 0, 1);
+      const f = ctx.createLinearGradient(p.lx - W * 0.22, 0, p.lx + W * 0.22, 0);
+      f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.42, 'rgba(244,244,238,0.97)'); f.addColorStop(0.58, 'rgba(244,244,238,0.97)'); f.addColorStop(1, 'rgba(244,244,238,0)');
+      ctx.fillStyle = f; ctx.fillRect(p.lx - W * 0.22, 0, W * 0.44, H); ctx.restore();
     }
     renderAir(t, dt);
     mouse.vx *= Math.pow(0.02, dt);
@@ -1527,7 +1564,7 @@
     skyC = paintSky(); cloudC = paintClouds(); seaC = paintSea(); sceneC = paintScene(); slopeC = paintSlope();
     buckets = makeBlades(G.land); makeAmbient();
     A = buildAbout(); aboutC = paintAbout();
-    L = buildLake(); lakeC = paintLake(); beachC = paintBeach(); beachSkyC = paintBeachSky();
+    L = buildLake(); lakeC = paintLake(); LF = lakeFade(); beachC = paintBeach(); beachSkyC = paintBeachSky();
     // shorter grass on the bank, kept back from the water so the pebbly shore shows
     lakeBuckets = makeBlades(L.land, x => 0.55, (x, y) => x > L.shore(y) - (10 + 70 * G.depth(y)) * S);
     // the meadow is grazed short, growing back to full height toward the clifftop
@@ -1623,9 +1660,57 @@
   requestAnimationFrame(() => requestAnimationFrame(() => { for (const [el] of puffs) el.style.transform = 'none'; }));
   setTimeout(() => clouds.classList.add('covered'), reduce ? 0 : 1200);
   const loaded = new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }));
-  Promise.all([loaded, new Promise(ok => setTimeout(ok, reduce ? 0 : 3400))]).then(() => {
-    clouds.classList.add('ready'); enter.disabled = false; enter.focus({ preventScroll: true });
-  });
+  // While it loads a swan swims once round a little pond, leaving rings on the water: how far
+  // round it has come is how far along the page is, and it only closes the circle once all is ready.
+  const pond = document.getElementById('pond'), pc = pond.getContext('2d'), pct = clouds.querySelector('.wait');
+  // the swan sets off as the clouds close in, and takes at least three seconds to go round
+  const t0 = performance.now() + (reduce ? 0 : 1200), lap = reduce ? 0 : 3000, rings = [];
+  let shown = 0, allDone = false, lastT = performance.now(), lastRing = 0;
+  Promise.all([loaded, new Promise(ok => setTimeout(ok, reduce ? 0 : 4200))]).then(() => { allDone = true; });
+  function progress(now) {
+    const timeP = lap ? clamp((now - t0) / lap, 0, 1) : 1;
+    if (allDone) return 1;
+    if (document.readyState === 'complete') return Math.min(timeP, 0.97);
+    const imgs = [...document.images], done = imgs.filter(i => i.complete).length / Math.max(1, imgs.length);
+    return Math.min(timeP, 0.3 + 0.6 * done);
+  }
+  function swim(now) {
+    const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    const goal = progress(now);
+    shown = reduce ? goal : Math.min(goal, shown + Math.max(0.12 * dt, (goal - shown) * (1 - Math.exp(-dt * 3))));
+    if (allDone && 1 - shown < 0.004) shown = 1;
+    const cw = pond.clientWidth, ch = pond.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (pond.width !== Math.round(cw * dpr)) { pond.width = Math.round(cw * dpr); pond.height = Math.round(ch * dpr); }
+    pc.setTransform(dpr, 0, 0, dpr, 0, 0); pc.clearRect(0, 0, cw, ch);
+    const cx = cw / 2, cy = ch * 0.56, rx = cw * 0.4, ry = ch * 0.27;
+    // the pond
+    pc.save(); pc.translate(cx, cy); pc.scale(rx * 1.22, ry * 1.5);
+    const wg = pc.createRadialGradient(0, 0, 0, 0, 0, 1);
+    wg.addColorStop(0, 'rgba(154,172,172,0.38)'); wg.addColorStop(0.7, 'rgba(154,172,172,0.22)'); wg.addColorStop(1, 'rgba(154,172,172,0)');
+    pc.fillStyle = wg; pc.beginPath(); pc.arc(0, 0, 1, 0, Math.PI * 2); pc.fill(); pc.restore();
+    // the course still to swim, and the stretch already swum
+    const a0 = Math.PI / 2, th = a0 + shown * Math.PI * 2;
+    pc.lineCap = 'round';
+    pc.strokeStyle = 'rgba(79,96,96,0.18)'; pc.lineWidth = 1.2; pc.setLineDash([2, 5]);
+    pc.beginPath(); pc.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); pc.stroke(); pc.setLineDash([]);
+    if (shown > 0.002) { pc.strokeStyle = 'rgba(255,255,255,0.95)'; pc.lineWidth = 2.2; pc.beginPath(); pc.ellipse(cx, cy, rx, ry, 0, a0, th); pc.stroke(); }
+    const x = cx + Math.cos(th) * rx, y = cy + Math.sin(th) * ry;
+    // rings spreading out on the water behind the swan
+    if (!reduce && now - lastRing > 260 && shown < 1) { rings.push({ x, y, b: now }); lastRing = now; }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i], age = (now - r.b) / 1800;
+      if (age >= 1) { rings.splice(i, 1); continue; }
+      pc.strokeStyle = `rgba(104,128,130,${(0.5 * (1 - age)).toFixed(3)})`; pc.lineWidth = 1;
+      pc.beginPath(); pc.ellipse(r.x, r.y + 1, 4 + age * cw * 0.09, (4 + age * cw * 0.09) * 0.32, 0, 0, Math.PI * 2); pc.stroke();
+    }
+    // nearer the front of the pond the swan is a little bigger
+    const Ls = ch * 0.4 * (0.85 + 0.15 * (Math.sin(th) + 1) / 2), bob = reduce ? 0 : Math.sin(now / 480) * Ls * 0.02;
+    swanShape(pc, x, y + bob, Ls, -Math.sin(th) >= 0 ? 1 : -1);
+    pct.textContent = Math.round(shown * 100) + '%';
+    if (shown >= 1) { clouds.classList.add('ready'); enter.disabled = false; enter.focus({ preventScroll: true }); return; }
+    requestAnimationFrame(swim);
+  }
+  requestAnimationFrame(swim);
   function begin() {
     if (!clouds.classList.contains('ready') || clouds.classList.contains('leave')) return;
     soundOn();
@@ -1839,13 +1924,13 @@
   function placeWords(goal) {
     const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.5) * 2.5, 0, 1), b = clamp((cam - 2.3) * 2, 0, 1);
     // each page's words ride along with their painting, so they slide away with it
-    const W = innerWidth, H = innerHeight, lx = -Math.max(0, cam - 2) * W, ly = (1 - clamp(cam - 1, 0, 1)) * H;
+    const { lx } = lanes(cam, innerWidth);
     intro.style.opacity = label.style.opacity = String(1 - k);
-    intro.style.transform = `translateX(${Math.min(cam, 1) * 40}px)`;
+    intro.style.transform = `translateX(${cam * innerWidth}px)`;
     lakeCopy.style.opacity = String(j);
-    lakeCopy.style.transform = `translate(${lx}px, ${ly}px)`;
+    lakeCopy.style.transform = `translateX(${lx}px)`;
     beachCopy.style.opacity = String(b);
-    beachCopy.style.transform = `translate(${lx + W}px, ${ly}px)`;
+    beachCopy.style.transform = `translateX(${lx - innerWidth}px)`;
   }
   let last = performance.now(), T = 0, wasInMeadow = false;
   function frame(now) {

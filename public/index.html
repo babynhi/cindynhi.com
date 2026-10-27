@@ -66,16 +66,20 @@
   h1 { margin: 0; font-weight: 300; font-size: clamp(2.9rem, 6.6vw, 5.8rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; text-wrap: balance; }
   h1 em { font-weight: 400; color: var(--lighthouse); }
 
-  .about-copy { position: fixed; z-index: 1; pointer-events: none; opacity: 0; top: max(84px, calc(env(safe-area-inset-top, 0px) + 72px)); left: max(clamp(16px, 4vw, 52px), env(safe-area-inset-left, 0px)); max-width: min(34rem, calc(100vw - 32px)); display: grid; gap: 16px; }
-  .about-copy h2 { margin: 0; font-weight: 300; font-size: clamp(2.6rem, 5.6vw, 4.8rem); line-height: 1; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; }
-  .about-copy h2 em { font-weight: 400; color: var(--lighthouse); }
-  .about-copy p { margin: 0; font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
-  .intro, footer .label, .hint { transition: none; }
+  .lake-copy { position: fixed; z-index: 1; pointer-events: none; opacity: 0; top: max(84px, calc(env(safe-area-inset-top, 0px) + 72px)); left: max(clamp(16px, 4vw, 52px), env(safe-area-inset-left, 0px)); display: grid; gap: 10px; }
+  .lake-copy h2 { margin: 0; font-weight: 300; font-size: clamp(2.9rem, 6.6vw, 5.8rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; }
+  .lake-copy p { margin: 0; font-style: italic; font-size: clamp(1.3rem, 2.4vw, 2rem); color: var(--lighthouse); }
+  /* the cow links at the foot of the About page */
+  .cows { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .sheet .cows a { display: grid; justify-items: center; gap: 2px; text-decoration: none; color: var(--ink-soft); font-size: 0.85rem; font-style: italic; }
+  .cows svg { width: 76px; height: 57px; transform-origin: 50% 100%; transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+  .sheet .cows a:hover, .sheet .cows a:focus-visible { color: var(--ink); }
+  .cows a:hover svg, .cows a:focus-visible svg { transform: translateY(-4px) rotate(-6deg); }
+  .cows a:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 4px; border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) { .cows svg { transition: none; } }
   footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; color: var(--chalk); text-shadow: 0 1px 8px var(--grass-shadow); }
   .label { font-family: var(--mono); font-size: 0.7rem; line-height: 1.7; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   .label b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 0.95rem; letter-spacing: 0; }
-  .hint { font-style: italic; font-size: 0.95rem; padding: 4px 12px; border-radius: 999px; background: rgba(40, 54, 44, 0.38); transition: opacity 1.2s ease; }
-  .hint.gone { opacity: 0; }
   .music { display: grid; justify-items: end; gap: 10px; pointer-events: auto; margin-left: auto; }
   .player iframe { display: block; border: 0; border-radius: 12px; box-shadow: 0 10px 30px rgba(30, 44, 40, 0.3); width: 256px; height: 144px; max-width: calc(100vw - 32px); }
   .player .fallback { margin: 0; padding: 8px 14px; border-radius: 12px; background: rgba(40, 54, 44, 0.55); font-style: italic; }
@@ -119,12 +123,14 @@
   @media (max-width: 560px) {
     .intro { margin-top: 20px; }
     .tune span { display: none; }
+    nav { gap: 6px 16px; }
+    nav a { font-size: 0.7rem; letter-spacing: 0.12em; }
   }
 </style>
 
 <canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at the Seven Sisters, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
 <div class="grain" id="grain"></div>
-<div class="track" aria-hidden="true"><div></div><div></div></div>
+<div class="track" aria-hidden="true"><div></div><div></div><div></div></div>
 <div class="dream"></div>
 <div class="haze"></div>
 <div class="vignette"></div>
@@ -133,7 +139,7 @@
   <header>
     <nav aria-label="Main">
       <a href="#about">About</a>
-      <a href="#work">Work</a>
+      <a href="#work">Internships</a>
       <a href="#journal">Journal</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -147,7 +153,6 @@
     <div class="label">
       <b>Seven Sisters, from the cliff path</b>
     </div>
-    <div class="hint" id="hint">Run your cursor through the grass</div>
     <div class="music">
       <div class="player" id="player" hidden>
         <div id="yt"></div>
@@ -157,18 +162,23 @@
   </footer>
 </div>
 
-<section class="about-copy" id="about-copy" aria-labelledby="h-about">
-  <h2 id="h-about">I&rsquo;m <em>Cindy</em>.</h2>
-  <p>This is my corner of the internet: the things I&rsquo;m making, the places I&rsquo;ve walked, and the notes I want to keep.</p>
-  <p>This meadow is the start of the walk out to the Seven Sisters, through the old wooden gate and up onto the downs.</p>
-</section>
-
-<article class="sheet" id="page-work" aria-labelledby="h-work" hidden>
+<article class="sheet" id="page-about" aria-labelledby="h-about" hidden>
   <button class="close" type="button" aria-label="Close">&times;</button>
-  <p class="meta">Work</p>
-  <h2 id="h-work">Things I&rsquo;m building</h2>
-  <p>Projects will be collected here soon. Until then, you can find my code on <a href="https://github.com/babynhi">GitHub</a>.</p>
+  <p class="meta">About</p>
+  <h2 id="h-about">I&rsquo;m <em>Cindy</em>.</h2>
+  <p>I&rsquo;m a first-year computer science student at Concordia University.</p>
+  <p>This is my little corner of the internet: the things I&rsquo;m making, the places I&rsquo;ve walked, and the notes I want to keep.</p>
+  <ul class="cows" aria-label="Find me">
+    <li><a href="https://www.linkedin.com/in/cindy-yennhi-nguyen/" target="_blank" rel="noopener"><svg viewBox="0 0 64 48" aria-hidden="true"><g fill="#5e3b26"><rect x="17" y="31" width="4" height="12" rx="2"/><rect x="24" y="32" width="4" height="11" rx="2"/><rect x="40" y="32" width="4" height="11" rx="2"/><rect x="47" y="31" width="4" height="12" rx="2"/></g><path d="M54 20q7 5 4 15" fill="none" stroke="#5e3b26" stroke-width="1.6" stroke-linecap="round"/><circle cx="58" cy="35" r="2" fill="#5e3b26"/><rect x="14" y="14" width="42" height="21" rx="10" fill="#9a6542"/><ellipse cx="40" cy="20" rx="7" ry="4" fill="#7c4c30"/><ellipse cx="5" cy="11" rx="4.5" ry="2.2" fill="#9a6542" transform="rotate(-20 5 11)"/><ellipse cx="22" cy="10" rx="4.5" ry="2.2" fill="#9a6542" transform="rotate(20 22 10)"/><ellipse cx="13.5" cy="18" rx="9" ry="8.5" fill="#9a6542"/><ellipse cx="13.5" cy="23.5" rx="6.5" ry="4.5" fill="#f1b6ab"/><circle cx="11.3" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="15.7" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="10" cy="15.5" r="1.4" fill="#262220"/><circle cx="17" cy="15.5" r="1.4" fill="#262220"/></svg>LinkedIn</a></li>
+    <li><a href="https://github.com/babynhi" target="_blank" rel="noopener"><svg viewBox="0 0 64 48" aria-hidden="true"><g fill="#3a3532"><rect x="17" y="31" width="4" height="12" rx="2"/><rect x="24" y="32" width="4" height="11" rx="2"/><rect x="40" y="32" width="4" height="11" rx="2"/><rect x="47" y="31" width="4" height="12" rx="2"/></g><path d="M54 20q7 5 4 15" fill="none" stroke="#3a3532" stroke-width="1.6" stroke-linecap="round"/><circle cx="58" cy="35" r="2" fill="#3a3532"/><rect x="14" y="14" width="42" height="21" rx="10" fill="#f4f0e6"/><path d="M28 14h10q2 6-3 9t-9-3z" fill="#2c2826"/><ellipse cx="47" cy="27" rx="5" ry="4" fill="#2c2826"/><ellipse cx="18" cy="12.5" rx="3" ry="2.4" fill="#2c2826"/><ellipse cx="5" cy="11" rx="4.5" ry="2.2" fill="#f4f0e6" transform="rotate(-20 5 11)"/><ellipse cx="22" cy="10" rx="4.5" ry="2.2" fill="#f4f0e6" transform="rotate(20 22 10)"/><ellipse cx="13.5" cy="18" rx="9" ry="8.5" fill="#f4f0e6"/><ellipse cx="13.5" cy="23.5" rx="6.5" ry="4.5" fill="#f1b6ab"/><circle cx="11.3" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="15.7" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="10" cy="15.5" r="1.4" fill="#262220"/><circle cx="17" cy="15.5" r="1.4" fill="#262220"/></svg>GitHub</a></li>
+    <li><a href="mailto:cinnhing@gmail.com"><svg viewBox="0 0 64 48" aria-hidden="true"><g fill="#1f1c1a"><rect x="17" y="31" width="4" height="12" rx="2"/><rect x="24" y="32" width="4" height="11" rx="2"/><rect x="40" y="32" width="4" height="11" rx="2"/><rect x="47" y="31" width="4" height="12" rx="2"/></g><path d="M54 20q7 5 4 15" fill="none" stroke="#1f1c1a" stroke-width="1.6" stroke-linecap="round"/><circle cx="58" cy="35" r="2" fill="#1f1c1a"/><rect x="14" y="14" width="42" height="21" rx="10" fill="#34302d"/><ellipse cx="34" cy="29" rx="9" ry="3.5" fill="#f4f0e6" opacity=".9"/><ellipse cx="5" cy="11" rx="4.5" ry="2.2" fill="#34302d" transform="rotate(-20 5 11)"/><ellipse cx="22" cy="10" rx="4.5" ry="2.2" fill="#34302d" transform="rotate(20 22 10)"/><ellipse cx="13.5" cy="18" rx="9" ry="8.5" fill="#34302d"/><ellipse cx="13.5" cy="23.5" rx="6.5" ry="4.5" fill="#f1b6ab"/><circle cx="11.3" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="15.7" cy="23.5" r="0.9" fill="#7a4a44"/><circle cx="10" cy="15.5" r="1.4" fill="#262220"/><circle cx="17" cy="15.5" r="1.4" fill="#262220"/></svg>Email</a></li>
+  </ul>
 </article>
+
+<section class="lake-copy" id="lake-copy" aria-labelledby="h-work">
+  <h2 id="h-work">Internships</h2>
+  <p>Coming soon.</p>
+</section>
 
 <article class="sheet" id="page-journal" aria-labelledby="h-journal" hidden>
   <button class="close" type="button" aria-label="Close">&times;</button>
@@ -181,7 +191,7 @@
   <button class="close" type="button" aria-label="Close">&times;</button>
   <p class="meta">Contact</p>
   <h2 id="h-contact">Say hello</h2>
-  <p>The easiest way to reach me is on <a href="https://github.com/babynhi">GitHub</a>.</p>
+  <p>Write to me at <a href="mailto:cinnhing@gmail.com">cinnhing@gmail.com</a>, or find me on <a href="https://www.linkedin.com/in/cindy-yennhi-nguyen/" target="_blank" rel="noopener">LinkedIn</a> and <a href="https://github.com/babynhi" target="_blank" rel="noopener">GitHub</a>.</p>
 </article>
 
 <script>
@@ -190,8 +200,6 @@
   const ctx = cv.getContext('2d');
   const hit = document.createElement('canvas').getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hintEl = document.getElementById('hint');
-  if (matchMedia('(pointer: coarse)').matches) hintEl.textContent = 'Drag your finger through the grass';
 
   // ---------- helpers ----------
   function rng(seed) {
@@ -235,9 +243,9 @@
       };
 
   let W, H, DPR, S, G;
-  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC;
-  let cam = 0;   // 0 = the clifftop; 1 = panned one screen left, into the meadow
-  let buckets = [], aboutBuckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
+  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC;
+  let cam = 0;   // 0 = the clifftop; 1 = panned one screen left, into the meadow; 2 = down again, to the lake
+  let buckets = [], aboutBuckets = [], lakeBuckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
 
   function makeCanvas() {
     const c = document.createElement('canvas');
@@ -616,7 +624,7 @@
   // five-bar gate and a line of fence posts. On its right it climbs up to meet the
   // clifftop, so panning between the two paintings feels like one walk.
   function buildAbout() {
-    const a = {};
+    const a = {}, g = G;
     const seam = x => G.ridge(x - W);   // the clifftop's own ridge, carried across the join
     a.sky = x => {
       if (x >= W) return seam(x);
@@ -636,7 +644,52 @@
     a.gate = { x0: W * 0.2, x1: W * 0.37, base: H * 0.7, h: H * 0.075 };
     a.posts = [];
     for (let x = W * 0.44; x < W * 0.93; x += Math.max(W * rand(0.038, 0.05), 34 * S)) a.posts.push({ x: x + rand(-4, 4) * S, base: H * lerp(0.697, 0.672, (x / W - 0.44) / 0.5) + rand(-2, 2) * S, h: H * rand(0.05, 0.064), lean: rand(-0.06, 0.06) });
+    // cows grazing on the far side of the fence: brown, black, white, and a black-and-white one
+    const herd = [
+      [0.53, 0.616, '#8e5a3a', null, -1], [0.595, 0.604, '#f2eee4', '#2d2926', 1], [0.665, 0.622, '#34302c', null, -1],
+      [0.765, 0.598, '#b07a50', null, 1], [0.11, 0.626, '#efeadf', null, 1], [0.415, 0.609, '#6f4630', null, -1],
+    ];
+    a.cows = herd.map(([fx, fy, body, spot, dir]) => {
+      const y = H * fy, d = g.depth(y);
+      return { x: W * fx, y, d, L: lerp(18, 70, d) * S * 1.35, body: hex(body), spot: spot && hex(spot), dir, ph: R() * 20,
+        spots: [0, 1, 2].map(() => [rand(-0.35, 0.35), rand(-0.3, 0.3), rand(0.1, 0.2)]) };
+    });
     return a;
+  }
+
+  // a cow with its head down in the grass, now and then lifting it to look around and swishing its tail
+  function drawCow(c, t) {
+    const { x, y, L, dir } = c, h = L * 0.44, bx = x, by = y - L * 0.47;
+    const haze = Math.pow(1 - c.d, 2) * 0.45;
+    const body = mix(c.body, P.haze, haze), dark = mix(mix(c.body, hex('#2a231d'), 0.45), P.haze, haze);
+    const s = Math.sin(t * 0.21 + c.ph), up = reduce ? 0 : clamp((s - 0.72) / 0.18, 0, 1);
+    const chew = reduce ? 0 : Math.sin(t * 6 + c.ph) * 0.6 * (1 - up);
+    // legs
+    ctx.fillStyle = rgba(dark, 1);
+    for (const f of [-0.34, -0.2, 0.2, 0.33]) ctx.fillRect(bx + f * L - L * 0.035, by + h * 0.2, L * 0.07, y - by - h * 0.2);
+    // tail
+    const sw = reduce ? 0 : Math.sin(t * 1.6 + c.ph) * 0.35, tx = bx - dir * L * 0.5, ty = by - h * 0.3;
+    ctx.strokeStyle = rgba(dark, 1); ctx.lineWidth = Math.max(1, L * 0.025);
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - dir * L * 0.06, ty + L * 0.15, tx - dir * Math.sin(sw) * L * 0.2, ty + L * 0.36); ctx.stroke();
+    // body
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(bx - L / 2, by - h / 2, L, h, h * 0.45);
+    ctx.fillStyle = rgba(body, 1); ctx.fill(); ctx.clip();
+    if (c.spot) { ctx.fillStyle = rgba(mix(c.spot, P.haze, haze), 1); for (const [u, v, r] of c.spots) { ctx.beginPath(); ctx.ellipse(bx + u * L, by + v * h, r * L, r * L * 0.7, u, 0, Math.PI * 2); ctx.fill(); } }
+    const sh = ctx.createLinearGradient(0, by - h / 2, 0, by + h / 2);
+    sh.addColorStop(0, 'rgba(255,250,235,0.18)'); sh.addColorStop(0.55, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(40,32,24,0.3)');
+    ctx.fillStyle = sh; ctx.fillRect(bx - L, by - h, L * 2, h * 2);
+    ctx.restore();
+    // neck and head: down in the grass, or raised
+    const fx = bx + dir * L * 0.42, fy = by - h * 0.1;
+    const hx = lerp(fx + dir * L * 0.16, fx + dir * L * 0.22, up), hy = lerp(y - L * 0.1 + chew * 0.6, by - h * 0.55, up);
+    ctx.strokeStyle = rgba(body, 1); ctx.lineWidth = h * 0.55; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(fx - dir * L * 0.04, fy); ctx.lineTo(hx - dir * L * 0.04, hy); ctx.stroke();
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(dir * lerp(1.15, 0.35, up));
+    ctx.fillStyle = rgba(body, 1); ctx.beginPath(); ctx.ellipse(0, 0, L * 0.09, L * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = rgba(mix(hex('#e9b3a6'), body, 0.35 + haze), 1); ctx.beginPath(); ctx.ellipse(0, L * 0.08, L * 0.065, L * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = rgba(body, 1); ctx.beginPath(); ctx.ellipse(-dir * L * 0.09, -L * 0.07, L * 0.05, L * 0.022, -0.4 * dir, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
 
   function paintAbout() {
@@ -744,6 +797,139 @@
     return c;
   }
 
+  // ---------- the lake, one screen below the meadow ----------
+  // From the third photo: a still, misty lake under the downs, a grassy bank curling
+  // round its left side with a pebbly shore, reeds and old posts in the shallows,
+  // and swans drifting about.
+  function buildLake() {
+    const k = {};
+    k.bankY = H * 0.575;
+    // the shoreline of the near bank, sweeping from the far bank down to the bottom of the screen
+    k.shore = y => W * (0.36 + 0.55 * Math.pow(clamp((y - k.bankY) / (H - k.bankY), 0, 1), 1.4)) + nA(y * 0.02 / S + 60) * W * 0.008;
+    const bank = new Path2D(); bank.moveTo(-30, H * 0.552);
+    for (let x = -30; x <= W * 0.36; x += 6) bank.lineTo(x, H * 0.552 + (x / W) * H * 0.02 + nB(x * 0.02 / S + 30) * H * 0.004);
+    for (let y = k.bankY; y <= H + 40; y += 4) bank.lineTo(k.shore(y), y);
+    bank.lineTo(-30, H + 40); bank.closePath();
+    k.land = bank;
+    k.swans = [
+      [0.66, 0.655, 0.1, 0.022, 0.05], [0.82, 0.725, 0.075, 0.03, -0.065], [0.79, 0.875, 0.055, 0.022, 0.04],
+    ].map(([cx, cy, rx, ry, sp]) => ({ cx: cx * W, cy: cy * H, rx: rx * W, ry: ry * H, sp, ph: R() * 6.28 }));
+    k.stumps = [[0.775, 0.8, 0.07], [0.945, 0.83, 0.085]].map(([x, y, h]) => ({ x: x * W, y: y * H, h: h * H }));
+    k.ripples = [];
+    for (let i = 0; i < 90; i++) {
+      const y = rand(H * 0.585, H), x = rand(k.shore(y) + 10, W);
+      const d = G.depth(y);
+      k.ripples.push({ x, y, len: lerp(6, 40, d) * S * rand(0.6, 1.4), w: lerp(0.6, 2, d) * S, ph: R() * 6.28, sp: rand(0.5, 1.2) });
+    }
+    return k;
+  }
+
+  function paintLake() {
+    const [c, x] = makeCanvas(); const k = L, g = G;
+    x.drawImage(skyC, 0, 0, W, H);
+    // the misty downs across the water, with a round clump of trees
+    const hills = new Path2D(); hills.moveTo(-30, H);
+    for (let px = -30; px <= W + 30; px += 6) hills.lineTo(px, H * (0.49 - 0.012 * Math.sin(px / W * 3 + 0.5)) + nA(px * 0.006 + 120) * H * 0.006);
+    hills.lineTo(W + 30, H); hills.closePath();
+    x.fillStyle = '#b9c2a6'; x.fill(hills);
+    paint(x, hills, W * H * 0.006, [-30, H * 0.46, W + 30, H * 0.58], () => ({ col: jit(mix(pick(P.grass), P.haze, 0.62), 5), a: rand(0.25, 0.5), len: rand(10, 28) * S, w: rand(3, 7) * S, ang: rand(-0.2, 0.2) }));
+    for (let i = 0; i < 260; i++) {
+      const a = R() * Math.PI * 2, r = Math.sqrt(R());
+      dab(x, W * 0.52 + Math.cos(a) * r * W * 0.045, H * 0.497 + Math.sin(a) * r * H * 0.018 * (Math.sin(a) < 0 ? 1 : 0.4), jit(hex('#7f8e78'), 5), rand(0.3, 0.55), rand(5, 12) * S, rand(4, 9) * S, rand(0, 3), 0.5);
+    }
+    // the water
+    const wg = x.createLinearGradient(0, H * 0.56, 0, H);
+    wg.addColorStop(0, '#b4c0c0'); wg.addColorStop(0.4, '#9aacac'); wg.addColorStop(1, '#7f9696');
+    x.fillStyle = wg; x.fillRect(0, H * 0.56, W, H * 0.44);
+    // the far bank and its reflection
+    for (let i = 0; i < 1600; i++) {
+      const px = rand(-20, W + 20), py = H * 0.565 + rand(-H * 0.012, H * 0.008);
+      const bush = nB(px * 0.012 / S + 5) > 0.25;
+      dab(x, px, py - (bush ? rand(0, H * 0.015) : 0), jit(hex(bush ? '#4f5d43' : '#6f7d56'), 6), rand(0.4, 0.75), rand(4, 10) * S, rand(3, 6) * S, rand(0, 3), 0.4);
+      if (R() < 0.5) dab(x, px, H * 0.582 + rand(0, H * 0.02), jit(hex('#6a7a66'), 6), rand(0.12, 0.25), rand(10, 26) * S, rand(2, 4) * S, rand(-0.03, 0.03));
+    }
+    // flat strokes across the surface
+    paint(x, null, W * H * 0.004, [0, H * 0.58, W, H], (px, py) => {
+      const d = g.depth(py);
+      return { col: jit(hex(pick(['#c3cfcd', '#8ea4a3', '#aab9b8', '#d4dcd8', '#93a7a2'])), 4), a: rand(0.12, 0.28), len: lerp(12, 80, d) * S * rand(0.6, 1.3), w: lerp(1, 4, d) * S, ang: rand(-0.03, 0.03) };
+    });
+    // algae-green shallows along the near shore
+    for (let y = k.bankY; y < H; y += 3) {
+      const sx = k.shore(y), d = g.depth(y), wide = lerp(10, 110, d) * S;
+      for (let j = 0; j < 3; j++) dab(x, sx + rand(0, wide), y + rand(-2, 2), jit(hex(R() < 0.6 ? '#b5b88a' : '#9fae86'), 6), rand(0.15, 0.35) * (1 - j * 0.2), rand(8, 26) * S * (0.4 + d), rand(2, 5) * S * (0.4 + d), rand(-0.05, 0.05));
+    }
+    // old posts standing in the water, with their reflections
+    for (const st of k.stumps) {
+      const w = Math.max(2, st.h * 0.07);
+      x.strokeStyle = 'rgba(80,74,66,0.95)'; x.lineWidth = w; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(st.x, st.y); x.lineTo(st.x + st.h * 0.12, st.y - st.h); x.stroke();
+      x.strokeStyle = 'rgba(80,74,66,0.3)';
+      x.beginPath(); x.moveTo(st.x, st.y + 2); x.lineTo(st.x + st.h * 0.08, st.y + st.h * 0.6); x.stroke();
+    }
+    // the near bank
+    const lg = x.createLinearGradient(0, H * 0.55, 0, H);
+    lg.addColorStop(0, '#9fa877'); lg.addColorStop(1, '#5f6f3d');
+    x.fillStyle = lg; x.fill(k.land);
+    paint(x, k.land, W * H * 0.025, [-30, H * 0.54, W, H + 20], (px, py) => {
+      const d = g.depth(py);
+      let col = pick(P.grass);
+      if (R() < 0.15) col = pick(P.grassLight);
+      const big = lerp(3, 26, Math.pow(d, 1.2));
+      return { col: jit(mix(col, P.haze, Math.pow(1 - d, 2) * 0.5), 6), a: rand(0.35, 0.7), len: big * S * rand(0.6, 1.3), w: big * 0.35 * S * rand(0.7, 1.3) + 1, ang: R() < 0.5 ? -Math.PI / 2 + rand(-0.6, 0.6) : rand(-0.4, 0.4), bend: rand(-0.4, 0.4) };
+    });
+    // a pebbly strip of shore along the water's edge
+    for (let y = k.bankY; y < H + 10; y += 2) {
+      const sx = k.shore(y), d = g.depth(y), wide = lerp(3, 46, d) * S;
+      for (let j = 0; j < 3; j++) dab(x, sx - rand(0, wide), y + rand(-1, 1), jit(hex(pick(['#cfc6b2', '#b8ae99', '#ddd5c4', '#a39a87'])), 6), rand(0.5, 0.85), rand(2, 7) * S * (0.4 + d), rand(1.5, 4) * S * (0.4 + d), rand(-0.6, 0.6));
+    }
+    // reeds in the shallows
+    for (let i = 0; i < 40; i++) {
+      const y = rand(H * 0.62, H * 0.98), sx = k.shore(y) + rand(4, 60) * S * (0.4 + g.depth(y)), d = g.depth(y);
+      for (let j = 0; j < 6; j++) dab(x, sx + rand(-6, 6) * S, y - rand(2, 10) * S * d, jit(hex('#6f7d4c'), 6), rand(0.5, 0.85), rand(6, 18) * S * (0.4 + d), rand(1, 2) * S, -Math.PI / 2 + rand(-0.3, 0.3), 0.1);
+    }
+    // dark shrubs on the bank, and a fence post
+    for (const [fx, fy, r] of [[0.33, 0.6, 0.045], [0.18, 0.57, 0.025], [0.02, 0.58, 0.05], [0.2, 0.585, 0.02]]) {
+      for (let i = 0; i < 260; i++) {
+        const a = R() * Math.PI * 2, rr = Math.sqrt(R());
+        dab(x, W * fx + Math.cos(a) * rr * H * r * 0.9, H * fy + Math.sin(a) * rr * H * r * (Math.sin(a) < 0 ? 1.1 : 0.5), jit(hex(R() < 0.6 ? '#3f4c32' : '#55643f'), 6), rand(0.5, 0.85), rand(4, 10) * S, rand(4, 8) * S, rand(0, 3), 0.5);
+      }
+    }
+    const fp = { x: W * 0.39, y: H * 0.89, h: H * 0.18 };
+    x.fillStyle = '#6e6658'; x.fillRect(fp.x - fp.h * 0.045, fp.y - fp.h, fp.h * 0.09, fp.h);
+    x.fillStyle = 'rgba(190,180,160,0.6)'; x.fillRect(fp.x - fp.h * 0.045, fp.y - fp.h, fp.h * 0.03, fp.h);
+    return c;
+  }
+
+  // a swan gliding on the water: white body, curved neck, orange bill, a soft reflection and wake
+  function drawSwan(sw, t) {
+    const th = sw.ph + (reduce ? 0 : t) * sw.sp;
+    const x = sw.cx + Math.cos(th) * sw.rx, y = sw.cy + Math.sin(th) * sw.ry;
+    const dir = -Math.sin(th) * Math.sign(sw.sp) >= 0 ? 1 : -1;   // which way it is swimming
+    const d = G.depth(y), Ls = lerp(12, 50, d) * S, bob = reduce ? 0 : Math.sin(t * 1.3 + sw.ph) * Ls * 0.015;
+    const yy = y + bob;
+    // wake
+    ctx.strokeStyle = 'rgba(232,238,236,0.35)'; ctx.lineWidth = Math.max(0.6, Ls * 0.03);
+    for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x - dir * Ls * 0.4, yy + 1); ctx.lineTo(x - dir * Ls * 1.6, yy + k * Ls * 0.12 + 2); ctx.stroke(); }
+    for (const flip of [1, -1]) {
+      ctx.save(); ctx.translate(x, yy); ctx.scale(dir, flip);
+      if (flip < 0) ctx.globalAlpha = 0.22;
+      // body
+      ctx.fillStyle = flip > 0 ? '#f8f6ef' : '#e8ecea';
+      ctx.beginPath(); ctx.moveTo(-Ls * 0.55, -Ls * 0.22);
+      ctx.quadraticCurveTo(-Ls * 0.2, -Ls * 0.32, Ls * 0.35, -Ls * 0.12);
+      ctx.quadraticCurveTo(Ls * 0.5, 0, Ls * 0.3, 0); ctx.lineTo(-Ls * 0.45, 0);
+      ctx.quadraticCurveTo(-Ls * 0.6, -Ls * 0.08, -Ls * 0.55, -Ls * 0.22); ctx.fill();
+      ctx.fillStyle = 'rgba(150,160,170,0.35)'; ctx.fillRect(-Ls * 0.45, -Ls * 0.07, Ls * 0.8, Ls * 0.07);
+      // neck and head
+      ctx.strokeStyle = flip > 0 ? '#f8f6ef' : '#e8ecea'; ctx.lineWidth = Ls * 0.09; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(Ls * 0.25, -Ls * 0.15); ctx.bezierCurveTo(Ls * 0.45, -Ls * 0.3, Ls * 0.18, -Ls * 0.55, Ls * 0.32, -Ls * 0.72); ctx.stroke();
+      ctx.fillStyle = flip > 0 ? '#f8f6ef' : '#e8ecea'; ctx.beginPath(); ctx.ellipse(Ls * 0.36, -Ls * 0.73, Ls * 0.08, Ls * 0.055, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e0773a'; ctx.beginPath(); ctx.moveTo(Ls * 0.42, -Ls * 0.75); ctx.lineTo(Ls * 0.56, -Ls * 0.68); ctx.lineTo(Ls * 0.42, -Ls * 0.69); ctx.fill();
+      ctx.fillStyle = '#2b2a28'; ctx.beginPath(); ctx.arc(Ls * 0.41, -Ls * 0.735, Ls * 0.022, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
   // ---------- living things ----------
   function makeBlades(land, hScale = () => 1, keepOut = () => false) {
     const g = G, all = [];
@@ -803,13 +989,11 @@
 
   // ---------- input ----------
   const mouse = { x: -9999, y: -9999, vx: 0, active: false, lt: 0 };
-  let hinted = false;
   function onMove(e) {
     const now = performance.now(), dt = Math.max(8, now - mouse.lt);
     const vx = mouse.active ? (e.clientX - mouse.x) / dt * 1000 : 0;
     mouse.vx = lerp(mouse.vx, clamp(vx, -3000, 3000), 0.5);
     mouse.x = e.clientX; mouse.y = e.clientY; mouse.lt = now; mouse.active = true;
-    if (!hinted && e.clientY > H * 0.55) { hinted = true; setTimeout(() => hintEl.classList.add('gone'), 1500); }
   }
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('pointerdown', onMove, { passive: true });
@@ -873,24 +1057,48 @@
     const co = reduce ? 0 : (t * 24 * S) % W;
     ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H);
     ctx.lineCap = 'round';
-    const ox = cam * W;
-    if (ox < W - 0.5) panel(ox, () => renderHome(t, dt, ox));
-    if (ox > 0.5) panel(ox - W, () => renderAbout(t, dt, ox - W));
+    // across to the meadow first, then down to the lake
+    const ox = Math.min(cam, 1) * W, oy = -Math.max(0, cam - 1) * H;
+    if (ox < W - 0.5 && oy > -H + 0.5) panel(ox, oy, () => renderHome(t, dt, ox, oy));
+    if (ox > 0.5 && oy > -H + 0.5) panel(ox - W, oy, () => renderAbout(t, dt, ox - W, oy));
+    if (oy < -0.5) {
+      panel(ox - W, oy + H, () => renderLake(t, dt, ox - W, oy + H));
+      // a bank of fog hides the join as you sink from the meadow down to the water
+      const sy = oy + H, f = ctx.createLinearGradient(0, sy - H * 0.3, 0, sy + H * 0.35);
+      f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.45, 'rgba(244,244,238,0.92)'); f.addColorStop(0.55, 'rgba(244,244,238,0.92)'); f.addColorStop(1, 'rgba(244,244,238,0)');
+      ctx.fillStyle = f; ctx.fillRect(0, sy - H * 0.3, W, H * 0.65);
+    }
     renderAir(t, dt);
     mouse.vx *= Math.pow(0.02, dt);
   }
-  function panel(ox, fn) {
-    ctx.save(); ctx.translate(ox, 0);
-    ctx.beginPath(); ctx.rect(Math.max(0, -ox) - 0.5, 0, W + 1, H); ctx.clip();
+  function panel(ox, oy, fn) {
+    ctx.save(); ctx.translate(ox, oy);
+    ctx.beginPath(); ctx.rect(-0.5, -0.5, W + 1, H + 1); ctx.clip();
     fn(); ctx.restore();
   }
-  function renderAbout(t, dt, ox) {
+  function renderLake(t, dt, ox, oy) {
+    ctx.drawImage(lakeC, 0, 0, W, H);
+    const co = reduce ? 0 : (t * 24 * S) % W;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * 0.56); ctx.clip();
+    ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H); ctx.restore();
+    for (const r of L.ripples) {
+      const a = Math.pow(Math.max(0, Math.sin(t * r.sp + r.ph)), 3) * 0.4;
+      if (a < 0.02) continue;
+      ctx.strokeStyle = `rgba(236,242,240,${a})`; ctx.lineWidth = r.w;
+      ctx.beginPath(); ctx.moveTo(r.x - r.len / 2, r.y); ctx.lineTo(r.x + r.len / 2, r.y); ctx.stroke();
+    }
+    for (const sw of L.swans) drawSwan(sw, t);
+    drawSheen(L.land, t);
+    drawGrass(lakeBuckets, t, dt, ox, oy);
+  }
+  function renderAbout(t, dt, ox, oy) {
     ctx.drawImage(aboutC, 0, 0, W, H);
+    for (const c of A.cows) drawCow(c, t);
     drawSheen(A.land, t);
-    drawGrass(aboutBuckets, t, dt, ox);
+    drawGrass(aboutBuckets, t, dt, ox, oy);
   }
 
-  function renderHome(t, dt, ox) {
+  function renderHome(t, dt, ox, oy) {
     const g = G;
     ctx.drawImage(seaC, 0, 0, W, H);
     drawWaves(t);
@@ -929,7 +1137,7 @@
     }
 
 
-    drawGrass(buckets, t, dt, ox);
+    drawGrass(buckets, t, dt, ox, oy);
     ctx.drawImage(slopeC, 0, 0, W, H);
   }
 
@@ -977,8 +1185,8 @@
     }
   }
 
-  function drawGrass(bks, t, dt, ox) {
-    const Rr = 130 * S, R2 = Rr * Rr, mx = mouse.x - ox, my = mouse.y, act = mouse.active;
+  function drawGrass(bks, t, dt, ox, oy) {
+    const Rr = 130 * S, R2 = Rr * Rr, mx = mouse.x - ox, my = mouse.y - oy, act = mouse.active;
     const mvx = mouse.vx;
     for (const bk of bks) {
       ctx.fillStyle = bk.col; ctx.beginPath();
@@ -1026,26 +1234,29 @@
     skyC = paintSky(); cloudC = paintClouds(); seaC = paintSea(); sceneC = paintScene(); slopeC = paintSlope();
     buckets = makeBlades(G.land); makeAmbient();
     A = buildAbout(); aboutC = paintAbout();
+    L = buildLake(); lakeC = paintLake();
+    // shorter grass on the bank, kept back from the water so the pebbly shore shows
+    lakeBuckets = makeBlades(L.land, x => 0.55, (x, y) => x > L.shore(y) - (10 + 70 * G.depth(y)) * S);
     // the meadow is grazed short, growing back to full height toward the clifftop
     aboutBuckets = makeBlades(A.land, x => { const u = clamp((x - W * 0.5) / (W * 0.45), 0, 1); return lerp(0.5, 1, u * u * (3 - 2 * u)); },
       (x, y) => x > A.gate.x0 - W * 0.01 && x < W * 0.93 && y > A.gate.base - A.gate.h * 1.3 && y < A.gate.base + H * 0.012);
   }
 
   // ---------- pages ----------
-  const pages = ['work', 'journal', 'contact'];
-  function showPage() {
+  const pages = ['about', 'journal', 'contact'];
+  function showPage(focus = true) {
     const id = location.hash.slice(1);
     for (const p of pages) document.getElementById('page-' + p).hidden = p !== id;
     document.querySelectorAll('nav a').forEach(a => {
       if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     const open = pages.includes(id) && document.getElementById('page-' + id);
-    if (open) open.querySelector('.close').focus({ preventScroll: true });
+    if (open && focus) open.querySelector('.close').focus({ preventScroll: true });
   }
   function closePage() { if (location.hash) history.pushState(null, '', location.pathname + location.search); showPage(); }
   document.querySelectorAll('.sheet .close').forEach(b => b.addEventListener('click', closePage));
-  // the song: the full instrumental from YouTube, looped. The button
-  // plays and pauses it; a small player shows while it plays, as YouTube requires.
+  // the song: the full instrumental from YouTube, looped. The button pauses and plays it;
+  // a small player shows while it plays, as YouTube requires.
   const SONG = 'Hl9ccwb9CzU';
   const tune = document.getElementById('tune'), player = document.getElementById('player'), tuneIcon = document.getElementById('tune-icon');
   let yt = null, ytWanted = false;
@@ -1058,20 +1269,21 @@
     player.hidden = false;
     player.innerHTML = '<p class="fallback">This song can&rsquo;t play here. <a href="https://www.youtube.com/watch?v=' + SONG + '" target="_blank" rel="noopener">Listen on YouTube</a></p>';
   };
+  // Browsers never let a page play sound before the visitor interacts with it. So the song
+  // starts straight away with the sound off, and the sound comes on at the first click,
+  // tap or key press anywhere.
+  let heard = false;
   function makePlayer() {
     yt = new YT.Player('yt', {
       videoId: SONG, width: 256, height: 144,
-      playerVars: { autoplay: 1, loop: 1, playlist: SONG, playsinline: 1, rel: 0, modestbranding: 1 },
+      playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: SONG, playsinline: 1, rel: 0, modestbranding: 1 },
       events: {
-        onReady: e => { e.target.setVolume(70); if (ytWanted) e.target.playVideo(); },
+        onReady: e => { e.target.setVolume(70); if (heard) e.target.unMute(); else e.target.mute(); e.target.playVideo(); },
         onStateChange: e => { if (e.data === YT.PlayerState.PLAYING) setPlaying(true); else if (e.data === YT.PlayerState.PAUSED) setPlaying(false); },
         onError: songFailed,
       },
     });
   }
-  // Browsers won't play sound until the visitor interacts, so the song starts on their
-  // first click, tap or key press anywhere. The YouTube script is fetched up front so it
-  // can start straight away.
   let ytApi = null;
   const loadApi = () => ytApi || (ytApi = new Promise((ok, fail) => {
     if (window.YT && YT.Player) return ok();
@@ -1079,43 +1291,57 @@
     const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = fail;
     document.head.appendChild(sc);
   }));
-  loadApi().catch(() => {});
   function startSong() {
-    if (yt || ytWanted) return;
-    ytWanted = true; player.hidden = false;
+    if (ytWanted) return;
+    ytWanted = true;
     loadApi().then(makePlayer, songFailed);
   }
+  startSong();
+  const soundOn = () => {
+    heard = true;
+    if (yt && yt.unMute) { yt.unMute(); yt.setVolume(70); yt.playVideo(); }
+  };
   tune.addEventListener('click', () => {
-    if (!yt) return startSong();
-    if (!yt.getPlayerState) return;
+    if (!yt || !yt.getPlayerState) return;
+    if (!heard) return soundOn();
     if (yt.getPlayerState() === YT.PlayerState.PLAYING) yt.pauseVideo(); else { yt.playVideo(); setPlaying(true); }
   });
   const firstTouch = e => {
-    removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true);
+    for (const ev of ['pointerdown', 'keydown', 'touchend']) removeEventListener(ev, firstTouch, true);
     if (e.target.closest && e.target.closest('#tune')) return;
-    startSong();
+    soundOn();
   };
-  addEventListener('pointerdown', firstTouch, true);
-  addEventListener('keydown', firstTouch, true);
+  for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, firstTouch, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') closePage(); });
   addEventListener('hashchange', showPage);
   showPage();
 
   grain(); setup();
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setup, 180); });
-  // scrolling: each screen of scroll pans one painting to the left; the words cross-fade
-  const intro = document.querySelector('.intro'), label = document.querySelector('footer .label'), aboutCopy = document.getElementById('about-copy');
-  const scrollTarget = () => clamp(scrollY / Math.max(1, innerHeight), 0, 1);
-  const goAbout = () => scrollTo({ top: innerHeight, behavior: reduce ? 'auto' : 'smooth' });
-  document.querySelectorAll('a[href="#about"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); goAbout(); }));
-  if (location.hash === '#about') { history.replaceState(null, '', location.pathname + location.search); requestAnimationFrame(goAbout); }
+  // scrolling: each screen of scroll pans one painting to the left. Arriving in the
+  // meadow pops up the About page; heading back to the cliff puts it away again.
+  const intro = document.querySelector('.intro'), label = document.querySelector('footer .label');
+  const scrollTarget = () => clamp(scrollY / Math.max(1, innerHeight), 0, 2);
+  const lakeCopy = document.getElementById('lake-copy');
+  const goAbout = () => { if (Math.abs(scrollTarget() - 1) > 0.01) scrollTo({ top: innerHeight, behavior: reduce ? 'auto' : 'smooth' }); };
+  document.querySelectorAll('a[href="#work"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); scrollTo({ top: innerHeight * 2, behavior: reduce ? 'auto' : 'smooth' }); }));
+  addEventListener('hashchange', () => { if (location.hash === '#about') goAbout(); });
+  if (location.hash === '#about') requestAnimationFrame(goAbout);
   cam = scrollTarget();
-  function placeWords() {
-    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 0.6) * 2.5, 0, 1);
+  let autoAbout = Math.abs(cam - 1) < 0.01;
+  function placeWords(goal) {
+    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.6) * 2.5, 0, 1);
     intro.style.opacity = label.style.opacity = String(1 - k);
-    intro.style.transform = `translateX(${cam * 40}px)`;
-    aboutCopy.style.opacity = String(j);
-    aboutCopy.style.transform = `translateX(${(j - 1) * 40}px)`;
+    intro.style.transform = `translateX(${Math.min(cam, 1) * 40}px)`;
+    lakeCopy.style.opacity = String(j);
+    lakeCopy.style.transform = `translateY(${(1 - j) * 30}px)`;
+    if (Math.abs(goal - 1) < 0.01 && Math.abs(cam - 1) < 0.03 && !autoAbout) {
+      autoAbout = true;
+      if (!location.hash) { history.replaceState(null, '', '#about'); showPage(false); }
+    } else if (Math.abs(goal - 1) > 0.3 && autoAbout) {
+      autoAbout = false;
+      if (location.hash === '#about') { history.replaceState(null, '', location.pathname + location.search); showPage(false); }
+    }
   }
   let last = performance.now(), T = 0;
   function frame(now) {
@@ -1123,7 +1349,7 @@
     const goal = scrollTarget();
     cam = reduce ? goal : cam + (goal - cam) * (1 - Math.exp(-dt * 7));
     if (Math.abs(goal - cam) < 0.0005) cam = goal;
-    placeWords();
+    placeWords(goal);
     render(T, dt);
     requestAnimationFrame(frame);
   }

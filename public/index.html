@@ -1317,8 +1317,39 @@
   addEventListener('click', e => {
     if (e.target.closest && e.target.closest('a, button, .cowpop, .sheet, .zoom, .clouds, nav')) return;
     const c = cowAt(e.clientX, e.clientY);
-    if (c) heartBurst(c.sx + c.sdir * 0.62 * c.L, c.y - 0.95 * c.L, c.L);
+    if (c) { heartBurst(c.sx + c.sdir * 0.62 * c.L, c.y - 0.95 * c.L, c.L); moo(A.cows.indexOf(c)); }
   });
+  // a moo, made on the spot with Web Audio: a low buzzing voice that opens from "mm" to "oo" and sags at the end
+  let ac = null;
+  function moo(n) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime + 0.02, len = 1.15 + (n % 3) * 0.15, f = [118, 104, 132, 96][n % 4] * rand(0.96, 1.04);
+      const out = ac.createGain(), lp = ac.createBiquadFilter(), body = ac.createBiquadFilter(), voice = ac.createOscillator(), sub = ac.createOscillator();
+      voice.type = 'sawtooth'; sub.type = 'triangle';
+      for (const [o, k] of [[voice, 1], [sub, 0.5]]) {
+        o.frequency.setValueAtTime(f * 0.92 * k, t);
+        o.frequency.linearRampToValueAtTime(f * 1.12 * k, t + len * 0.3);
+        o.frequency.linearRampToValueAtTime(f * 1.02 * k, t + len * 0.65);
+        o.frequency.exponentialRampToValueAtTime(f * 0.72 * k, t + len);
+      }
+      const wob = ac.createOscillator(), wg = ac.createGain();
+      wob.frequency.value = 5.5; wg.gain.value = f * 0.025; wob.connect(wg); wg.connect(voice.frequency);
+      lp.type = 'lowpass'; lp.Q.value = 6;
+      lp.frequency.setValueAtTime(260, t);
+      lp.frequency.linearRampToValueAtTime(950, t + len * 0.35);
+      lp.frequency.linearRampToValueAtTime(520, t + len * 0.8);
+      lp.frequency.linearRampToValueAtTime(300, t + len);
+      body.type = 'peaking'; body.frequency.value = 650; body.Q.value = 1.2; body.gain.value = 6;
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.exponentialRampToValueAtTime(0.32, t + 0.12);
+      out.gain.setValueAtTime(0.3, t + len * 0.7);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      voice.connect(lp); sub.connect(lp); lp.connect(body); body.connect(out); out.connect(ac.destination);
+      for (const o of [voice, sub, wob]) { o.start(t); o.stop(t + len + 0.05); }
+    } catch (err) {}
+  }
   addEventListener('pointermove', e => { document.documentElement.classList.toggle('over-cow', !!cowAt(e.clientX, e.clientY)); }, { passive: true });
 
   // ---------- input ----------

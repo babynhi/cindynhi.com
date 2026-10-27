@@ -119,10 +119,15 @@
   .clouds.leave { opacity: 0; pointer-events: none; }
   .clouds .enter { position: relative; display: grid; gap: 12px; justify-items: center; padding: 18px 26px; border: 0; background: none; color: var(--ink); font: 300 clamp(1.4rem, 3.6vw, 2.2rem) var(--display); }
   .clouds .enter span { font: italic 400 1rem var(--display); color: var(--ink-soft); letter-spacing: 0.04em; transition: opacity .8s; }
-  /* the progress bar: the brown bunny hopping once round in a circle */
-  .clouds .ring { width: min(420px, 86vw); height: min(180px, 38vw); opacity: 0; transition: opacity 1.2s ease 0.4s; }
-  .clouds.covered .ring { opacity: 1; }
-  .clouds.ready .ring { opacity: 0; transition: opacity .6s; }
+  /* while it loads: a swan swimming round a little pond, and a thin bar filling up underneath */
+  .clouds .pond { width: min(420px, 86vw); height: min(180px, 38vw); }
+  .clouds .pond, .clouds .enter .load { opacity: 0; transition: opacity 1.2s ease 0.4s; }
+  .clouds.covered .pond, .clouds.covered .enter .load { opacity: 1; }
+  .clouds.ready .pond, .clouds.ready .enter .load { opacity: 0; transition: opacity .6s; }
+  .clouds .load { display: grid; justify-items: center; gap: 8px; margin-top: -6px; }
+  .clouds .bar { display: block; width: min(220px, 56vw); height: 3px; border-radius: 3px; background: rgba(79, 96, 96, 0.15); overflow: hidden; }
+  .clouds .bar i { display: block; height: 100%; background: var(--lighthouse); transform: scaleX(0); transform-origin: left; }
+  .clouds .enter .pct { font: italic 400 0.9rem var(--display); color: var(--ink-soft); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   .clouds .enter:focus, .clouds .enter:focus-visible { outline: none; }
   .clouds .go { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; font-size: clamp(1.1rem, 2.4vw, 1.5rem); }
   .clouds.ready .go { opacity: 1; color: var(--lighthouse); animation: breathe 2.4s ease-in-out infinite; }
@@ -216,7 +221,7 @@
 
 <div class="clouds" id="clouds" aria-live="polite">
   <div class="puffs" aria-hidden="true"></div>
-  <button class="enter" id="enter" type="button" disabled><canvas class="ring" id="ring" role="img" aria-label="Loading: a bunny hopping round in a circle"></canvas><span class="go">click anywhere to begin</span></button>
+  <button class="enter" id="enter" type="button" disabled><canvas class="pond" id="pond" aria-hidden="true"></canvas><span class="load"><span class="bar"><i></i></span><span class="pct" role="status">0%</span></span><span class="go">click anywhere to begin</span></button>
 </div>
 
 <div class="ui">
@@ -1701,116 +1706,58 @@
   requestAnimationFrame(() => requestAnimationFrame(() => { for (const [el] of puffs) el.style.transform = 'none'; }));
   setTimeout(() => clouds.classList.add('covered'), reduce ? 0 : 1200);
   const loaded = new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }));
-  // While it loads, the brown bunny from the cursor hops once round in a circle: how far round it
-  // has come is how far along the page is, and it only closes the circle once all is ready.
-  const ring = document.getElementById('ring'), rc = ring.getContext('2d');
-  // the bunny sets off as the clouds close in, and takes at least three seconds to go round
-  const t0 = performance.now() + (reduce ? 0 : 1200), lap = reduce ? 0 : 3000, puffs2 = [];
-  let shown = 0, allDone = false, lastT = performance.now(), hop = 0;
+  // While it loads, a swan like the ones on the lake swims round and round a little pond, and a
+  // thin bar underneath fills up with how far along the page is.
+  const pond = document.getElementById('pond'), pc = pond.getContext('2d');
+  const bar = clouds.querySelector('.bar i'), pct = clouds.querySelector('.pct');
+  // the bar starts as the clouds close in, and takes at least three seconds to fill
+  const t0 = performance.now() + (reduce ? 0 : 1200), fill = reduce ? 0 : 3000, rings = [];
+  let shown = 0, allDone = false, lastT = performance.now(), lastRing = 0, th = Math.PI / 2;
   Promise.all([loaded, new Promise(ok => setTimeout(ok, reduce ? 0 : 4200))]).then(() => { allDone = true; });
   function progress(now) {
-    const timeP = lap ? clamp((now - t0) / lap, 0, 1) : 1;
+    const timeP = fill ? clamp((now - t0) / fill, 0, 1) : 1;
     if (allDone) return 1;
     if (document.readyState === 'complete') return Math.min(timeP, 0.97);
     const imgs = [...document.images], done = imgs.filter(i => i.complete).length / Math.max(1, imgs.length);
     return Math.min(timeP, 0.3 + 0.6 * done);
   }
-  // The brown bunny from the cursor, drawn with jointed legs so it really hops: it crouches, kicks off
-  // with its hind legs stretched out behind, reaches forward with its front paws in the air, lands on
-  // them and swings its hind feet up under itself again. f runs from 0 to 1 through one hop; the
-  // bunny faces right on a body length of L, with its feet on the ground at 0, 0.
-  const keys = (f, ks) => {   // ease between [f, value] keyframes
-    for (let i = 1; i < ks.length; i++) if (f <= ks[i][0]) { const [f0, a] = ks[i - 1], [f1, b] = ks[i], u = (f - f0) / (f1 - f0); return a + (b - a) * u * u * (3 - 2 * u); }
-    return ks[ks.length - 1][1];
-  };
-  function bunny(c, x, y, L, dir, f) {
-    const pitch = keys(f, [[0, 0.05], [0.12, -0.3], [0.45, -0.02], [0.78, 0.2], [1, 0.05]]);
-    const hip = keys(f, [[0, -1.0], [0.06, -0.6], [0.18, 1.2], [0.45, 0.7], [0.8, -0.7], [1, -1.0]]);   // hind leg swing: + is back
-    const knee = keys(f, [[0, 2.3], [0.06, 1.6], [0.18, 0.15], [0.45, 0.9], [0.8, 2.1], [1, 2.3]]);     // how folded the hind leg is
-    const arm = keys(f, [[0, 0.15], [0.12, 0.7], [0.42, -1.15], [0.74, -0.35], [1, 0.15]]);              // front leg swing: - is forward
-    const elbow = keys(f, [[0, 0.9], [0.12, 0.3], [0.42, 0.2], [0.74, 0.1], [1, 0.9]]);
-    const ear = keys(f, [[0, -0.2], [0.2, 0.35], [0.6, 0.25], [0.85, -0.1], [1, -0.2]]);
-    const toe = clamp((hip + 1) / 2.2, 0, 1) * Math.PI * 0.8;   // hind feet flat on the ground when crouched, trailing behind when stretched
-    // the joints of a leg from the hip (or shoulder) at ox, oy: the upper part swings by a (positive is
-    // backward), the lower part folds back from it by bend, and the foot points along fa (0 is forward)
-    const joints = (ox, oy, a, bend, l1, l2, foot, fa) => {
-      const kx = ox - Math.sin(a) * l1, ky = oy + Math.cos(a) * l1, b = a + bend;
-      const fx = kx - Math.sin(b) * l2, fy = ky + Math.cos(b) * l2;
-      return [[ox, oy], [kx, ky], [fx, fy], [fx + Math.cos(fa) * foot, fy + Math.sin(fa) * foot]];
-    };
-    const legs = {
-      hindFar: joints(-0.27 * L, -0.02 * L, hip - 0.15, knee, 0.2 * L, 0.2 * L, 0.2 * L, toe),
-      hind: joints(-0.23 * L, 0, hip, knee, 0.2 * L, 0.2 * L, 0.21 * L, toe),
-      frontFar: joints(0.24 * L, 0, arm + 0.2, elbow, 0.13 * L, 0.13 * L, 0.05 * L, 0),
-      front: joints(0.27 * L, 0.02 * L, arm, elbow, 0.13 * L, 0.13 * L, 0.06 * L, 0),
-    };
-    // stand it on whichever foot is lowest, so its feet never sink into the ground
-    const cs = Math.cos(pitch), sn = Math.sin(pitch);
-    let low = 0.12 * L;
-    for (const k in legs) for (const [px, py] of legs[k].slice(2)) low = Math.max(low, px * sn + py * cs);
-    const brown = c.createLinearGradient(0, -0.32 * L, 0, 0.12 * L);
-    brown.addColorStop(0, '#6f5a4a'); brown.addColorStop(0.55, '#9a8169'); brown.addColorStop(1, '#d9ccb9');
-    const ink = '#3c2c24';
-    c.save(); c.translate(x, y); c.scale(dir, 1); c.translate(0, -low); c.rotate(pitch);
-    c.lineCap = 'round'; c.lineJoin = 'round';
-    const draw = (pts, w, col) => {
-      for (const [st, k] of [[ink, 1.6], [col, 0]]) {
-        c.strokeStyle = st;
-        for (let i = 1; i < pts.length; i++) { c.lineWidth = w[i - 1] + k; c.beginPath(); c.moveTo(...pts[i - 1]); c.lineTo(...pts[i]); c.stroke(); }
-      }
-    };
-    const hindW = [0.15 * L, 0.08 * L, 0.07 * L], frontW = [0.07 * L, 0.055 * L, 0.05 * L];
-    // the far legs, a shade darker, then the body, then the near legs
-    draw(legs.hindFar, hindW, '#5d4a3d'); draw(legs.frontFar, frontW, '#5d4a3d');
-    c.fillStyle = brown; c.strokeStyle = ink; c.lineWidth = 1.4;
-    c.beginPath(); c.ellipse(0, -0.1 * L, 0.42 * L, 0.2 * L, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    draw(legs.hind, hindW, '#8a7360'); draw(legs.front, frontW, '#8a7360');
-    c.fillStyle = brown; c.beginPath(); c.ellipse(-0.24 * L, -0.08 * L, 0.17 * L, 0.15 * L, 0, 0, Math.PI * 2); c.fill();   // the haunch over the hip
-    // tail
-    c.fillStyle = '#fbf8f2'; c.lineWidth = 1; c.strokeStyle = ink; c.beginPath(); c.arc(-0.44 * L, -0.16 * L, 0.07 * L, 0, Math.PI * 2); c.fill(); c.stroke();
-    // head, ears laid back as it leaps, an eye and a pink nose
-    c.fillStyle = brown;
-    for (const [dx, k] of [[-0.02, 0.9], [0.03, 1]]) {
-      c.save(); c.translate(0.36 * L + dx * L, -0.32 * L); c.rotate(-0.9 + ear);
-      c.beginPath(); c.ellipse(0, -0.17 * L * k, 0.05 * L, 0.18 * L * k, 0, 0, Math.PI * 2); c.fill(); c.stroke(); c.restore();
-    }
-    c.beginPath(); c.ellipse(0.42 * L, -0.24 * L, 0.15 * L, 0.115 * L, 0.35, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#1e1714'; c.beginPath(); c.arc(0.47 * L, -0.27 * L, Math.max(1, 0.025 * L), 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#d9a59a'; c.beginPath(); c.arc(0.565 * L, -0.2 * L, Math.max(0.8, 0.015 * L), 0, Math.PI * 2); c.fill();
-    c.restore();
-  }
-  function hopRound(now) {
+  function swim(now) {
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     const goal = progress(now);
     shown = reduce ? goal : Math.min(goal, shown + Math.max(0.12 * dt, (goal - shown) * (1 - Math.exp(-dt * 3))));
     if (allDone && 1 - shown < 0.004) shown = 1;
-    const cw = ring.clientWidth, ch = ring.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-    if (ring.width !== Math.round(cw * dpr)) { ring.width = Math.round(cw * dpr); ring.height = Math.round(ch * dpr); }
-    rc.setTransform(dpr, 0, 0, dpr, 0, 0); rc.clearRect(0, 0, cw, ch);
-    const cx = cw / 2, cy = ch * 0.6, rx = cw * 0.3, ry = ch * 0.2;
-    // it hops along the ring, up and over in an arc
-    const th = Math.PI / 2 + shown * Math.PI * 2, dir = -Math.sin(th) >= 0 ? 1 : -1;
-    const gx = cx + Math.cos(th) * rx, gy = cy + Math.sin(th) * ry;
-    const before = hop;
-    if (!reduce && shown < 1) hop += dt * 2.2;
-    if (Math.floor(hop) > Math.floor(before)) puffs2.push({ x: gx, y: gy, b: now });
-    const f = hop % 1, air = Math.sin(Math.PI * clamp((f - 0.1) / 0.72, 0, 1)), size = ch * 0.5 * (0.82 + 0.18 * (Math.sin(th) + 1) / 2);
-    // a little puff of dust and bent grass where each hop lands
-    for (let i = puffs2.length - 1; i >= 0; i--) {
-      const q = puffs2[i], age = (now - q.b) / 700;
-      if (age >= 1) { puffs2.splice(i, 1); continue; }
-      rc.fillStyle = `rgba(200,188,160,${(0.35 * (1 - age)).toFixed(3)})`;
-      for (const k of [-1, 1]) { rc.beginPath(); rc.ellipse(q.x + k * (4 + age * 12), q.y - age * 3, 3 + age * 4, 2 + age * 2, 0, 0, Math.PI * 2); rc.fill(); }
+    bar.style.transform = `scaleX(${shown.toFixed(3)})`; pct.textContent = Math.round(shown * 100) + '%';
+    const cw = pond.clientWidth, ch = pond.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    if (pond.width !== Math.round(cw * dpr)) { pond.width = Math.round(cw * dpr); pond.height = Math.round(ch * dpr); }
+    pc.setTransform(dpr, 0, 0, dpr, 0, 0); pc.clearRect(0, 0, cw, ch);
+    const cx = cw / 2, cy = ch * 0.58, rx = cw * 0.28, ry = ch * 0.2;
+    // the pond: soft still water
+    pc.save(); pc.translate(cx, cy); pc.scale(rx * 1.4, ry * 1.8);
+    const wg = pc.createRadialGradient(0, 0, 0, 0, 0, 1);
+    wg.addColorStop(0, 'rgba(150,170,170,0.42)'); wg.addColorStop(0.65, 'rgba(150,170,170,0.28)'); wg.addColorStop(1, 'rgba(150,170,170,0)');
+    pc.fillStyle = wg; pc.beginPath(); pc.arc(0, 0, 1, 0, Math.PI * 2); pc.fill(); pc.restore();
+    // round and round it goes at an easy pace
+    if (!reduce) th += dt * 0.9;
+    const x = cx + Math.cos(th) * rx, y = cy + Math.sin(th) * ry, dir = -Math.sin(th) >= 0 ? 1 : -1;
+    // now and then a soft ring spreads out from where it is
+    if (!reduce && now - lastRing > 900) { rings.push({ x, y, b: now }); lastRing = now; }
+    pc.lineWidth = 1;
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i], age = (now - r.b) / 2400;
+      if (age >= 1) { rings.splice(i, 1); continue; }
+      const rad = 4 + Math.pow(age, 0.6) * cw * 0.09;
+      pc.strokeStyle = `rgba(96,122,124,${(0.3 * (1 - age)).toFixed(3)})`;
+      pc.beginPath(); pc.ellipse(r.x, r.y + 1, rad, rad * 0.3, 0, 0, Math.PI * 2); pc.stroke();
     }
-    // its shadow stays on the ground, shrinking as it jumps
-    const sh = 1 - air * 0.45;
-    rc.fillStyle = `rgba(60,70,50,${(0.22 * sh).toFixed(3)})`;
-    rc.beginPath(); rc.ellipse(gx, gy + 1, size * 0.42 * sh, size * 0.06 * sh, 0, 0, Math.PI * 2); rc.fill();
-    bunny(rc, gx, gy - air * ch * 0.18, size, dir, reduce ? 0.45 : f);
-    if (shown >= 1) { clouds.classList.add('ready'); enter.disabled = false; enter.focus({ preventScroll: true }); return; }
-    requestAnimationFrame(hopRound);
+    // the same swan as on the lake, with its little wake, a touch bigger nearer the front
+    const Ls = ch * 0.42 * (0.85 + 0.15 * (Math.sin(th) + 1) / 2), yy = y + (reduce ? 0 : Math.sin(now / 760) * Ls * 0.015);
+    pc.strokeStyle = 'rgba(232,238,236,0.6)'; pc.lineWidth = Math.max(0.8, Ls * 0.03); pc.lineCap = 'round';
+    for (const k of [-1, 1]) { pc.beginPath(); pc.moveTo(x - dir * Ls * 0.4, yy + 1); pc.lineTo(x - dir * Ls * 1.6, yy + k * Ls * 0.12 + 2); pc.stroke(); }
+    swanShape(pc, x, yy, Ls, dir);
+    if (shown >= 1 && !clouds.classList.contains('ready')) { clouds.classList.add('ready'); enter.disabled = false; enter.focus({ preventScroll: true }); }
+    if (clouds.isConnected) requestAnimationFrame(swim);
   }
-  requestAnimationFrame(hopRound);
+  requestAnimationFrame(swim);
   function begin() {
     if (!clouds.classList.contains('ready') || clouds.classList.contains('leave')) return;
     soundOn();

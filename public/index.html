@@ -192,7 +192,7 @@
 
 <canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at the Seven Sisters, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
 <div class="grain" id="grain"></div>
-<div class="track" aria-hidden="true"><div></div><div></div><div></div></div>
+<div class="track" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
 <div class="dream"></div>
 <div class="haze"></div>
 <div class="vignette"></div>
@@ -247,6 +247,11 @@
 
 <section class="lake-copy" id="lake-copy" aria-labelledby="h-work">
   <h2 id="h-work">Projects</h2>
+  <p>Coming soon.</p>
+</section>
+
+<section class="lake-copy" id="beach-copy" aria-labelledby="h-front">
+  <h2 id="h-front">Journal</h2>
   <p>Coming soon.</p>
 </section>
 
@@ -313,8 +318,8 @@
       };
 
   let W, H, DPR, S, G;
-  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC;
-  let cam = 0;   // 0 = the clifftop; 1 = panned one screen left, into the meadow; 2 = down again, to the lake
+  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC, beachC;
+  let cam = 0;   // 0 = the clifftop; 1 = panned one screen left, into the meadow; 2 = down again, to the lake; 3 = left again, to the seafront
   let buckets = [], aboutBuckets = [], lakeBuckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
 
   function makeCanvas() {
@@ -714,20 +719,23 @@
     a.gate = { x0: W * 0.2, x1: W * 0.37, base: H * 0.7, h: H * 0.075 };
     a.posts = [];
     for (let x = W * 0.44; x < W * 0.93; x += Math.max(W * rand(0.038, 0.05), 34 * S)) a.posts.push({ x: x + rand(-4, 4) * S, base: H * lerp(0.697, 0.672, (x / W - 0.44) / 0.5) + rand(-2, 2) * S, h: H * rand(0.05, 0.064), lean: rand(-0.06, 0.06) });
-    // three brown-and-white cows grazing on the far side of the fence, like the ones in Cindy's photo
-    // two cows: one stands nodding, the other wanders slowly up and down the fence
-    const herd = [[0.58, 0.618, -1, 0, 0, 0], [0.74, 0.603, 1, 0, 0, 1]];
-    a.cows = herd.map(([fx, fy, dir, looker, lying, walk], i) => {
-      const y = H * fy, d = g.depth(y), L = lerp(24, 86, d) * S * 1.5;
+    // a mixed herd standing about in the long grass, like Cindy's photo: dark brown, black,
+    // chestnut, blonde, cream, dun, and a couple of patched ones. Two wander slowly about.
+    let herd = [[0.4, 0.632, 1, 'brown'], [0.452, 0.64, -1, 'black'], [0.5, 0.628, 1, 'blonde', 1], [0.548, 0.645, 1, 'chestnut'],
+      [0.6, 0.624, -1, 'piebald'], [0.652, 0.636, 1, 'cream'], [0.7, 0.627, -1, 'dun', 1], [0.756, 0.616, 1, 'redwhite'], [0.815, 0.622, -1, 'brown']];
+    if (W < 700) herd = herd.filter((_, i) => i % 3 !== 2);
+    a.cows = herd.map(([fx, fy, dir, coat0, walk], i) => {
+      const looker = 0, lying = 0, cc = COATS[coat0];
+      const y = H * fy, d = g.depth(y), L = lerp(24, 86, d) * S * 1.1;
       // the red coat: over the back and down the sides, with a ragged lower edge
       const coat = [[-0.62, -0.95], [0.5, -0.95]];
       for (let u = 0.5; u >= -0.62; u -= 0.08) coat.push([u, -0.5 + rand(-0.07, 0.06) + (u < -0.3 ? 0.04 : 0)]);
       // and a ragged white break across the middle of the back
       const bu = rand(0.12, 0.24), gap = Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2, r = rand(0.55, 1.3); return [bu + Math.cos(a) * 0.06 * r, -0.66 + Math.sin(a) * 0.15 * r]; });
-      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, walk: !!walk, coat, gap, bu,
+      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, walk: !!walk, coat, gap, bu, cc,
         dabs: Array.from({ length: 90 }, () => [rand(-0.55, 0.55), rand(-0.84, -0.34), rand(-0.6, 0.6), R()]),
-        tufts: Array.from({ length: lying ? 5 : 14 }, () => ({ u: rand(-0.55, 0.85), h: rand(0.05, lying ? 0.07 : 0.12), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
-    });
+        tufts: Array.from({ length: 22 }, () => ({ u: rand(-0.6, 0.9), h: rand(0.06, 0.2), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
+    }).sort((p, q) => p.y - q.y);
     return a;
   }
 
@@ -760,16 +768,35 @@
     fore: [[0.29, -0.52], [0.43, -0.52], [0.405, -0.3], [0.39, -0.2], [0.39, -0.04], [0.395, 0], [0.335, 0], [0.34, -0.04], [0.335, -0.2], [0.315, -0.32]],
   };
   const shift = (pts, dx) => pts.map(([px, py]) => [px + dx, py]);
+  // coats, from the herd in Cindy's photo: a base colour, an optional patch colour and the nose
+  const COATS = {
+    black: { base: '#2e2926', nose: '#3c322d' },
+    brown: { base: '#563828', nose: '#45362f' },
+    chestnut: { base: '#8a4d2c', nose: '#b98a7c' },
+    blonde: { base: '#c9a679', nose: '#d4a194' },
+    cream: { base: '#eee7d8', nose: '#d9a69a' },
+    dun: { base: '#8e8476', nose: '#5d5049' },
+    piebald: { base: '#f1ebdf', patch: '#2b2624', nose: '#d9a69a' },
+    redwhite: { base: '#f5efe3', patch: '#a5552a', nose: '#d9a69a' },
+  };
+  for (const c of Object.values(COATS)) {
+    const b = hex(c.base), dk = [30, 22, 18], lt = [255, 250, 240];
+    c.hi = mix(b, lt, 0.22); c.mid = b; c.lo = mix(b, dk, 0.3);
+    c.leg = mix(b, dk, 0.12); c.legFar = mix(b, dk, 0.32);
+    c.tail = mix(c.patch ? hex(c.patch) : b, dk, 0.2); c.tip = mix(b, dk, 0.55);
+    c.ear = mix(c.patch ? hex(c.patch) : b, dk, 0.1);
+    c.light = (b[0] + b[1] + b[2]) / 3 > 150;
+  }
   // a brown-and-white cow, painted from life: rust-red patches over white, a white face, short
   // pale horns, a pink nose, shaded round its belly and lit along its back. It grazes, and now
   // and then lifts its head to look round, flicking an ear and swishing its tail.
   function drawCalf(c, t) {
     const { y, L } = c, k = ctx;
     // a walker ambles back and forth, turning round where it slows to a stop
-    const wp = t * 0.035 + c.ph, x = c.walk && !reduce ? c.x + Math.sin(wp) * W * 0.06 : c.x;
+    const wp = t * 0.035 + c.ph, x = c.walk && !reduce ? c.x + Math.sin(wp) * W * 0.035 : c.x;
     const speed = c.walk && !reduce ? Math.abs(Math.cos(wp)) : 0, dir = c.walk && !reduce ? (Math.cos(wp) >= 0 ? 1 : -1) : c.dir;
     const swing = Math.sin(t * 3.2 + c.ph) * 0.2 * Math.min(1, speed * 2.5);
-    const haze = Math.pow(1 - c.d, 2) * 0.55, tone = (h, a = 1) => rgba(mix(hex(h), P.haze, haze), a);
+    const haze = Math.pow(1 - c.d, 2) * 0.55, tone = (h, a = 1) => rgba(mix(typeof h === 'string' ? hex(h) : h, P.haze, haze), a), cc = c.cc;
     // the head stays up, nodding slowly up and down, and bobbing in step when walking
     const nod = reduce ? 0 : Math.sin(t * 0.7 + c.ph) * 0.035 + Math.sin(t * 6.4 + c.ph) * 0.008 * Math.min(1, speed * 2.5);
     const up = 1;
@@ -786,36 +813,38 @@
     if (!c.lying) {
       for (const [pts, pv, a] of [[shift(COW.hind, 0.08), [-0.26, -0.5], swing], [shift(COW.fore, -0.07), [0.29, -0.52], -swing]]) {
         const lp = legAt(pts, pv, a);
-        k.fillStyle = tone('#cbc2b6'); k.fill(lp);
+        k.fillStyle = tone(cc.legFar); k.fill(lp);
         k.save(); k.clip(lp); k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04); k.restore();
         k.restore();
       }
     }
     // tail
     const sw = reduce ? 0 : Math.sin(t * 1.3 + c.ph) * 0.03;
-    k.strokeStyle = tone('#a2552a'); k.lineWidth = 0.022;
+    k.strokeStyle = tone(cc.tail); k.lineWidth = 0.022;
     k.beginPath(); k.moveTo(-0.5, -0.74); k.quadraticCurveTo(-0.56, -0.6, -0.55 - sw, -0.34); k.stroke();
-    k.fillStyle = tone('#efe7da'); k.beginPath(); k.ellipse(-0.55 - sw, -0.3, 0.022, 0.05, sw, 0, Math.PI * 2); k.fill();
+    k.fillStyle = tone(cc.tip); k.beginPath(); k.ellipse(-0.55 - sw, -0.3, 0.022, 0.05, sw, 0, Math.PI * 2); k.fill();
     // body, neck and head in white, washed with shade underneath
     const body = smoothPath(COW.body), neck = smoothPath(head);
     const base = k.createLinearGradient(0, -0.84, 0, -0.32);
-    base.addColorStop(0, tone('#fffaf0')); base.addColorStop(0.6, tone('#efe6d8')); base.addColorStop(1, tone('#c9bdae'));
-    k.fillStyle = tone('#f7f0e4'); k.fill(neck); k.fillStyle = base; k.fill(body);
-    // rust-red patches, laid on in soft layers so their edges blur
+    base.addColorStop(0, tone(cc.hi)); base.addColorStop(0.6, tone(cc.mid)); base.addColorStop(1, tone(cc.lo));
+    k.fillStyle = tone(cc.mid); k.fill(neck); k.fillStyle = base; k.fill(body);
+    // patches, laid on in soft layers so their edges blur
+    if (cc.patch) {
     k.save(); k.clip(body);
     const coat = smoothPath(c.coat);
-    for (const [dy, a] of [[0.02, 0.3], [0.01, 0.45], [0, 0.85]]) { k.save(); k.translate(0, -dy); k.fillStyle = tone('#a5552a', a); k.fill(coat); k.restore(); }
+    for (const [dy, a] of [[0.02, 0.3], [0.01, 0.45], [0, 0.85]]) { k.save(); k.translate(0, -dy); k.fillStyle = tone(cc.patch, a); k.fill(coat); k.restore(); }
     const gap = smoothPath(c.gap);
-    for (const [f, a] of [[1.15, 0.35], [1, 0.9]]) { k.save(); k.translate(c.bu * (1 - f), -0.66 * (1 - f)); k.scale(f, f); k.fillStyle = tone('#f6efe3', a); k.fill(gap); k.restore(); }
+    for (const [f, a] of [[1.15, 0.35], [1, 0.9]]) { k.save(); k.translate(c.bu * (1 - f), -0.66 * (1 - f)); k.scale(f, f); k.fillStyle = tone(cc.mid, a); k.fill(gap); k.restore(); }
     k.restore();
     k.save(); k.clip(neck);
-    for (const [f, a] of [[1.1, 0.35], [1, 0.55], [0.88, 0.85]]) { k.fillStyle = tone('#a5552a', a); k.beginPath(); k.ellipse(0.4, -0.72, 0.13 * f, 0.13 * f, 0, 0, Math.PI * 2); k.fill(); }
+    for (const [f, a] of [[1.1, 0.35], [1, 0.55], [0.88, 0.85]]) { k.fillStyle = tone(cc.patch, a); k.beginPath(); k.ellipse(0.4, -0.72, 0.13 * f, 0.13 * f, 0, 0, Math.PI * 2); k.fill(); }
     k.restore();
+    }
     // light along the back and on the hip and shoulder, shadow under the belly
     for (const path of [body, neck]) {
       k.save(); k.clip(path);
       const lg = path === neck ? k.createLinearGradient(0, -1, 0, 0.6) : k.createLinearGradient(0, -0.84, 0, -0.3);
-      lg.addColorStop(0, 'rgba(255,246,226,0.28)'); lg.addColorStop(0.45, 'rgba(255,246,226,0)'); lg.addColorStop(0.8, 'rgba(70,50,36,0.12)'); lg.addColorStop(1, 'rgba(60,42,30,0.35)');
+      lg.addColorStop(0, `rgba(255,246,226,${cc.light ? 0.28 : 0.14})`); lg.addColorStop(0.45, 'rgba(255,246,226,0)'); lg.addColorStop(0.8, 'rgba(70,50,36,0.12)'); lg.addColorStop(1, 'rgba(60,42,30,0.35)');
       k.fillStyle = lg; k.fillRect(-0.7, -1.1, 1.6, 1.1);
       for (const [hx2, hy2, r] of [[-0.32, -0.72, 0.16], [0.36, -0.7, 0.13]]) {
         const hg = k.createRadialGradient(hx2, hy2, 0, hx2, hy2, r);
@@ -826,7 +855,7 @@
       k.restore();
     }
     // udder
-    if (!c.lying) { k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill(); }
+    if (!c.lying && cc.light) { k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill(); }
     // lying down: one foreleg stretched out along the ground, the other folded at the knee,
     // and a hind leg folded under the belly with its hoof showing
     if (c.lying) {
@@ -843,10 +872,10 @@
     // near legs: white, the thigh still red, shaded on the inside, dark hooves
     if (!c.lying) for (const pts of [COW.hind, COW.fore]) {
       const lp = legAt(pts, pts === COW.hind ? [-0.34, -0.5] : [0.36, -0.52], pts === COW.hind ? -swing : swing);
-      const lg = k.createLinearGradient(0, -0.52, 0, 0); lg.addColorStop(0, tone('#f3ebdf')); lg.addColorStop(1, tone('#d8cdbf'));
+      const lg = k.createLinearGradient(0, -0.52, 0, 0); lg.addColorStop(0, tone(cc.mid)); lg.addColorStop(1, tone(cc.leg));
       k.fillStyle = lg; k.fill(lp);
       k.save(); k.clip(lp);
-      if (pts === COW.hind) { k.fillStyle = tone('#a5552a', 0.85); k.beginPath(); k.ellipse(-0.36, -0.5, 0.14, 0.1, 0, 0, Math.PI * 2); k.fill(); }
+      if (pts === COW.hind && cc.patch) { k.fillStyle = tone(cc.patch, 0.85); k.beginPath(); k.ellipse(-0.36, -0.5, 0.14, 0.1, 0, 0, Math.PI * 2); k.fill(); }
       k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04);
       k.restore();
       k.restore();
@@ -854,11 +883,11 @@
     // the face: horns, ears, a pink nose and a dark eye
     const flick = reduce ? 0 : Math.max(0, Math.sin(t * 2.1 + c.ph * 3)) ** 10 * 0.5;
     const ea = lerp(0.9, -0.25, up) - flick;
-    k.fillStyle = tone('#9d5028'); k.beginPath(); k.ellipse(poll[0] - 0.035, poll[1] + 0.035, 0.065, 0.025, ea, 0, Math.PI * 2); k.fill();
+    k.fillStyle = tone(cc.ear); k.beginPath(); k.ellipse(poll[0] - 0.035, poll[1] + 0.035, 0.065, 0.025, ea, 0, Math.PI * 2); k.fill();
     const ha = lerp(0.6, -1.2, up);
     k.strokeStyle = tone('#ddd0b4'); k.lineWidth = 0.016;
     k.beginPath(); k.moveTo(poll[0], poll[1] + 0.01); k.quadraticCurveTo(poll[0] + Math.cos(ha) * 0.03, poll[1] + Math.sin(ha) * 0.03, poll[0] + Math.cos(ha + 0.6) * 0.05, poll[1] + Math.sin(ha + 0.6) * 0.05); k.stroke();
-    k.fillStyle = tone('#d9a69a'); k.beginPath(); k.ellipse(muzzle[0] - ux * 0.03, muzzle[1] - uy * 0.03, 0.04, 0.034, Math.atan2(uy, ux), 0, Math.PI * 2); k.fill();
+    k.fillStyle = tone(cc.nose); k.beginPath(); k.ellipse(muzzle[0] - ux * 0.03, muzzle[1] - uy * 0.03, 0.04, 0.034, Math.atan2(uy, ux), 0, Math.PI * 2); k.fill();
     const eyx = lerp(poll[0], jaw[0], 0.4) + ux * 0.03, eyy = lerp(poll[1], jaw[1], 0.4) + uy * 0.03;
     k.fillStyle = tone('#241a16'); k.beginPath(); k.arc(eyx, eyy, 0.012, 0, Math.PI * 2); k.fill();
     k.restore();
@@ -975,66 +1004,64 @@
   }
 
   // ---------- the lake, one screen below the meadow ----------
-  // From the third photo: a still, misty lake under the downs, a grassy bank curling
-  // round its left side with a pebbly shore, reeds and old posts in the shallows,
-  // and swans drifting about.
+  // Sinking down from the meadow, its long grass carries on across the top of the screen,
+  // then opens onto a still, misty pond with a pebbly edge, reeds and swans.
   function buildLake() {
     const k = {};
-    k.bankY = H * 0.575;
-    // the shoreline of the near bank, sweeping from the far bank down to the bottom of the screen
-    k.shore = y => W * (0.36 + 0.55 * Math.pow(clamp((y - k.bankY) / (H - k.bankY), 0, 1), 1.4)) + nA(y * 0.02 / S + 60) * W * 0.008;
-    const bank = new Path2D(); bank.moveTo(-30, H * 0.552);
-    for (let x = -30; x <= W * 0.36; x += 6) bank.lineTo(x, H * 0.552 + (x / W) * H * 0.02 + nB(x * 0.02 / S + 30) * H * 0.004);
-    for (let y = k.bankY; y <= H + 40; y += 4) bank.lineTo(k.shore(y), y);
-    bank.lineTo(-30, H + 40); bank.closePath();
-    k.land = bank;
+    k.depth = y => lerp(1, 0.8, clamp(y / H, 0, 1));
+    k.top = x => H * (0.36 + 0.025 * Math.sin(x / W * 3.4 + 1.2)) + nA(x * 0.01 / S + 60) * H * 0.008;   // the far edge of the water
+    k.shore = y => W * (0.47 - 0.24 * Math.pow(clamp((y - H * 0.34) / (H * 0.66), 0, 1), 1.1)) + nA(y * 0.02 / S + 60) * W * 0.008;
+    k.wet = (x, y) => y > k.top(x) && x > k.shore(y);
+    let x0 = W * 0.47;
+    for (let i = 0; i < 6; i++) x0 = k.shore(k.top(x0));
+    const land = new Path2D(); land.moveTo(-30, -30); land.lineTo(W + 30, -30);
+    for (let x = W + 30; x >= x0; x -= 5) land.lineTo(x, k.top(x));
+    for (let y = k.top(x0); y <= H + 40; y += 4) land.lineTo(k.shore(y), y);
+    land.lineTo(-30, H + 40); land.closePath();
+    k.land = land;
+    const water = new Path2D(); water.moveTo(x0, k.top(x0));
+    for (let x = x0; x <= W + 30; x += 5) water.lineTo(x, k.top(x));
+    water.lineTo(W + 30, H + 40);
+    for (let y = H + 40; y >= k.top(x0); y -= 4) water.lineTo(k.shore(y), y);
+    water.closePath();
+    k.water = water; k.x0 = x0;
     k.swans = [
-      [0.66, 0.655, 0.1, 0.022, 0.05], [0.82, 0.725, 0.075, 0.03, -0.065], [0.79, 0.875, 0.055, 0.022, 0.04],
+      [0.66, 0.5, 0.08, 0.02, 0.05], [0.8, 0.64, 0.07, 0.03, -0.065], [0.68, 0.84, 0.06, 0.025, 0.04],
     ].map(([cx, cy, rx, ry, sp]) => ({ cx: cx * W, cy: cy * H, rx: rx * W, ry: ry * H, sp, ph: R() * 6.28 }));
-    k.stumps = [[0.775, 0.8, 0.07], [0.945, 0.83, 0.085]].map(([x, y, h]) => ({ x: x * W, y: y * H, h: h * H }));
+    k.stumps = [[0.9, 0.56, 0.08], [0.95, 0.74, 0.11]].map(([x, y, h]) => ({ x: x * W, y: y * H, h: h * H }));
     k.ripples = [];
-    for (let i = 0; i < 90; i++) {
-      const y = rand(H * 0.585, H), x = rand(k.shore(y) + 10, W);
-      const d = G.depth(y);
-      k.ripples.push({ x, y, len: lerp(6, 40, d) * S * rand(0.6, 1.4), w: lerp(0.6, 2, d) * S, ph: R() * 6.28, sp: rand(0.5, 1.2) });
+    for (let tries = 0; k.ripples.length < 90 && tries < 2000; tries++) {
+      const y = rand(H * 0.36, H), x = rand(0, W);
+      if (!k.wet(x - 10, y - 4)) continue;
+      const d = clamp((y - H * 0.34) / (H * 0.66), 0, 1);
+      k.ripples.push({ x, y, len: lerp(10, 44, d) * S * rand(0.6, 1.4), w: lerp(0.8, 2, d) * S, ph: R() * 6.28, sp: rand(0.5, 1.2) });
     }
     return k;
   }
 
   function paintLake() {
-    const [c, x] = makeCanvas(); const k = L, g = G;
-    x.drawImage(skyC, 0, 0, W, H);
-    // the misty downs across the water, with a round clump of trees
-    const hills = new Path2D(); hills.moveTo(-30, H);
-    for (let px = -30; px <= W + 30; px += 6) hills.lineTo(px, H * (0.49 - 0.012 * Math.sin(px / W * 3 + 0.5)) + nA(px * 0.006 + 120) * H * 0.006);
-    hills.lineTo(W + 30, H); hills.closePath();
-    x.fillStyle = '#b9c2a6'; x.fill(hills);
-    paint(x, hills, W * H * 0.006, [-30, H * 0.46, W + 30, H * 0.58], () => ({ col: jit(mix(pick(P.grass), P.haze, 0.62), 5), a: rand(0.25, 0.5), len: rand(10, 28) * S, w: rand(3, 7) * S, ang: rand(-0.2, 0.2) }));
-    for (let i = 0; i < 260; i++) {
-      const a = R() * Math.PI * 2, r = Math.sqrt(R());
-      dab(x, W * 0.52 + Math.cos(a) * r * W * 0.045, H * 0.497 + Math.sin(a) * r * H * 0.018 * (Math.sin(a) < 0 ? 1 : 0.4), jit(hex('#7f8e78'), 5), rand(0.3, 0.55), rand(5, 12) * S, rand(4, 9) * S, rand(0, 3), 0.5);
-    }
+    const [c, x] = makeCanvas(); const k = L;
+    const wd = y => clamp((y - H * 0.34) / (H * 0.66), 0, 1);
     // the water
-    const wg = x.createLinearGradient(0, H * 0.56, 0, H);
-    wg.addColorStop(0, '#b4c0c0'); wg.addColorStop(0.4, '#9aacac'); wg.addColorStop(1, '#7f9696');
-    x.fillStyle = wg; x.fillRect(0, H * 0.56, W, H * 0.44);
-    // the far bank and its reflection
-    for (let i = 0; i < 1600; i++) {
-      const px = rand(-20, W + 20), py = H * 0.565 + rand(-H * 0.012, H * 0.008);
-      const bush = nB(px * 0.012 / S + 5) > 0.25;
-      dab(x, px, py - (bush ? rand(0, H * 0.015) : 0), jit(hex(bush ? '#4f5d43' : '#6f7d56'), 6), rand(0.4, 0.75), rand(4, 10) * S, rand(3, 6) * S, rand(0, 3), 0.4);
-      if (R() < 0.5) dab(x, px, H * 0.582 + rand(0, H * 0.02), jit(hex('#6a7a66'), 6), rand(0.12, 0.25), rand(10, 26) * S, rand(2, 4) * S, rand(-0.03, 0.03));
-    }
-    // flat strokes across the surface
-    paint(x, null, W * H * 0.004, [0, H * 0.58, W, H], (px, py) => {
-      const d = g.depth(py);
-      return { col: jit(hex(pick(['#c3cfcd', '#8ea4a3', '#aab9b8', '#d4dcd8', '#93a7a2'])), 4), a: rand(0.12, 0.28), len: lerp(12, 80, d) * S * rand(0.6, 1.3), w: lerp(1, 4, d) * S, ang: rand(-0.03, 0.03) };
+    const wg = x.createLinearGradient(0, H * 0.34, 0, H);
+    wg.addColorStop(0, '#a9b8b7'); wg.addColorStop(0.45, '#93a7a6'); wg.addColorStop(1, '#7c9494');
+    x.fillStyle = wg; x.fill(k.water);
+    paint(x, k.water, W * H * 0.005, [0, H * 0.33, W, H], (px, py) => {
+      const d = wd(py);
+      return { col: jit(hex(pick(['#c3cfcd', '#8ea4a3', '#aab9b8', '#d4dcd8', '#93a7a2'])), 4), a: rand(0.12, 0.28), len: lerp(16, 80, d) * S * rand(0.6, 1.3), w: lerp(1.2, 4, d) * S, ang: rand(-0.03, 0.03) };
     });
-    // algae-green shallows along the near shore
-    for (let y = k.bankY; y < H; y += 3) {
-      const sx = k.shore(y), d = g.depth(y), wide = lerp(10, 110, d) * S;
-      for (let j = 0; j < 3; j++) dab(x, sx + rand(0, wide), y + rand(-2, 2), jit(hex(R() < 0.6 ? '#b5b88a' : '#9fae86'), 6), rand(0.15, 0.35) * (1 - j * 0.2), rand(8, 26) * S * (0.4 + d), rand(2, 5) * S * (0.4 + d), rand(-0.05, 0.05));
+    // the green bank mirrored in the still water along the far edge
+    x.save(); x.clip(k.water);
+    for (let i = 0; i < 1400; i++) {
+      const px = rand(k.x0 - 20, W + 20), py = k.top(px) + Math.pow(R(), 1.6) * H * 0.07;
+      dab(x, px, py, jit(hex(R() < 0.6 ? '#5f704a' : '#7a8a60'), 6), rand(0.1, 0.3) * (1 - (py - k.top(px)) / (H * 0.08)), rand(10, 30) * S, rand(2, 4) * S, rand(-0.03, 0.03));
     }
+    // algae-green shallows along the near shore
+    for (let y = H * 0.34; y < H; y += 3) {
+      const sx = k.shore(y), d = wd(y), wide = lerp(20, 110, d) * S;
+      for (let j = 0; j < 3; j++) dab(x, sx + rand(0, wide), y + rand(-2, 2), jit(hex(R() < 0.6 ? '#b5b88a' : '#9fae86'), 6), rand(0.15, 0.35) * (1 - j * 0.2), rand(8, 26) * S * (0.5 + d), rand(2, 5) * S * (0.5 + d), rand(-0.05, 0.05));
+    }
+    x.restore();
     // old posts standing in the water, with their reflections
     for (const st of k.stumps) {
       const w = Math.max(2, st.h * 0.07);
@@ -1043,37 +1070,146 @@
       x.strokeStyle = 'rgba(80,74,66,0.3)';
       x.beginPath(); x.moveTo(st.x, st.y + 2); x.lineTo(st.x + st.h * 0.08, st.y + st.h * 0.6); x.stroke();
     }
-    // the near bank
-    const lg = x.createLinearGradient(0, H * 0.55, 0, H);
-    lg.addColorStop(0, '#9fa877'); lg.addColorStop(1, '#5f6f3d');
+    // the meadow grass, carried down from the screen above
+    const lg = x.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, '#5f6f3d'); lg.addColorStop(0.5, '#68773f'); lg.addColorStop(1, '#5f6f3d');
     x.fillStyle = lg; x.fill(k.land);
-    paint(x, k.land, W * H * 0.025, [-30, H * 0.54, W, H + 20], (px, py) => {
-      const d = g.depth(py);
+    paint(x, k.land, W * H * 0.03, [-30, -20, W + 30, H + 20], (px, py) => {
+      const d = k.depth(py);
       let col = pick(P.grass);
-      if (R() < 0.15) col = pick(P.grassLight);
+      const r = R();
+      if (r < 0.12) col = pick(P.grassLight); else if (r < 0.2) col = pick(P.grassCool);
+      if (nA(px * 0.006 + py * 0.02) > 0.35) col = mix(col, hex('#56683a'), 0.35);
       const big = lerp(3, 26, Math.pow(d, 1.2));
-      return { col: jit(mix(col, P.haze, Math.pow(1 - d, 2) * 0.5), 6), a: rand(0.35, 0.7), len: big * S * rand(0.6, 1.3), w: big * 0.35 * S * rand(0.7, 1.3) + 1, ang: R() < 0.5 ? -Math.PI / 2 + rand(-0.6, 0.6) : rand(-0.4, 0.4), bend: rand(-0.4, 0.4) };
+      return { col: jit(col, 6), a: rand(0.35, 0.7), len: big * S * rand(0.6, 1.3), w: big * 0.35 * S * rand(0.7, 1.3) + 1, ang: R() < 0.55 ? -Math.PI / 2 + rand(-0.6, 0.6) : rand(-0.4, 0.4), bend: rand(-0.4, 0.4) };
     });
-    // a pebbly strip of shore along the water's edge
-    for (let y = k.bankY; y < H + 10; y += 2) {
-      const sx = k.shore(y), d = g.depth(y), wide = lerp(3, 46, d) * S;
-      for (let j = 0; j < 3; j++) dab(x, sx - rand(0, wide), y + rand(-1, 1), jit(hex(pick(['#cfc6b2', '#b8ae99', '#ddd5c4', '#a39a87'])), 6), rand(0.5, 0.85), rand(2, 7) * S * (0.4 + d), rand(1.5, 4) * S * (0.4 + d), rand(-0.6, 0.6));
+    // a pebbly strip along the water's edge
+    for (let y = k.top(k.x0); y < H + 10; y += 2) {
+      const sx = k.shore(y), d = wd(y), wide = lerp(8, 46, d) * S;
+      for (let j = 0; j < 3; j++) dab(x, sx - rand(0, wide), y + rand(-1, 1), jit(hex(pick(['#cfc6b2', '#b8ae99', '#ddd5c4', '#a39a87'])), 6), rand(0.5, 0.85), rand(2, 7) * S * (0.5 + d), rand(1.5, 4) * S * (0.5 + d), rand(-0.6, 0.6));
+    }
+    for (let px = k.x0; px < W + 10; px += 2) {
+      for (let j = 0; j < 2; j++) dab(x, px + rand(-2, 2), k.top(px) - rand(0, 6) * S, jit(hex(pick(['#cfc6b2', '#b8ae99', '#a39a87'])), 6), rand(0.4, 0.75), rand(2, 5) * S, rand(1.5, 3) * S, rand(-0.6, 0.6));
     }
     // reeds in the shallows
-    for (let i = 0; i < 40; i++) {
-      const y = rand(H * 0.62, H * 0.98), sx = k.shore(y) + rand(4, 60) * S * (0.4 + g.depth(y)), d = g.depth(y);
+    for (let i = 0; i < 46; i++) {
+      const y = rand(H * 0.4, H * 0.98), sx = k.shore(y) + rand(4, 60) * S * (0.5 + wd(y)), d = 0.5 + wd(y) * 0.5;
       for (let j = 0; j < 6; j++) dab(x, sx + rand(-6, 6) * S, y - rand(2, 10) * S * d, jit(hex('#6f7d4c'), 6), rand(0.5, 0.85), rand(6, 18) * S * (0.4 + d), rand(1, 2) * S, -Math.PI / 2 + rand(-0.3, 0.3), 0.1);
     }
-    // dark shrubs on the bank, and a fence post
-    for (const [fx, fy, r] of [[0.33, 0.6, 0.045], [0.18, 0.57, 0.025], [0.02, 0.58, 0.05], [0.2, 0.585, 0.02]]) {
+    // dark shrubs along the far edge, and a fence post
+    for (const [fx, r] of [[0.62, 0.035], [0.86, 0.05], [0.99, 0.03]]) {
+      const cy = k.top(W * fx) - H * 0.01;
       for (let i = 0; i < 260; i++) {
         const a = R() * Math.PI * 2, rr = Math.sqrt(R());
-        dab(x, W * fx + Math.cos(a) * rr * H * r * 0.9, H * fy + Math.sin(a) * rr * H * r * (Math.sin(a) < 0 ? 1.1 : 0.5), jit(hex(R() < 0.6 ? '#3f4c32' : '#55643f'), 6), rand(0.5, 0.85), rand(4, 10) * S, rand(4, 8) * S, rand(0, 3), 0.5);
+        dab(x, W * fx + Math.cos(a) * rr * H * r * 1.2, cy + Math.sin(a) * rr * H * r * (Math.sin(a) < 0 ? 1.1 : 0.5), jit(hex(R() < 0.6 ? '#3f4c32' : '#55643f'), 6), rand(0.5, 0.85), rand(4, 10) * S, rand(4, 8) * S, rand(0, 3), 0.5);
       }
     }
-    const fp = { x: W * 0.39, y: H * 0.89, h: H * 0.18 };
+    const fp = { x: W * 0.2, y: H * 0.93, h: H * 0.18 };
     x.fillStyle = '#6e6658'; x.fillRect(fp.x - fp.h * 0.045, fp.y - fp.h, fp.h * 0.09, fp.h);
     x.fillStyle = 'rgba(190,180,160,0.6)'; x.fillRect(fp.x - fp.h * 0.045, fp.y - fp.h, fp.h * 0.03, fp.h);
+    return c;
+  }
+
+  // ---------- the seafront, one screen to the left of the lake ----------
+  // From Cindy's photo: a grey, misty day on the front, an old glass beach shelter with a
+  // bronze standing-seam roof, the shingle beach and a flat grey-green sea beyond, and the
+  // sea wall in front.
+  function paintBeach() {
+    const [c, x] = makeCanvas();
+    const hz = H * 0.565, beachTop = H * 0.635, promTop = H * 0.73, wallTop = H * 0.845;
+    // sky
+    const sg = x.createLinearGradient(0, 0, 0, hz);
+    sg.addColorStop(0, '#99a2ad'); sg.addColorStop(1, '#b9c0c6');
+    x.fillStyle = sg; x.fillRect(0, 0, W, hz + 2);
+    paint(x, null, W * H * 0.003, [0, 0, W, hz], () => ({ col: jit(hex(pick(['#a6afb8', '#b3bac1', '#98a1ac', '#c1c7cc'])), 4), a: rand(0.12, 0.25), len: rand(40, 110) * S, w: rand(10, 24) * S, ang: rand(-0.08, 0.08) }));
+    // sea
+    const se = x.createLinearGradient(0, hz, 0, beachTop);
+    se.addColorStop(0, '#8b9ea3'); se.addColorStop(0.25, '#6f8a8c'); se.addColorStop(1, '#5c7977');
+    x.fillStyle = se; x.fillRect(0, hz, W, beachTop - hz + 2);
+    paint(x, null, W * H * 0.004, [0, hz + 3, W, beachTop], (px, py) => {
+      const d = (py - hz) / (beachTop - hz);
+      return { col: jit(hex(pick(['#7f9a9a', '#5a7675', '#93abaa', '#6b8786', '#b9c8c4'])), 4), a: rand(0.2, 0.45), len: lerp(8, 40, d) * S, w: lerp(1, 3.5, d) * S, ang: rand(-0.04, 0.04) };
+    });
+    const hg = x.createLinearGradient(0, hz - H * 0.05, 0, hz + H * 0.02);
+    hg.addColorStop(0, 'rgba(185,192,198,0)'); hg.addColorStop(0.75, 'rgba(185,192,198,0.75)'); hg.addColorStop(1, 'rgba(185,192,198,0)');
+    x.fillStyle = hg; x.fillRect(0, hz - H * 0.05, W, H * 0.07);
+    // the shingle
+    const bg = x.createLinearGradient(0, beachTop, 0, promTop);
+    bg.addColorStop(0, '#8d7d6d'); bg.addColorStop(1, '#7a6a5a');
+    x.fillStyle = bg; x.fillRect(0, beachTop, W, promTop - beachTop + 2);
+    paint(x, null, W * H * 0.04, [0, beachTop, W, promTop], (px, py) => {
+      const d = (py - beachTop) / (promTop - beachTop), r = lerp(1.2, 3.6, d) * S * rand(0.6, 1.3);
+      return { col: jit(hex(pick(['#9a8a78', '#7b6b5c', '#a99a87', '#6a5c50', '#b5a793', '#5d5148', '#8e7f70'])), 6), a: rand(0.6, 0.95), len: r, w: r * 0.8, ang: rand(0, 3) };
+    });
+    // a wet line of foam where the sea meets the stones
+    for (let px = 0; px < W; px += 3) dab(x, px, beachTop + rand(-1, 1) * S, jit(hex('#d8dfdc'), 5), rand(0.2, 0.5), rand(6, 16) * S, rand(1, 2) * S, rand(-0.03, 0.03));
+    // the promenade, in big concrete slabs
+    const pg = x.createLinearGradient(0, promTop, 0, wallTop);
+    pg.addColorStop(0, '#9d998f'); pg.addColorStop(1, '#8a867d');
+    x.fillStyle = pg; x.fillRect(0, promTop, W, wallTop - promTop + 2);
+    paint(x, null, W * H * 0.006, [0, promTop, W, wallTop], () => ({ col: jit(hex(pick(['#a6a298', '#8f8b82', '#b1ada3', '#86827a'])), 5), a: rand(0.15, 0.35), len: rand(10, 40) * S, w: rand(3, 8) * S, ang: rand(-0.1, 0.1) }));
+    x.strokeStyle = 'rgba(70,68,62,0.45)'; x.lineWidth = 1.2 * S;
+    x.beginPath(); x.moveTo(0, promTop + 1); x.lineTo(W, promTop + 1); x.stroke();
+    x.beginPath(); x.moveTo(0, lerp(promTop, wallTop, 0.42)); x.lineTo(W * 0.42, lerp(promTop, wallTop, 0.42)); x.stroke();
+    for (const [a0, a1] of [[0.38, 0.33], [0.12, 0.02]]) { x.beginPath(); x.moveTo(W * a0, promTop + 2); x.lineTo(W * a1, wallTop); x.stroke(); }
+    for (let i = 0; i < 40; i++) dab(x, rand(0, W * 0.4), promTop + rand(-2, 3) * S, jit(hex('#6f7b4b'), 6), rand(0.5, 0.8), rand(3, 8) * S, rand(1, 2) * S, -Math.PI / 2 + rand(-0.5, 0.5));
+    // the shelter
+    const ex0 = W * 0.4, eaveY = H * 0.455, eaveR = H * 0.43, ridgeL = [W * 0.64, H * 0.255], ridgeR = H * 0.24;
+    const eave = u => lerp(eaveY, eaveR, u), floor = H * 0.775;
+    const colX = [0.475, 0.5, 0.555, 0.6, 0.66, 0.695, 0.765, 0.81, 0.87, 0.915, 0.965, 0.995].map(f => W * f);
+    // its glass walls: the beach and sea show through, darkened, with the far side's frames inside
+    x.fillStyle = 'rgba(52,62,64,0.35)'; x.fillRect(W * 0.475, eave(0.12), W * 0.53, floor - eave(0.12));
+    x.fillStyle = 'rgba(40,34,30,0.55)';
+    for (let i = 0; i < 9; i++) { const fx = W * (0.52 + i * 0.055); x.fillRect(fx, eave(0.2) + H * 0.04, W * 0.004, floor - eave(0.2) - H * 0.06); }
+    x.fillStyle = 'rgba(120,112,104,0.6)'; x.fillRect(W * 0.475, H * 0.7, W * 0.53, floor - H * 0.7);
+    x.fillStyle = 'rgba(45,36,30,0.8)'; x.fillRect(W * 0.48, H * 0.725, W * 0.52, H * 0.012);
+    // glints on the glass
+    for (let i = 0; i < 26; i++) { const gx = rand(W * 0.48, W), gy = rand(H * 0.5, H * 0.68); dab(x, gx, gy, [210, 220, 222], rand(0.08, 0.2), rand(10, 40) * S, rand(2, 5) * S, -Math.PI / 2 + rand(-0.1, 0.1)); }
+    // dark brown timber posts and rails
+    for (const px of colX) {
+      const u = (px - ex0) / (W - ex0), top = eave(u) + H * 0.02, w = Math.max(3, W * 0.009);
+      x.fillStyle = '#3b2a22'; x.fillRect(px - w / 2, top, w, floor - top);
+      x.fillStyle = 'rgba(130,100,84,0.5)'; x.fillRect(px - w / 2, top, w * 0.3, floor - top);
+    }
+    x.fillStyle = '#3b2a22';
+    x.beginPath(); x.moveTo(W * 0.47, eave(0.12) + H * 0.012); x.lineTo(W + 10, eave(1) + H * 0.012); x.lineTo(W + 10, eave(1) + H * 0.04); x.lineTo(W * 0.47, eave(0.12) + H * 0.04); x.fill();
+    x.fillRect(W * 0.47, H * 0.65, W * 0.54, H * 0.008);
+    // a low brick corner and the step it stands on
+    x.fillStyle = '#6a3e2f'; x.fillRect(W * 0.458, H * 0.735, W * 0.03, floor - H * 0.735 + H * 0.06);
+    for (let i = 0; i < 30; i++) dab(x, rand(W * 0.46, W * 0.486), rand(H * 0.74, floor + H * 0.05), jit(hex(pick(['#7a4a38', '#5a3328', '#84503d'])), 6), rand(0.4, 0.8), rand(4, 8) * S, rand(2, 3) * S, 0);
+    x.fillStyle = '#5a4f47'; x.fillRect(W * 0.46, floor, W * 0.55, H * 0.03);
+    // the roof: a bronze standing-seam hip, a white fascia and a pale soffit
+    const roof = new Path2D(); roof.moveTo(ex0, eaveY); roof.lineTo(ridgeL[0], ridgeL[1]); roof.lineTo(W + 40, ridgeR); roof.lineTo(W + 40, eaveR); roof.closePath();
+    const rg = x.createLinearGradient(0, ridgeR, 0, eaveY);
+    rg.addColorStop(0, '#7d776a'); rg.addColorStop(1, '#8e877a');
+    x.fillStyle = rg; x.fill(roof);
+    x.save(); x.clip(roof);
+    paint(x, roof, W * H * 0.004, [ex0, ridgeR, W, eaveY], () => ({ col: jit(hex(pick(['#8a8477', '#736d61', '#9a9386', '#6b665b'])), 5), a: rand(0.2, 0.4), len: rand(8, 24) * S, w: rand(2, 5) * S, ang: rand(0, 3) }));
+    x.strokeStyle = 'rgba(60,56,50,0.55)'; x.lineWidth = Math.max(1, 1.6 * S);
+    for (let i = 1; i < 18; i++) {
+      const f = i / 18, bx = lerp(ex0, W + 40, f), by = eave(f), tx = lerp(ridgeL[0], W + 40, f), ty = lerp(ridgeL[1], ridgeR, f);
+      x.beginPath(); x.moveTo(bx, by); x.lineTo(tx, ty); x.stroke();
+    }
+    for (let i = 0; i < 40; i++) dab(x, rand(ex0, W), rand(ridgeR, eaveY), [226, 222, 212], rand(0.3, 0.6), rand(1.5, 4) * S, rand(1.5, 3) * S, rand(0, 3));
+    x.restore();
+    x.strokeStyle = 'rgba(70,66,58,0.8)'; x.lineWidth = Math.max(1, 1.4 * S);
+    x.beginPath(); x.moveTo(ex0, eaveY); x.lineTo(ridgeL[0], ridgeL[1]); x.lineTo(W + 40, ridgeR); x.stroke();
+    // bird spikes along the ridge
+    x.strokeStyle = 'rgba(80,80,78,0.7)'; x.lineWidth = Math.max(0.6, 0.8 * S);
+    for (let i = 0; i < 12; i++) { const sx = W * 0.71 + i * 4 * S, sy = lerp(ridgeL[1], ridgeR, (sx - ridgeL[0]) / (W - ridgeL[0])); x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + rand(-8, 8) * S, sy - rand(8, 18) * S); x.stroke(); }
+    const fh = H * 0.016;
+    x.fillStyle = '#d9d8d1'; x.beginPath(); x.moveTo(ex0, eaveY); x.lineTo(W + 10, eaveR); x.lineTo(W + 10, eaveR + fh); x.lineTo(ex0 + 4 * S, eaveY + fh); x.fill();
+    x.fillStyle = '#b9b4a8'; x.beginPath(); x.moveTo(ex0 + 4 * S, eaveY + fh); x.lineTo(W + 10, eaveR + fh); x.lineTo(W + 10, eaveR + fh * 2.4); x.lineTo(W * 0.47, eave(0.12) + fh * 2.2); x.fill();
+    // the sea wall in front, with its top lit and its face stained
+    const wf = x.createLinearGradient(0, wallTop, 0, H);
+    wf.addColorStop(0, '#7f7c74'); wf.addColorStop(0.12, '#6b6862'); wf.addColorStop(1, '#55534e');
+    x.fillStyle = wf; x.fillRect(0, wallTop, W, H - wallTop);
+    x.fillStyle = '#8f8c84'; x.fillRect(0, wallTop, W, H * 0.03);
+    x.fillStyle = 'rgba(40,38,34,0.35)'; x.fillRect(0, wallTop + H * 0.03, W, H * 0.008);
+    paint(x, null, W * H * 0.004, [0, wallTop + H * 0.04, W, H], () => ({ col: jit(hex(pick(['#5f5c56', '#7a776f', '#4f4d48', '#6e6a62'])), 4), a: rand(0.08, 0.2), len: rand(20, 60) * S, w: rand(4, 10) * S, ang: rand(-0.08, 0.08) }));
+    for (let i = 0; i < 18; i++) { const sx = rand(0, W), sy = wallTop + H * 0.04; dab(x, sx, sy + rand(0, H * 0.05), [60, 58, 52], rand(0.08, 0.16), rand(20, 60) * S, rand(3, 8) * S, Math.PI / 2 + rand(-0.05, 0.05)); }
+    x.strokeStyle = 'rgba(40,38,34,0.5)'; x.lineWidth = 2 * S;
+    for (const f of [0.74, 0.76]) { x.beginPath(); x.moveTo(W * f, wallTop); x.lineTo(W * f + 2, H); x.stroke(); }
     return c;
   }
 
@@ -1082,7 +1218,7 @@
     const th = sw.ph + (reduce ? 0 : t) * sw.sp;
     const x = sw.cx + Math.cos(th) * sw.rx, y = sw.cy + Math.sin(th) * sw.ry;
     const dir = -Math.sin(th) * Math.sign(sw.sp) >= 0 ? 1 : -1;   // which way it is swimming
-    const d = G.depth(y), Ls = lerp(12, 50, d) * S, bob = reduce ? 0 : Math.sin(t * 1.3 + sw.ph) * Ls * 0.015;
+    const d = clamp((y - H * 0.35) / (H * 0.6), 0, 1), Ls = lerp(20, 54, d) * S, bob = reduce ? 0 : Math.sin(t * 1.3 + sw.ph) * Ls * 0.015;
     const yy = y + bob;
     // wake
     ctx.strokeStyle = 'rgba(232,238,236,0.35)'; ctx.lineWidth = Math.max(0.6, Ls * 0.03);
@@ -1108,17 +1244,17 @@
   }
 
   // ---------- living things ----------
-  function makeBlades(land, hScale = () => 1, keepOut = () => false) {
-    const g = G, all = [];
+  function makeBlades(land, hScale = () => 1, keepOut = () => false, depth = G.depth, y0 = 0.30) {
+    const all = [];
     const n = clamp(Math.round(W * H / 110), 1800, 12000);
     let tries = 0;
     for (let i = 0; i < n && tries < n * 5; tries++) {
-      const y = H * 0.30 + Math.pow(R(), 0.85) * H * 0.72;
+      const y = H * y0 + Math.pow(R(), 0.85) * H * (1.02 - y0);
       const x = rand(-20, W + 20);
       if (!hit.isPointInPath(land, x, y) || keepOut(x, y)) continue;
-      const d = g.depth(y);
+      const d = depth(y);
       const band = d < 0.3 ? 0 : d < 0.55 ? 1 : d < 0.8 ? 2 : 3;
-      const bl = { x, y, d, h: lerp(2.5, 90, Math.pow(d, 1.5)) * S * rand(0.55, 1.25) * hScale(x), w: lerp(0.8, 5.8, d) * S * rand(0.7, 1.2), ci: (R() * P.grass.length) | 0, band, b: 0, v: 0, ph: R() * 6.28, flex: rand(0.7, 1.25), wp: Math.log(d + 0.08) * 5.5 };
+      const bl = { x, y, d, h: lerp(2.5, 90, Math.pow(d, 1.5)) * S * rand(0.55, 1.25) * hScale(x, y), w: lerp(0.8, 5.8, d) * S * rand(0.7, 1.2), ci: (R() * P.grass.length) | 0, band, b: 0, v: 0, ph: R() * 6.28, flex: rand(0.7, 1.25), wp: Math.log(d + 0.08) * 5.5 };
       all.push(bl);
       i++;
     }
@@ -1265,16 +1401,20 @@
     const co = reduce ? 0 : (t * 24 * S) % W;
     ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H);
     ctx.lineCap = 'round';
-    // across to the meadow first, then down to the lake
-    const ox = Math.min(cam, 1) * W, oy = -Math.max(0, cam - 1) * H;
+    // across to the meadow first, down to the lake, then across again to the seafront
+    const ox = Math.min(cam, 1) * W, oy = -clamp(cam - 1, 0, 1) * H, ox2 = Math.max(0, cam - 2) * W;
     if (ox < W - 0.5 && oy > -H + 0.5) panel(ox, oy, () => renderHome(t, dt, ox, oy));
     if (ox > 0.5 && oy > -H + 0.5) panel(ox - W, oy, () => renderAbout(t, dt, ox - W, oy));
     if (oy < -0.5) {
-      panel(ox - W, oy + H, () => renderLake(t, dt, ox - W, oy + H));
-      // a bank of fog hides the join as you sink from the meadow down to the water
-      const sy = oy + H, f = ctx.createLinearGradient(0, sy - H * 0.3, 0, sy + H * 0.35);
-      f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.45, 'rgba(244,244,238,0.92)'); f.addColorStop(0.55, 'rgba(244,244,238,0.92)'); f.addColorStop(1, 'rgba(244,244,238,0)');
-      ctx.fillStyle = f; ctx.fillRect(0, sy - H * 0.3, W, H * 0.65);
+      const lx = ox - W + ox2, ly = oy + H;
+      if (lx < W - 0.5) panel(lx, ly, () => renderLake(t, dt, lx, ly));
+      if (lx > 0.5) panel(lx - W, ly, () => renderBeach(t, lx - W, ly));
+      if (lx > 0.5 && lx < W - 0.5) {
+        // sea mist drifts across the join between the pond and the front
+        const f = ctx.createLinearGradient(lx - W * 0.22, 0, lx + W * 0.22, 0);
+        f.addColorStop(0, 'rgba(226,230,230,0)'); f.addColorStop(0.42, 'rgba(226,230,230,0.9)'); f.addColorStop(0.58, 'rgba(226,230,230,0.9)'); f.addColorStop(1, 'rgba(226,230,230,0)');
+        ctx.fillStyle = f; ctx.fillRect(lx - W * 0.22, ly, W * 0.44, H);
+      }
     }
     renderAir(t, dt);
     mouse.vx *= Math.pow(0.02, dt);
@@ -1286,9 +1426,6 @@
   }
   function renderLake(t, dt, ox, oy) {
     ctx.drawImage(lakeC, 0, 0, W, H);
-    const co = reduce ? 0 : (t * 24 * S) % W;
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * 0.56); ctx.clip();
-    ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H); ctx.restore();
     for (const r of L.ripples) {
       const a = Math.pow(Math.max(0, Math.sin(t * r.sp + r.ph)), 3) * 0.4;
       if (a < 0.02) continue;
@@ -1298,6 +1435,28 @@
     for (const sw of L.swans) drawSwan(sw, t);
     drawSheen(L.land, t);
     drawGrass(lakeBuckets, t, dt, ox, oy);
+  }
+  function renderBeach(t, ox, oy) {
+    ctx.drawImage(beachC, 0, 0, W, H);
+    // low cloud drifting slowly across the grey sky
+    const co = reduce ? 0 : (t * 10 * S) % W;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * 0.565); ctx.clip(); ctx.globalAlpha = 0.35;
+    ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H); ctx.restore();
+    // light moving on the water, and the wash running up the stones
+    const hz = H * 0.565, bt = H * 0.635;
+    for (let i = 0; i < 40; i++) {
+      const u = hash(i, 7), y = lerp(hz + 4, bt - 3, Math.pow(hash(i, 9), 0.7)), d = (y - hz) / (bt - hz);
+      const a = Math.pow(Math.max(0, Math.sin(t * (0.5 + hash(i, 3)) + i)), 3) * 0.35;
+      if (a < 0.02) continue;
+      const xx = (u * W + (reduce ? 0 : t * 6 * S)) % W, len = lerp(8, 40, d) * S;
+      ctx.strokeStyle = `rgba(226,234,232,${a})`; ctx.lineWidth = lerp(0.6, 1.8, d) * S;
+      ctx.beginPath(); ctx.moveTo(xx - len / 2, y); ctx.lineTo(xx + len / 2, y); ctx.stroke();
+    }
+    const run = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 0.8);
+    ctx.strokeStyle = `rgba(232,238,236,${0.25 + 0.3 * run})`; ctx.lineWidth = 1.5 * S;
+    ctx.beginPath();
+    for (let px = 0; px <= W; px += 12) { const py = bt + run * 4 * S + Math.sin(px * 0.02 + t) * 1.5 * S; px ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke();
   }
   function renderAbout(t, dt, ox, oy) {
     ctx.drawImage(aboutC, 0, 0, W, H);
@@ -1443,9 +1602,10 @@
     skyC = paintSky(); cloudC = paintClouds(); seaC = paintSea(); sceneC = paintScene(); slopeC = paintSlope();
     buckets = makeBlades(G.land); makeAmbient();
     A = buildAbout(); aboutC = paintAbout();
-    L = buildLake(); lakeC = paintLake();
-    // shorter grass on the bank, kept back from the water so the pebbly shore shows
-    lakeBuckets = makeBlades(L.land, x => 0.55, (x, y) => x > L.shore(y) - (10 + 70 * G.depth(y)) * S);
+    L = buildLake(); lakeC = paintLake(); beachC = paintBeach();
+    // the meadow's long grass runs on across the top, getting shorter toward the water and kept back from it
+    lakeBuckets = makeBlades(L.land, (x, y) => lerp(1, 0.5, clamp(y / (H * 0.55), 0, 1)),
+      (x, y) => y > L.top(x) - 6 * S && x > L.shore(y) - (14 + 50 * clamp(y / H, 0, 1)) * S, L.depth, -0.05);
     // the meadow is grazed short, growing back to full height toward the clifftop
     aboutBuckets = makeBlades(A.land, x => { const u = clamp((x - W * 0.5) / (W * 0.45), 0, 1); return lerp(0.5, 1, u * u * (3 - 2 * u)); },
       (x, y) => x > A.gate.x0 - W * 0.01 && x < W * 0.93 && y > A.gate.base - A.gate.h * 1.3 && y < A.gate.base + H * 0.012);
@@ -1744,19 +1904,22 @@
   // scrolling: each screen of scroll pans one painting to the left, then down to the lake.
   // Arriving in the meadow opens the About pop-up; leaving it closes it again.
   const intro = document.querySelector('.intro'), label = document.querySelector('footer .label');
-  const scrollTarget = () => clamp(scrollY / Math.max(1, innerHeight), 0, 2);
-  const lakeCopy = document.getElementById('lake-copy');
+  const scrollTarget = () => clamp(scrollY / Math.max(1, innerHeight), 0, 3);
+  const lakeCopy = document.getElementById('lake-copy'), beachCopy = document.getElementById('beach-copy');
   const goAbout = () => { if (Math.abs(scrollTarget() - 1) > 0.01) scrollTo({ top: innerHeight, behavior: reduce ? 'auto' : 'smooth' }); };
-  document.querySelectorAll('a[href="#work"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); scrollTo({ top: innerHeight * 2, behavior: reduce ? 'auto' : 'smooth' }); }));
+  for (const [href, n] of [['#work', 2], ['#journal', 3]])
+    document.querySelectorAll(`a[href="${href}"]`).forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); scrollTo({ top: innerHeight * n, behavior: reduce ? 'auto' : 'smooth' }); }));
   addEventListener('hashchange', () => { if (location.hash === '#about') goAbout(); });
   if (location.hash === '#about') requestAnimationFrame(goAbout);
   cam = scrollTarget();
   function placeWords(goal) {
-    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.6) * 2.5, 0, 1);
+    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.6) * 2.5, 0, 1) * (1 - clamp((cam - 2) * 2.6, 0, 1)), b = clamp((cam - 2.6) * 2.5, 0, 1);
     intro.style.opacity = label.style.opacity = String(1 - k);
     intro.style.transform = `translateX(${Math.min(cam, 1) * 40}px)`;
     lakeCopy.style.opacity = String(j);
     lakeCopy.style.transform = `translateY(${(1 - j) * 30}px)`;
+    beachCopy.style.opacity = String(b);
+    beachCopy.style.transform = `translateY(${(1 - b) * 30}px)`;
   }
   let last = performance.now(), T = 0, wasInMeadow = false;
   function frame(now) {

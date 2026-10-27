@@ -698,15 +698,16 @@
     a.posts = [];
     for (let x = W * 0.44; x < W * 0.93; x += Math.max(W * rand(0.038, 0.05), 34 * S)) a.posts.push({ x: x + rand(-4, 4) * S, base: H * lerp(0.697, 0.672, (x / W - 0.44) / 0.5) + rand(-2, 2) * S, h: H * rand(0.05, 0.064), lean: rand(-0.06, 0.06) });
     // three brown-and-white cows grazing on the far side of the fence, like the ones in Cindy's photo
-    const herd = [[0.56, 0.618, -1, 0], [0.71, 0.603, 1, 1], [0.14, 0.632, 1, 0, 1]];
-    a.cows = herd.map(([fx, fy, dir, looker, lying], i) => {
+    // two cows: one stands nodding, the other wanders slowly up and down the fence
+    const herd = [[0.58, 0.618, -1, 0, 0, 0], [0.74, 0.603, 1, 0, 0, 1]];
+    a.cows = herd.map(([fx, fy, dir, looker, lying, walk], i) => {
       const y = H * fy, d = g.depth(y), L = lerp(24, 86, d) * S * 1.5;
       // the red coat: over the back and down the sides, with a ragged lower edge
       const coat = [[-0.62, -0.95], [0.5, -0.95]];
       for (let u = 0.5; u >= -0.62; u -= 0.08) coat.push([u, -0.5 + rand(-0.07, 0.06) + (u < -0.3 ? 0.04 : 0)]);
       // and a ragged white break across the middle of the back
       const bu = rand(0.12, 0.24), gap = Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2, r = rand(0.55, 1.3); return [bu + Math.cos(a) * 0.06 * r, -0.66 + Math.sin(a) * 0.15 * r]; });
-      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, coat, gap, bu,
+      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, walk: !!walk, coat, gap, bu,
         dabs: Array.from({ length: 90 }, () => [rand(-0.55, 0.55), rand(-0.84, -0.34), rand(-0.6, 0.6), R()]),
         tufts: Array.from({ length: lying ? 5 : 14 }, () => ({ u: rand(-0.55, 0.85), h: rand(0.05, lying ? 0.07 : 0.12), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
     });
@@ -750,12 +751,17 @@
   // pale horns, a pink nose, shaded round its belly and lit along its back. It grazes, and now
   // and then lifts its head to look round, flicking an ear and swishing its tail.
   function drawCalf(c, t) {
-    const { x, y, L, dir } = c, k = ctx;
+    const { y, L } = c, k = ctx;
+    // a walker ambles back and forth, turning round where it slows to a stop
+    const wp = t * 0.035 + c.ph, x = c.walk && !reduce ? c.x + Math.sin(wp) * W * 0.06 : c.x;
+    const speed = c.walk && !reduce ? Math.abs(Math.cos(wp)) : 0, dir = c.walk && !reduce ? (Math.cos(wp) >= 0 ? 1 : -1) : c.dir;
+    const swing = Math.sin(t * 3.2 + c.ph) * 0.2 * Math.min(1, speed * 2.5);
     const haze = Math.pow(1 - c.d, 2) * 0.55, tone = (h, a = 1) => rgba(mix(hex(h), P.haze, haze), a);
-    const s = Math.sin(t * 0.21 + c.ph), lift = reduce ? 0 : clamp((s - 0.72) / 0.18, 0, 1);
-    let up = c.lying ? 1 : c.looker ? 1 - lift : lift; up = up * up * (3 - 2 * up);
-    const chew = reduce ? 0 : Math.sin(t * (c.lying ? 3 : 6) + c.ph) * (c.lying ? 0.008 : 0.006 * (1 - up));
-    const head = COW.graze.map((g0, i) => [lerp(g0[0], COW.look[i][0], up), lerp(g0[1], COW.look[i][1], up) + (i > 3 && i < 11 ? chew : 0)]);
+    // the head stays up, nodding slowly up and down, and bobbing in step when walking
+    const nod = reduce ? 0 : Math.sin(t * 0.7 + c.ph) * 0.035 + Math.sin(t * 6.4 + c.ph) * 0.008 * Math.min(1, speed * 2.5);
+    const up = 1;
+    const head = COW.look.map(([hx0, hy0], i) => [hx0, hy0 + (i >= 3 && i <= 11 ? nod * (i <= 7 ? (i - 2) / 5 : (12 - i) / 5) : 0)]);
+    const legAt = (pts, pivot, a) => { k.save(); k.translate(pivot[0], pivot[1]); k.rotate(a); k.translate(-pivot[0], -pivot[1]); const lp = smoothPath(pts); return lp; };
     const poll = head[4], muzzle = head[7], jaw = head[10];
     const ax = muzzle[0] - poll[0], ay = muzzle[1] - poll[1], al = Math.hypot(ax, ay), ux = ax / al, uy = ay / al;
     k.save(); k.translate(x, y); k.scale(dir * L, L); k.lineCap = 'round'; k.lineJoin = 'round';
@@ -765,9 +771,12 @@
     if (c.lying) k.translate(0, 0.27);
     // far legs, in shade
     if (!c.lying) {
-      k.fillStyle = tone('#cbc2b6');
-      for (const pts of [shift(COW.hind, 0.08), shift(COW.fore, -0.07)]) k.fill(smoothPath(pts));
-      k.fillStyle = tone('#4a3c34'); k.fillRect(-0.33, -0.03, 0.07, 0.03); k.fillRect(0.27, -0.03, 0.065, 0.03);
+      for (const [pts, pv, a] of [[shift(COW.hind, 0.08), [-0.26, -0.5], swing], [shift(COW.fore, -0.07), [0.29, -0.52], -swing]]) {
+        const lp = legAt(pts, pv, a);
+        k.fillStyle = tone('#cbc2b6'); k.fill(lp);
+        k.save(); k.clip(lp); k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04); k.restore();
+        k.restore();
+      }
     }
     // tail
     const sw = reduce ? 0 : Math.sin(t * 1.3 + c.ph) * 0.03;
@@ -820,12 +829,13 @@
     }
     // near legs: white, the thigh still red, shaded on the inside, dark hooves
     if (!c.lying) for (const pts of [COW.hind, COW.fore]) {
-      const lp = smoothPath(pts);
+      const lp = legAt(pts, pts === COW.hind ? [-0.34, -0.5] : [0.36, -0.52], pts === COW.hind ? -swing : swing);
       const lg = k.createLinearGradient(0, -0.52, 0, 0); lg.addColorStop(0, tone('#f3ebdf')); lg.addColorStop(1, tone('#d8cdbf'));
       k.fillStyle = lg; k.fill(lp);
       k.save(); k.clip(lp);
       if (pts === COW.hind) { k.fillStyle = tone('#a5552a', 0.85); k.beginPath(); k.ellipse(-0.36, -0.5, 0.14, 0.1, 0, 0, Math.PI * 2); k.fill(); }
       k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04);
+      k.restore();
       k.restore();
     }
     // the face: horns, ears, a pink nose and a dark eye

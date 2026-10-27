@@ -69,13 +69,8 @@
   .lake-copy { position: fixed; z-index: 1; pointer-events: none; opacity: 0; top: max(84px, calc(env(safe-area-inset-top, 0px) + 72px)); left: max(clamp(16px, 4vw, 52px), env(safe-area-inset-left, 0px)); display: grid; gap: 10px; }
   .lake-copy h2 { margin: 0; font-weight: 300; font-size: clamp(2.9rem, 6.6vw, 5.8rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; }
   .lake-copy p { margin: 0; font-style: italic; font-size: clamp(1.3rem, 2.4vw, 2rem); color: var(--lighthouse); }
-  /* Cindy riding her cow in the meadow: click her for the About pop-up */
   /* a little leaping bunny is the cursor on anything that opens or links somewhere */
-  a, button, .rider, .snap img, .zoom { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 100 48"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%236f5a4a"/%3E%3Cstop offset=".55" stop-color="%239a8169"/%3E%3Cstop offset="1" stop-color="%23d9ccb9"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z" fill="url%28%23f%29" stroke="%233c2c24" stroke-width="2"/%3E%3Ccircle cx="19" cy="22" r="4.5" fill="%23fbf8f2" stroke="%233c2c24" stroke-width="1"/%3E%3Ccircle cx="84" cy="19" r="2.4" fill="%231e1714"/%3E%3C/svg%3E') 34 8, pointer !important; }
-  .rider { position: fixed; left: 0; top: 0; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; visibility: hidden; will-change: transform; }
-  .rider .hi { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; white-space: nowrap; color: var(--chalk); font: italic 400 1rem var(--display); text-shadow: 0 1px 8px var(--grass-shadow), 0 0 2px rgba(30, 40, 30, 0.4); opacity: .85; animation: bob 3s ease-in-out infinite; transition: opacity .3s; }
-  .rider:hover .hi { opacity: 1; }
-  .rider:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 4px; border-radius: 12px; }
+  a, button, .snap img, .zoom, .clouds, html.over-cow, html.over-cow * { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 100 48"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%236f5a4a"/%3E%3Cstop offset=".55" stop-color="%239a8169"/%3E%3Cstop offset="1" stop-color="%23d9ccb9"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z" fill="url%28%23f%29" stroke="%233c2c24" stroke-width="2"/%3E%3Ccircle cx="19" cy="22" r="4.5" fill="%23fbf8f2" stroke="%233c2c24" stroke-width="1"/%3E%3Ccircle cx="84" cy="19" r="2.4" fill="%231e1714"/%3E%3C/svg%3E') 34 8, pointer !important; }
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
   /* the About pop-up: a small cloud with little charms around it that are links */
@@ -99,6 +94,24 @@
   .snap .frame { inset: 0; z-index: 1; }
   .snap .doily { inset: -20% -14%; z-index: -1; rotate: 10deg; }
   .snap.br .doily { rotate: -14deg; }
+  /* the loading screen: clouds drift in until they cover everything, then part on a click */
+  html.locked { overflow: hidden; }
+  .clouds { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: linear-gradient(#e2ebef, #f8f6ee); transition: background-color 1.6s, opacity 1.4s ease 0.6s; }
+  .clouds .puffs { position: absolute; inset: 0; }
+  .clouds .puff { position: absolute; border-radius: 50%; background: radial-gradient(circle at 45% 42%, #fff 0%, rgba(255, 255, 255, 0.96) 38%, rgba(255, 255, 255, 0) 70%), radial-gradient(circle at 50% 72%, rgba(196, 204, 214, 0.45), rgba(196, 204, 214, 0) 62%); filter: blur(4px); transition: transform 3.2s cubic-bezier(.25,.6,.3,1), opacity 1.6s ease; }
+  .clouds.leave .puff { transition: transform 2.2s cubic-bezier(.6,0,.8,.5), opacity 2s ease; opacity: 0; }
+  .clouds.leave { opacity: 0; pointer-events: none; }
+  .clouds .enter { position: relative; display: grid; gap: 12px; justify-items: center; padding: 18px 26px; border: 0; background: none; color: var(--ink); font: 300 clamp(1.4rem, 3.6vw, 2.2rem) var(--display); }
+  .clouds .enter i { font-style: italic; opacity: 0; transition: opacity 1.2s ease 1.4s; }
+  .clouds .enter span { font: italic 400 1rem var(--display); color: var(--ink-soft); letter-spacing: 0.04em; transition: opacity .8s; }
+  .clouds .enter:focus, .clouds .enter:focus-visible { outline: none; }
+  .clouds.covered .enter i { opacity: 1; }
+  .clouds .go { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; font-size: clamp(1.1rem, 2.4vw, 1.5rem); }
+  .clouds.ready .wait { opacity: 0; }
+  .clouds.ready .enter i { opacity: 0; transition: opacity .6s; }
+  .clouds.ready .go { opacity: 1; color: var(--lighthouse); animation: breathe 2.4s ease-in-out infinite; }
+  .clouds.leave .enter { opacity: 0; transition: opacity .6s; }
+  @keyframes breathe { 50% { opacity: .45; } }
   .zoom { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(28, 34, 30, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .3s ease; }
   .zoom[hidden] { display: none; }
   .zoom img { max-width: min(92vw, 1000px); max-height: 84vh; border: 10px solid #fdfcf8; border-radius: 2px; rotate: -1.5deg; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); animation: zoomin .4s cubic-bezier(.3,1.3,.5,1); }
@@ -125,7 +138,7 @@
   @keyframes beat { 0%, 100% { transform: scale(1) rotate(-6deg); } 50% { transform: scale(1.08) rotate(-2deg); } }
   @keyframes float { 0%, 100% { transform: translateY(0) rotate(4deg); } 50% { transform: translateY(-10px) rotate(-3deg); } }
   @keyframes hop { 0%, 100% { translate: 0 0; scale: 1.06 .92; } 35% { translate: 0 -16px; scale: .95 1.06; } 60% { translate: 0 -12px; scale: 1 1; } 85% { translate: 0 0; scale: 1.08 .9; } }
-  @media (prefers-reduced-motion: reduce) { .rider .hi, .charm, .charm canvas, .cowpop { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .charm, .charm canvas, .cowpop { animation: none !important; } }
   footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; color: var(--chalk); text-shadow: 0 1px 8px var(--grass-shadow); }
   .label { font-family: var(--mono); font-size: 0.7rem; line-height: 1.7; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   .label b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 0.95rem; letter-spacing: 0; }
@@ -180,18 +193,22 @@
 
 <canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at the Seven Sisters, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
 <div class="grain" id="grain"></div>
-<button class="rider" id="rider" type="button" aria-label="About me"><span class="hi" aria-hidden="true">touch me</span></button>
-<div class="track" aria-hidden="true"><div></div><div></div><div></div></div>
+<div class="track" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
 <div class="dream"></div>
 <div class="haze"></div>
 <div class="vignette"></div>
+
+<div class="clouds" id="clouds" aria-live="polite">
+  <div class="puffs" aria-hidden="true"></div>
+  <button class="enter" id="enter" type="button" disabled><i>Loading Cindy&rsquo;s journey&hellip;</i><span class="wait">&nbsp;</span><span class="go">click anywhere to begin</span></button>
+</div>
 
 <div class="ui">
   <header>
     <nav aria-label="Main">
       <a href="#about">About</a>
-      <a href="#work">Experience</a>
-      <a href="#journal">Journal</a>
+      <a href="#work">Projects</a>
+      <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
@@ -218,7 +235,8 @@
   <figure class="snap tl"><div class="doily" aria-hidden="true"></div><img src="img/lake.jpg" data-full="img/lake-full.jpg" alt="Cindy by the river at the Seven Sisters, on a misty day" loading="lazy"><div class="frame" aria-hidden="true"></div></figure>
   <figure class="snap br"><div class="doily" aria-hidden="true"></div><img src="img/meadow.jpg" alt="Horses and cows grazing below the misty downs" loading="lazy"><div class="frame" aria-hidden="true"></div></figure>
   <div class="pop-body">
-    <h2 id="h-about">I&rsquo;m <em>Cindy</em>.</h2>
+    <h2 id="h-about">I&rsquo;m <em>Cindy</em>,</h2>
+    <p>a computer science student at Concordia University.</p>
   </div>
   <button class="close" type="button" aria-label="Close">&times;</button>
   <a class="charm heart" href="https://www.linkedin.com/in/cindy-yennhi-nguyen/" target="_blank" rel="noopener"><canvas data-charm="heart" aria-hidden="true"></canvas><span>LinkedIn</span></a>
@@ -229,7 +247,12 @@
 <div class="zoom" id="zoom" hidden><img alt=""><button class="zoom-close" type="button" aria-label="Close the photo">&times;</button></div>
 
 <section class="lake-copy" id="lake-copy" aria-labelledby="h-work">
-  <h2 id="h-work">Experience</h2>
+  <h2 id="h-work">Projects</h2>
+  <p>Coming soon.</p>
+</section>
+
+<section class="lake-copy" id="beach-copy" aria-labelledby="h-front">
+  <h2 id="h-front">Experience</h2>
   <p>Coming soon.</p>
 </section>
 
@@ -296,8 +319,8 @@
       };
 
   let W, H, DPR, S, G;
-  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC;
-  let cam = 0;   // 0 = the clifftop; 1 = panned one screen left, into the meadow; 2 = down again, to the lake
+  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC, beachC, beachSkyC;
+  let cam = 0;   // 0 = the clifftop; 1 = panned one screen left, into the meadow; 2 = down again, to the lake; 3 = left again, to the seafront
   let buckets = [], aboutBuckets = [], lakeBuckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
 
   function makeCanvas() {
@@ -697,24 +720,22 @@
     a.gate = { x0: W * 0.2, x1: W * 0.37, base: H * 0.7, h: H * 0.075 };
     a.posts = [];
     for (let x = W * 0.44; x < W * 0.93; x += Math.max(W * rand(0.038, 0.05), 34 * S)) a.posts.push({ x: x + rand(-4, 4) * S, base: H * lerp(0.697, 0.672, (x / W - 0.44) / 0.5) + rand(-2, 2) * S, h: H * rand(0.05, 0.064), lean: rand(-0.06, 0.06) });
-    // three brown-and-white cows grazing on the far side of the fence, like the ones in Cindy's photo
-    // two cows: one stands nodding, the other wanders slowly up and down the fence
-    const herd = [[0.58, 0.618, -1, 0, 0, 0], [0.74, 0.603, 1, 0, 0, 1]];
-    a.cows = herd.map(([fx, fy, dir, looker, lying, walk], i) => {
-      const y = H * fy, d = g.depth(y), L = lerp(24, 86, d) * S * 1.5;
+    // a mixed herd standing about in the long grass, like Cindy's photo: dark brown, black,
+    // chestnut, blonde, cream, dun, and a couple of patched ones. Two wander slowly about.
+    // four cows, each one plain colour, spread out behind the fence
+    const herd = [[0.3, 0.606, 1, 'brown'], [0.5, 0.632, -1, 'blonde', 1], [0.67, 0.6, 1, 'black'], [0.84, 0.585, -1, 'chestnut']];
+    a.cows = herd.map(([fx, fy, dir, coat0, walk], i) => {
+      const looker = 0, lying = 0, cc = COATS[coat0];
+      const y = H * fy, d = g.depth(y), L = lerp(24, 86, d) * S * 1.1;
       // the red coat: over the back and down the sides, with a ragged lower edge
       const coat = [[-0.62, -0.95], [0.5, -0.95]];
       for (let u = 0.5; u >= -0.62; u -= 0.08) coat.push([u, -0.5 + rand(-0.07, 0.06) + (u < -0.3 ? 0.04 : 0)]);
       // and a ragged white break across the middle of the back
       const bu = rand(0.12, 0.24), gap = Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2, r = rand(0.55, 1.3); return [bu + Math.cos(a) * 0.06 * r, -0.66 + Math.sin(a) * 0.15 * r]; });
-      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, walk: !!walk, coat, gap, bu,
+      return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, walk: !!walk, coat, gap, bu, cc,
         dabs: Array.from({ length: 90 }, () => [rand(-0.55, 0.55), rand(-0.84, -0.34), rand(-0.6, 0.6), R()]),
-        tufts: Array.from({ length: lying ? 5 : 14 }, () => ({ u: rand(-0.55, 0.85), h: rand(0.05, lying ? 0.07 : 0.12), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
-    });
-    // one pink rose in the foreground, asking to be touched
-    const F = clamp(230 * S, 150, 300);
-    a.flower = { x: Math.min(W * 0.9, W - F * 0.42), y: H * 0.93, F, hover: 0, want: 0, ph: R() * 6,
-      tufts: Array.from({ length: 24 }, () => ({ u: rand(-0.35, 0.35), h: rand(0.08, 0.2), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
+        tufts: Array.from({ length: 22 }, () => ({ u: rand(-0.6, 0.9), h: rand(0.06, 0.2), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
+    }).sort((p, q) => p.y - q.y);
     return a;
   }
 
@@ -747,16 +768,35 @@
     fore: [[0.29, -0.52], [0.43, -0.52], [0.405, -0.3], [0.39, -0.2], [0.39, -0.04], [0.395, 0], [0.335, 0], [0.34, -0.04], [0.335, -0.2], [0.315, -0.32]],
   };
   const shift = (pts, dx) => pts.map(([px, py]) => [px + dx, py]);
+  // coats, from the herd in Cindy's photo: a base colour, an optional patch colour and the nose
+  const COATS = {
+    black: { base: '#2e2926', nose: '#3c322d' },
+    brown: { base: '#563828', nose: '#45362f' },
+    chestnut: { base: '#8a4d2c', nose: '#b98a7c' },
+    blonde: { base: '#c9a679', nose: '#d4a194' },
+    cream: { base: '#eee7d8', nose: '#d9a69a' },
+    dun: { base: '#8e8476', nose: '#5d5049' },
+    piebald: { base: '#f1ebdf', patch: '#2b2624', nose: '#d9a69a' },
+    redwhite: { base: '#f5efe3', patch: '#a5552a', nose: '#d9a69a' },
+  };
+  for (const c of Object.values(COATS)) {
+    const b = hex(c.base), dk = [30, 22, 18], lt = [255, 250, 240];
+    c.hi = mix(b, lt, 0.22); c.mid = b; c.lo = mix(b, dk, 0.3);
+    c.leg = mix(b, dk, 0.12); c.legFar = mix(b, dk, 0.32);
+    c.tail = mix(c.patch ? hex(c.patch) : b, dk, 0.2); c.tip = mix(b, dk, 0.55);
+    c.ear = mix(c.patch ? hex(c.patch) : b, dk, 0.1);
+    c.light = (b[0] + b[1] + b[2]) / 3 > 150;
+  }
   // a brown-and-white cow, painted from life: rust-red patches over white, a white face, short
   // pale horns, a pink nose, shaded round its belly and lit along its back. It grazes, and now
   // and then lifts its head to look round, flicking an ear and swishing its tail.
   function drawCalf(c, t) {
     const { y, L } = c, k = ctx;
     // a walker ambles back and forth, turning round where it slows to a stop
-    const wp = t * 0.035 + c.ph, x = c.walk && !reduce ? c.x + Math.sin(wp) * W * 0.06 : c.x;
+    const wp = t * 0.035 + c.ph, x = c.walk && !reduce ? c.x + Math.sin(wp) * W * 0.035 : c.x;
     const speed = c.walk && !reduce ? Math.abs(Math.cos(wp)) : 0, dir = c.walk && !reduce ? (Math.cos(wp) >= 0 ? 1 : -1) : c.dir;
     const swing = Math.sin(t * 3.2 + c.ph) * 0.2 * Math.min(1, speed * 2.5);
-    const haze = Math.pow(1 - c.d, 2) * 0.55, tone = (h, a = 1) => rgba(mix(hex(h), P.haze, haze), a);
+    const haze = Math.pow(1 - c.d, 2) * 0.55, tone = (h, a = 1) => rgba(mix(typeof h === 'string' ? hex(h) : h, P.haze, haze), a), cc = c.cc;
     // the head stays up, nodding slowly up and down, and bobbing in step when walking
     const nod = reduce ? 0 : Math.sin(t * 0.7 + c.ph) * 0.035 + Math.sin(t * 6.4 + c.ph) * 0.008 * Math.min(1, speed * 2.5);
     const up = 1;
@@ -773,36 +813,38 @@
     if (!c.lying) {
       for (const [pts, pv, a] of [[shift(COW.hind, 0.08), [-0.26, -0.5], swing], [shift(COW.fore, -0.07), [0.29, -0.52], -swing]]) {
         const lp = legAt(pts, pv, a);
-        k.fillStyle = tone('#cbc2b6'); k.fill(lp);
+        k.fillStyle = tone(cc.legFar); k.fill(lp);
         k.save(); k.clip(lp); k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04); k.restore();
         k.restore();
       }
     }
     // tail
     const sw = reduce ? 0 : Math.sin(t * 1.3 + c.ph) * 0.03;
-    k.strokeStyle = tone('#a2552a'); k.lineWidth = 0.022;
+    k.strokeStyle = tone(cc.tail); k.lineWidth = 0.022;
     k.beginPath(); k.moveTo(-0.5, -0.74); k.quadraticCurveTo(-0.56, -0.6, -0.55 - sw, -0.34); k.stroke();
-    k.fillStyle = tone('#efe7da'); k.beginPath(); k.ellipse(-0.55 - sw, -0.3, 0.022, 0.05, sw, 0, Math.PI * 2); k.fill();
+    k.fillStyle = tone(cc.tip); k.beginPath(); k.ellipse(-0.55 - sw, -0.3, 0.022, 0.05, sw, 0, Math.PI * 2); k.fill();
     // body, neck and head in white, washed with shade underneath
     const body = smoothPath(COW.body), neck = smoothPath(head);
     const base = k.createLinearGradient(0, -0.84, 0, -0.32);
-    base.addColorStop(0, tone('#fffaf0')); base.addColorStop(0.6, tone('#efe6d8')); base.addColorStop(1, tone('#c9bdae'));
-    k.fillStyle = tone('#f7f0e4'); k.fill(neck); k.fillStyle = base; k.fill(body);
-    // rust-red patches, laid on in soft layers so their edges blur
+    base.addColorStop(0, tone(cc.hi)); base.addColorStop(0.6, tone(cc.mid)); base.addColorStop(1, tone(cc.lo));
+    k.fillStyle = tone(cc.mid); k.fill(neck); k.fillStyle = base; k.fill(body);
+    // patches, laid on in soft layers so their edges blur
+    if (cc.patch) {
     k.save(); k.clip(body);
     const coat = smoothPath(c.coat);
-    for (const [dy, a] of [[0.02, 0.3], [0.01, 0.45], [0, 0.85]]) { k.save(); k.translate(0, -dy); k.fillStyle = tone('#a5552a', a); k.fill(coat); k.restore(); }
+    for (const [dy, a] of [[0.02, 0.3], [0.01, 0.45], [0, 0.85]]) { k.save(); k.translate(0, -dy); k.fillStyle = tone(cc.patch, a); k.fill(coat); k.restore(); }
     const gap = smoothPath(c.gap);
-    for (const [f, a] of [[1.15, 0.35], [1, 0.9]]) { k.save(); k.translate(c.bu * (1 - f), -0.66 * (1 - f)); k.scale(f, f); k.fillStyle = tone('#f6efe3', a); k.fill(gap); k.restore(); }
+    for (const [f, a] of [[1.15, 0.35], [1, 0.9]]) { k.save(); k.translate(c.bu * (1 - f), -0.66 * (1 - f)); k.scale(f, f); k.fillStyle = tone(cc.mid, a); k.fill(gap); k.restore(); }
     k.restore();
     k.save(); k.clip(neck);
-    for (const [f, a] of [[1.1, 0.35], [1, 0.55], [0.88, 0.85]]) { k.fillStyle = tone('#a5552a', a); k.beginPath(); k.ellipse(0.4, -0.72, 0.13 * f, 0.13 * f, 0, 0, Math.PI * 2); k.fill(); }
+    for (const [f, a] of [[1.1, 0.35], [1, 0.55], [0.88, 0.85]]) { k.fillStyle = tone(cc.patch, a); k.beginPath(); k.ellipse(0.4, -0.72, 0.13 * f, 0.13 * f, 0, 0, Math.PI * 2); k.fill(); }
     k.restore();
+    }
     // light along the back and on the hip and shoulder, shadow under the belly
     for (const path of [body, neck]) {
       k.save(); k.clip(path);
       const lg = path === neck ? k.createLinearGradient(0, -1, 0, 0.6) : k.createLinearGradient(0, -0.84, 0, -0.3);
-      lg.addColorStop(0, 'rgba(255,246,226,0.28)'); lg.addColorStop(0.45, 'rgba(255,246,226,0)'); lg.addColorStop(0.8, 'rgba(70,50,36,0.12)'); lg.addColorStop(1, 'rgba(60,42,30,0.35)');
+      lg.addColorStop(0, `rgba(255,246,226,${cc.light ? 0.28 : 0.14})`); lg.addColorStop(0.45, 'rgba(255,246,226,0)'); lg.addColorStop(0.8, 'rgba(70,50,36,0.12)'); lg.addColorStop(1, 'rgba(60,42,30,0.35)');
       k.fillStyle = lg; k.fillRect(-0.7, -1.1, 1.6, 1.1);
       for (const [hx2, hy2, r] of [[-0.32, -0.72, 0.16], [0.36, -0.7, 0.13]]) {
         const hg = k.createRadialGradient(hx2, hy2, 0, hx2, hy2, r);
@@ -813,7 +855,7 @@
       k.restore();
     }
     // udder
-    if (!c.lying) { k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill(); }
+    if (!c.lying && cc.light) { k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill(); }
     // lying down: one foreleg stretched out along the ground, the other folded at the knee,
     // and a hind leg folded under the belly with its hoof showing
     if (c.lying) {
@@ -830,10 +872,10 @@
     // near legs: white, the thigh still red, shaded on the inside, dark hooves
     if (!c.lying) for (const pts of [COW.hind, COW.fore]) {
       const lp = legAt(pts, pts === COW.hind ? [-0.34, -0.5] : [0.36, -0.52], pts === COW.hind ? -swing : swing);
-      const lg = k.createLinearGradient(0, -0.52, 0, 0); lg.addColorStop(0, tone('#f3ebdf')); lg.addColorStop(1, tone('#d8cdbf'));
+      const lg = k.createLinearGradient(0, -0.52, 0, 0); lg.addColorStop(0, tone(cc.mid)); lg.addColorStop(1, tone(cc.leg));
       k.fillStyle = lg; k.fill(lp);
       k.save(); k.clip(lp);
-      if (pts === COW.hind) { k.fillStyle = tone('#a5552a', 0.85); k.beginPath(); k.ellipse(-0.36, -0.5, 0.14, 0.1, 0, 0, Math.PI * 2); k.fill(); }
+      if (pts === COW.hind && cc.patch) { k.fillStyle = tone(cc.patch, 0.85); k.beginPath(); k.ellipse(-0.36, -0.5, 0.14, 0.1, 0, 0, Math.PI * 2); k.fill(); }
       k.fillStyle = tone('#4a3c34'); k.fillRect(-1, -0.035, 2, 0.04);
       k.restore();
       k.restore();
@@ -841,140 +883,19 @@
     // the face: horns, ears, a pink nose and a dark eye
     const flick = reduce ? 0 : Math.max(0, Math.sin(t * 2.1 + c.ph * 3)) ** 10 * 0.5;
     const ea = lerp(0.9, -0.25, up) - flick;
-    k.fillStyle = tone('#9d5028'); k.beginPath(); k.ellipse(poll[0] - 0.035, poll[1] + 0.035, 0.065, 0.025, ea, 0, Math.PI * 2); k.fill();
+    k.fillStyle = tone(cc.ear); k.beginPath(); k.ellipse(poll[0] - 0.035, poll[1] + 0.035, 0.065, 0.025, ea, 0, Math.PI * 2); k.fill();
     const ha = lerp(0.6, -1.2, up);
     k.strokeStyle = tone('#ddd0b4'); k.lineWidth = 0.016;
     k.beginPath(); k.moveTo(poll[0], poll[1] + 0.01); k.quadraticCurveTo(poll[0] + Math.cos(ha) * 0.03, poll[1] + Math.sin(ha) * 0.03, poll[0] + Math.cos(ha + 0.6) * 0.05, poll[1] + Math.sin(ha + 0.6) * 0.05); k.stroke();
-    k.fillStyle = tone('#d9a69a'); k.beginPath(); k.ellipse(muzzle[0] - ux * 0.03, muzzle[1] - uy * 0.03, 0.04, 0.034, Math.atan2(uy, ux), 0, Math.PI * 2); k.fill();
+    k.fillStyle = tone(cc.nose); k.beginPath(); k.ellipse(muzzle[0] - ux * 0.03, muzzle[1] - uy * 0.03, 0.04, 0.034, Math.atan2(uy, ux), 0, Math.PI * 2); k.fill();
     const eyx = lerp(poll[0], jaw[0], 0.4) + ux * 0.03, eyy = lerp(poll[1], jaw[1], 0.4) + uy * 0.03;
     k.fillStyle = tone('#241a16'); k.beginPath(); k.arc(eyx, eyy, 0.012, 0, Math.PI * 2); k.fill();
     k.restore();
+    c.sx = x; c.sdir = dir;
     drawTufts(c.tufts, x, y, L, t);
   }
 
-  // A pink garden rose painted like a botanical plate: watercolour washes in pink and sage,
-  // drawn round with a thin brown ink line, on a thorny stem with serrated leaves and a bud.
-  // It is painted once onto its own canvas, then swayed, lit and sparkled each frame.
-  function paintRose(F) {
-    const w = F * 0.9, h = F * 1.18, c = document.createElement('canvas');
-    c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
-    const k = c.getContext('2d'); k.setTransform(DPR, 0, 0, DPR, 0, 0); k.translate(w * 0.5, h); k.scale(F, F);
-    k.lineCap = 'round'; k.lineJoin = 'round';
-    const ink = 'rgba(96,64,50,0.85)', lw = 1.1 / F;
-    const inked = (path, a = 1) => { k.save(); k.globalAlpha = a; k.strokeStyle = ink; k.lineWidth = lw; k.stroke(path); k.restore(); };
-    // a leaf: a pointed oval with a sawtooth edge, a sage wash darker at the base, and a midrib
-    const leaf = (x, y, len, ang, wid = 0.42) => {
-      const pts = [], n = 18;
-      for (let i = 0; i <= n; i++) { const u = i / n, r = Math.sin(Math.PI * Math.pow(u, 0.8)) * wid * len * (i % 2 ? 0.92 : 1); pts.push([u * len, -r]); }
-      for (let i = n - 1; i > 0; i--) { const u = i / n, r = Math.sin(Math.PI * Math.pow(u, 0.8)) * wid * len * (i % 2 ? 0.92 : 1); pts.push([u * len, r]); }
-      k.save(); k.translate(x, y); k.rotate(ang);
-      const path = new Path2D(); path.moveTo(0, 0); for (const [px, py] of pts) path.lineTo(px, py); path.closePath();
-      const g = k.createLinearGradient(0, 0, len, 0); g.addColorStop(0, 'rgba(84,112,72,0.9)'); g.addColorStop(1, 'rgba(146,170,120,0.85)');
-      k.fillStyle = g; k.fill(path);
-      k.fillStyle = 'rgba(255,255,245,0.18)'; k.beginPath(); k.ellipse(len * 0.55, -len * 0.08, len * 0.25, len * 0.08, 0, 0, Math.PI * 2); k.fill();
-      inked(path);
-      k.strokeStyle = 'rgba(70,90,58,0.7)'; k.lineWidth = lw; k.beginPath(); k.moveTo(0, 0); k.lineTo(len * 0.9, 0); k.stroke();
-      for (let u = 0.25; u < 0.85; u += 0.17) { k.beginPath(); k.moveTo(len * u, 0); k.lineTo(len * (u + 0.1), -wid * len * 0.55); k.moveTo(len * u, 0); k.lineTo(len * (u + 0.1), wid * len * 0.55); k.stroke(); }
-      k.restore();
-    };
-    // a petal: a cupped fan from its base, pink deepening toward the heart, its edge inked
-    const petal = (x, y, ang, len, wid, deep = 0.5) => {
-      k.save(); k.translate(x, y); k.rotate(ang);
-      const path = new Path2D();
-      path.moveTo(0, -wid * 0.25);
-      path.bezierCurveTo(len * 0.35, -wid * 0.9, len * 0.85, -wid * 1.05, len, -wid * 0.35);
-      path.quadraticCurveTo(len * 1.06, 0, len * 0.97, wid * 0.4);
-      path.bezierCurveTo(len * 0.85, wid * 1.05, len * 0.35, wid * 0.9, 0, wid * 0.25); path.closePath();
-      const g = k.createLinearGradient(0, 0, len, 0);
-      g.addColorStop(0, `rgba(${200 + 30 * (1 - deep)},${200 + 28 * (1 - deep)},${196 + 26 * (1 - deep)},0.95)`); g.addColorStop(0.55, 'rgba(246,244,238,0.96)'); g.addColorStop(1, 'rgba(255,254,250,0.98)');
-      k.fillStyle = g; k.fill(path);
-      // a darker bloom of pigment along the edge, as watercolour dries
-      k.save(); k.clip(path); k.strokeStyle = 'rgba(190,196,204,0.4)'; k.lineWidth = wid * 0.18; k.stroke(path); k.restore();
-      inked(path, 0.9);
-      k.restore();
-    };
-    // stem with thorns, from the ground up to the flower
-    const stem = new Path2D(); stem.moveTo(0, 0); stem.bezierCurveTo(-0.04, -0.3, 0.05, -0.55, 0.02, -0.78);
-    k.strokeStyle = 'rgba(78,102,62,1)'; k.lineWidth = 0.02; k.stroke(stem);
-    k.strokeStyle = ink; k.lineWidth = lw; k.save(); k.translate(-0.01, 0); k.stroke(stem); k.translate(0.02, 0); k.stroke(stem); k.restore();
-    for (const [tx, ty, d] of [[-0.022, -0.16, -1], [0.018, -0.34, 1], [-0.01, -0.5, -1], [0.03, -0.64, 1]]) {
-      k.fillStyle = 'rgba(96,74,52,0.9)'; k.beginPath(); k.moveTo(tx, ty); k.lineTo(tx + d * 0.025, ty - 0.02); k.lineTo(tx, ty - 0.015); k.closePath(); k.fill();
-    }
-    // a side branch with three leaves, and two more leaves higher up
-    k.strokeStyle = 'rgba(78,102,62,1)'; k.lineWidth = 0.01;
-    k.beginPath(); k.moveTo(-0.01, -0.36); k.quadraticCurveTo(-0.14, -0.4, -0.24, -0.38); k.stroke();
-    leaf(-0.24, -0.38, 0.17, Math.PI + 0.2); leaf(-0.16, -0.39, 0.13, -2.2); leaf(-0.16, -0.39, 0.13, 2.4);
-    k.beginPath(); k.moveTo(0.015, -0.52); k.quadraticCurveTo(0.1, -0.56, 0.16, -0.54); k.stroke();
-    leaf(0.16, -0.54, 0.15, 0.25); leaf(0.1, -0.555, 0.11, -0.8);
-    // a bud on its own little stem
-    k.beginPath(); k.moveTo(0.02, -0.66); k.quadraticCurveTo(0.14, -0.72, 0.2, -0.82); k.stroke();
-    petal(0.2, -0.82, -1.35, 0.1, 0.05, 1); petal(0.2, -0.82, -1.75, 0.09, 0.045, 1);
-    leaf(0.2, -0.82, 0.07, -0.9, 0.3); leaf(0.2, -0.82, 0.07, -2.3, 0.3);
-    // the rose, a full white garden rose seen a little from the side: rows of cupped petals
-    // from the furled heart at the back to the wide outer petals at the front, each a scallop
-    // with a soft grey shadow pooled at its base and its top edge inked
-    const cx = 0.02, cy = -0.9, R0 = 0.3, jj = (v, r) => v + rand(-r, r);
-    const scallop = (px, py, w, h, tilt, down) => {
-      k.save(); k.translate(px, py); k.rotate(tilt); if (down) k.scale(1, -1);
-      const top = new Path2D();
-      const b1 = rand(0.9, 1.08), b2 = rand(0.9, 1.08), dip = rand(0.8, 0.92);
-      top.moveTo(-w / 2, 0); top.bezierCurveTo(-w * 0.55, -h * 0.7, -w * 0.3, -h * b1, -w * 0.08, -h * dip);
-      top.quadraticCurveTo(0, -h * (dip - 0.04), w * 0.08, -h * dip);
-      top.bezierCurveTo(w * 0.3, -h * b2, w * 0.55, -h * 0.7, w / 2, 0);
-      const shape = new Path2D(top); shape.bezierCurveTo(w * 0.42, h * 0.32, -w * 0.42, h * 0.32, -w / 2, 0); shape.closePath();
-      const g = k.createLinearGradient(0, -h, 0, h * 0.3);
-      g.addColorStop(0, 'rgba(255,254,250,0.97)'); g.addColorStop(0.5, 'rgba(247,243,234,0.97)'); g.addColorStop(0.85, 'rgba(222,216,204,0.95)'); g.addColorStop(1, 'rgba(190,196,204,0.95)');
-      k.fillStyle = g; k.fill(shape);
-      k.save(); k.clip(shape); k.strokeStyle = 'rgba(200,205,212,0.45)'; k.lineWidth = w * 0.08; k.stroke(top); k.restore();
-      k.strokeStyle = ink; k.lineWidth = lw; k.setLineDash([w * rand(0.3, 0.6), w * rand(0.03, 0.08)]); k.lineDashOffset = rand(0, w); k.stroke(top);
-      k.setLineDash([]); k.globalAlpha = 0.25; k.stroke(shape);
-      k.restore();
-    };
-    // petals rising at the back, behind the open top of the cup
-    for (const [u, w, h, tl] of [[-0.3, 0.5, 0.3, -0.35], [0.05, 0.55, 0.34, 0.05], [0.33, 0.48, 0.28, 0.4]]) scallop(cx + u * R0, cy - 0.42 * R0, w * R0, h * R0, tl, false);
-    // the open top: a shadowed hollow with the inner petals furled inside it
-    k.fillStyle = 'rgba(206,208,206,0.95)'; k.beginPath(); k.ellipse(cx, cy - 0.45 * R0, 0.48 * R0, 0.14 * R0, 0, 0, Math.PI * 2); k.fill();
-    k.strokeStyle = ink; k.lineWidth = lw;
-    for (const [ox2, rx, a0, a1] of [[-0.12, 0.2, 3.4, 5.6], [0.1, 0.18, 3.6, 6.0], [0, 0.1, 3.2, 6.2], [-0.02, 0.32, 3.5, 5.2]]) { k.beginPath(); k.ellipse(cx + ox2 * R0, cy - 0.44 * R0, rx * R0, rx * 0.35 * R0, 0, a0, a1); k.stroke(); }
-    // the body of the cup: wide petals overlapping in loose rows, each a little askew
-    for (const [ry, rw, n, rh] of [[-0.3, 1.0, 3, 0.34], [-0.12, 1.2, 4, 0.36], [0.06, 1.2, 3, 0.34]]) for (let i = 0; i < n; i++) {
-      const u = i / (n - 1) - 0.5, w = rw / n * 1.9 * R0;
-      scallop(cx + u * rw * R0 + jj(0, 0.01), cy + ry * R0 + Math.abs(u) * 0.1 * R0 + jj(0, 0.006), w * jj(1, 0.1), rh * R0 * jj(1, 0.1), u * 0.45 + jj(0, 0.12), false);
-    }
-    // the outer petals flaring out at each side, and the lip of the cup curling down in front
-    for (const sd of [-1, 1]) scallop(cx + sd * 0.62 * R0, cy + 0.12 * R0, 0.42 * R0, 0.4 * R0, sd * 1.25, false);
-    for (let i = 0; i < 2; i++) { const u = i - 0.5; scallop(cx + u * 0.5 * R0, cy + 0.16 * R0, 0.6 * R0, 0.26 * R0, -u * 0.35 + jj(0, 0.1), true); }
-    // the sepals peeping out under the flower
-    leaf(cx, cy + 0.12, 0.07, 2.4, 0.25); leaf(cx, cy + 0.12, 0.07, 0.7, 0.25);
-    return { c, w, h };
-  }
-  function drawFlower(f, t) {
-    const { x, y, F } = f, k = ctx;
-    if (!f.img) f.img = paintRose(F);
-    f.hover += (f.want - f.hover) * 0.12;
-    const h = f.hover, sway = reduce ? 0 : Math.sin(t * 0.9 + f.ph) * 0.05 + Math.sin(t * 2.3) * 0.012;
-    const bx = x + sway * F * 0.9, by = y - F * 0.9, rB = F * 0.26;
-    // a glow when the pointer is near
-    if (h > 0.01) {
-      const gl = k.createRadialGradient(bx, by, 0, bx, by, rB * 2.4);
-      gl.addColorStop(0, `rgba(255,248,245,${0.6 * h})`); gl.addColorStop(1, 'rgba(255,248,245,0)');
-      k.fillStyle = gl; k.beginPath(); k.arc(bx, by, rB * 2.4, 0, Math.PI * 2); k.fill();
-    }
-    k.save(); k.translate(x, y); k.rotate(sway); k.scale(1 + 0.05 * h, 1 + 0.05 * h);
-    k.drawImage(f.img.c, -f.img.w / 2, -f.img.h, f.img.w, f.img.h);
-    k.restore();
-    // sparkles twinkling round it, brighter when touched
-    for (let i = 0; i < 4; i++) {
-      const a = t * 0.25 + i * 1.6 + f.ph, tw = Math.max(0, Math.sin(t * 1.7 + i * 2.1));
-      const al = (reduce ? 0.5 : tw * tw) * (0.55 + 0.45 * h);
-      if (al < 0.03) continue;
-      const px = bx + Math.cos(a) * rB * 1.6, py = by + Math.sin(a) * rB * 1.25, sz = rB * (0.14 + 0.08 * tw);
-      k.strokeStyle = `rgba(255,255,250,${al})`; k.lineWidth = Math.max(1, F * 0.007);
-      k.beginPath(); k.moveTo(px - sz, py); k.quadraticCurveTo(px, py, px, py - sz * 1.3); k.quadraticCurveTo(px, py, px + sz, py);
-      k.quadraticCurveTo(px, py, px, py + sz * 1.3); k.quadraticCurveTo(px, py, px - sz, py); k.stroke();
-    }
-    drawTufts(f.tufts, x, y, F, t);
-  }
+
 
 
   function paintAbout() {
@@ -1185,6 +1106,150 @@
     return c;
   }
 
+  // ---------- the seafront, one screen to the left of the lake ----------
+  // Painted from Cindy's photo: a grey, misty day on the front. An old beach shelter with a
+  // bronze standing-seam hipped roof and a white fascia, dark timber posts and glass, a brick
+  // corner pier, the shingle beach and a grey-green sea beyond, and the concrete sea wall in front.
+  // Positions are fractions of the photo's frame.
+  function paintBeachSky() {
+    const [c, x] = makeCanvas();
+    const sg = x.createLinearGradient(0, 0, 0, H * 0.55);
+    sg.addColorStop(0, '#8f9ba7'); sg.addColorStop(1, '#a9b2ba');
+    x.fillStyle = sg; x.fillRect(0, 0, W, H);
+    paint(x, null, W * H * 0.002, [0, 0, W, H * 0.55], () => ({ col: jit(hex(pick(['#97a2ad', '#a3acb5', '#8c98a4', '#acb4bc'])), 3), a: rand(0.12, 0.25), len: rand(50, 130) * S, w: rand(12, 26) * S, ang: rand(-0.05, 0.05) }));
+    return c;
+  }
+  function paintBeach() {
+    const [c, x] = makeCanvas();
+    const X = f => W * f, Y = f => H * f;
+    const hz = Y(0.55), beachTop = Y(0.62), promTop = Y(0.71);
+    const poly = (pts, fill) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(X(a), Y(b)) : x.moveTo(X(a), Y(b))); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } };
+    const line = (a, b, c2, d) => { x.beginPath(); x.moveTo(X(a), Y(b)); x.lineTo(X(c2), Y(d)); x.stroke(); };
+    // the sea, misting into the sky at the horizon
+    const se = x.createLinearGradient(0, hz, 0, beachTop);
+    se.addColorStop(0, '#8a9ca0'); se.addColorStop(0.2, '#6c8889'); se.addColorStop(1, '#55716f');
+    x.fillStyle = se; x.fillRect(0, hz, W, beachTop - hz + 1);
+    paint(x, null, W * H * 0.004, [0, hz + 2, W, beachTop], (px, py) => {
+      const d = (py - hz) / (beachTop - hz);
+      return { col: jit(hex(pick(['#7d9797', '#5b7675', '#90a7a6', '#688483', '#a9bcb9'])), 4), a: rand(0.25, 0.5), len: lerp(6, 30, d) * S, w: lerp(0.8, 2.6, d) * S, ang: rand(-0.04, 0.04) };
+    });
+    const hg = x.createLinearGradient(0, hz - Y(0.03), 0, hz + Y(0.012));
+    hg.addColorStop(0, 'rgba(169,178,186,0)'); hg.addColorStop(0.75, 'rgba(169,178,186,0.8)'); hg.addColorStop(1, 'rgba(169,178,186,0)');
+    x.fillStyle = hg; x.fillRect(0, hz - Y(0.03), W, Y(0.042));
+    // the shingle beach
+    const bg = x.createLinearGradient(0, beachTop, 0, promTop);
+    bg.addColorStop(0, '#8e7d6c'); bg.addColorStop(1, '#7c6b5b');
+    x.fillStyle = bg; x.fillRect(0, beachTop, W, promTop - beachTop + 1);
+    paint(x, null, W * H * 0.035, [0, beachTop + 1, W, promTop], (px, py) => {
+      const d = (py - beachTop) / (promTop - beachTop), r = lerp(1, 3.2, d) * S * rand(0.6, 1.3);
+      return { col: jit(hex(pick(['#9c8a77', '#6f5f51', '#b09e8a', '#85735f', '#a39280', '#5e5045'])), 5), a: rand(0.55, 0.9), len: r, w: r * 0.8, ang: rand(0, 3) };
+    });
+    for (let px = 0; px < W; px += 3) dab(x, px, beachTop + rand(-1, 1) * S, [200, 210, 208], rand(0.2, 0.45), rand(6, 16) * S, rand(1, 2) * S, rand(-0.02, 0.02));
+    for (let i = 0; i < 50; i++) dab(x, X(rand(0.33, 0.46)), promTop - rand(0, 4) * S, jit(hex('#6f7b4b'), 6), rand(0.5, 0.8), rand(3, 7) * S, rand(1, 2) * S, -Math.PI / 2 + rand(-0.5, 0.5));
+    // the promenade: big grey concrete slabs
+    const pg = x.createLinearGradient(0, promTop, 0, Y(0.84));
+    pg.addColorStop(0, '#9a978f'); pg.addColorStop(1, '#8b887f');
+    x.fillStyle = pg; x.fillRect(0, promTop, W, Y(0.84) - promTop);
+    paint(x, null, W * H * 0.004, [0, promTop, W, Y(0.84)], () => ({ col: jit(hex(pick(['#a3a097', '#8f8c83', '#aaa69c', '#85827a'])), 4), a: rand(0.12, 0.28), len: rand(20, 60) * S, w: rand(3, 8) * S, ang: rand(-0.06, 0.06) }));
+    x.strokeStyle = 'rgba(70,68,62,0.55)'; x.lineWidth = Math.max(1, 1.2 * S);
+    line(0, 0.711, 0.46, 0.711); line(0, 0.762, 0.385, 0.755); line(0.385, 0.755, 0.425, 0.83); line(0.27, 0.711, 0.385, 0.755);
+
+    // ----- the shelter -----
+    // Built as one solid box in perspective: a front wall running off to the right and a short
+    // side wall running back to the left, each framed by a head beam, posts and a sill, glazed
+    // between, standing on a heavy tiled plinth that sits on the promenade.
+    const Lc = [0.4, 0.467], Fc = [0.555, 0.414], Rl = [0.645, 0.257], Rr = [0.885, 0.303], Er = [1.02, 0.47], Hr = [1.02, 0.36];
+    const fasc = 0.013;
+    const lerp2 = (p, q, u) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u)];
+    const timber = '#2a2522', timberLit = 'rgba(150,144,136,0.35)', plinth = '#3b3734', tile = '#23201e';
+    // corners of the walls: back-left, front corner, far right
+    const xb = 0.475, xc = 0.6, xr = 1.02;
+    const top = { b: 0.462, c: 0.44, r: 0.493 }, sill = { b: 0.712, c: 0.742, r: 0.722 }, grd = { b: 0.758, c: 0.8, r: 0.772 };
+    const on = (k, px) => px <= xc ? lerp(k.b, k.c, (px - xb) / (xc - xb)) : lerp(k.c, k.r, (px - xc) / (xr - xc));
+    const band = (x0, x1, k0, k1, fill) => poly([[x0, on(k0, x0)], ...(x0 < xc && x1 > xc ? [[xc, on(k0, xc)]] : []), [x1, on(k0, x1)], [x1, on(k1, x1)], ...(x0 < xc && x1 > xc ? [[xc, on(k1, xc)]] : []), [x0, on(k1, x0)]], fill);
+    const at = (k, d) => ({ b: k.b + d, c: k.c + d, r: k.r + d });
+    // its shadow on the promenade
+    poly([[xb - 0.01, grd.b], [xc, grd.c], [xr, grd.r], [xr, grd.r + 0.03], [xc, grd.c + 0.035], [xb - 0.02, grd.b + 0.02]], 'rgba(40,40,40,0.22)');
+    // through the glass: the beach behind, a little dimmer, and the far side of the shelter
+    band(xb, xr, top, sill, 'rgba(46,54,58,0.2)');
+    band(xb, xr, at(sill, -0.06), sill, 'rgba(120,118,112,0.35)');                  // the floor inside
+    x.fillStyle = 'rgba(42,37,34,0.4)';
+    for (const f of [0.53, 0.66, 0.73, 0.8, 0.87, 0.94]) { const t0 = on(top, f) + 0.03, b0 = on(sill, f) - 0.035; x.fillRect(X(f), Y(t0), Math.max(2, X(0.004)), Y(b0) - Y(t0)); }
+    band(xb, xr, at(sill, -0.045), at(sill, -0.032), 'rgba(42,37,34,0.4)');           // the far bench
+    // glass: soft reflections laid across both walls
+    for (let i = 0; i < 10; i++) {
+      const gx = 0.49 + i * 0.055, gr = x.createLinearGradient(X(gx), 0, X(gx + 0.025), 0);
+      gr.addColorStop(0, 'rgba(230,236,238,0)'); gr.addColorStop(0.5, 'rgba(230,236,238,0.12)'); gr.addColorStop(1, 'rgba(230,236,238,0)');
+      band(gx, Math.min(xr, gx + 0.025), top, sill, gr);
+    }
+    // the plinth, with a dark tiled cap
+    band(xb, xr, sill, grd, plinth);
+    x.strokeStyle = 'rgba(150,140,130,0.25)'; x.lineWidth = Math.max(0.6, 0.8 * S);
+    for (let d = 0.02; d < 0.06; d += 0.012) { x.beginPath(); x.moveTo(X(xb), Y(on(sill, xb) + d)); x.lineTo(X(xc), Y(on(sill, xc) + d)); x.lineTo(X(xr), Y(on(sill, xr) + d)); x.stroke(); }
+    band(xb, xr, sill, at(sill, 0.014), tile);
+    // the head beam right under the roof, the sill rail, and a transom across the side wall
+    band(xb, xr, top, at(top, 0.02), timber);
+    band(xb, xr, at(sill, -0.008), sill, timber);
+    band(xb, xc, at(sill, -0.07), at(sill, -0.062), timber);
+    // posts, full height from beam to sill: a heavy one at each corner and bay, slim bars between
+    const posts = [[xb, 0.012], [0.505, 0.004], [0.535, 0.007], [0.567, 0.004], [xc, 0.018], [0.66, 0.012], [0.69, 0.004], [0.725, 0.012], [0.758, 0.004],
+      [0.79, 0.012], [0.82, 0.004], [0.852, 0.012], [0.882, 0.004], [0.912, 0.012], [0.94, 0.004], [0.968, 0.012], [0.995, 0.004]];
+    for (const [f, w0] of posts) {
+      const t0 = on(top, f), b0 = on(sill, f);
+      x.fillStyle = timber; x.fillRect(X(f) - X(w0) / 2, Y(t0), X(w0), Y(b0) - Y(t0));
+      if (w0 > 0.008) { x.fillStyle = timberLit; x.fillRect(X(f) - X(w0) / 2, Y(t0), Math.max(1, X(w0) * 0.25), Y(b0) - Y(t0)); }
+    }
+    // the corner gets a little light down its face
+    x.fillStyle = 'rgba(160,154,146,0.25)'; x.fillRect(X(xc) - X(0.009), Y(on(top, xc)), X(0.006), Y(on(sill, xc)) - Y(on(top, xc)));
+    // the brick pier at the back-left corner, with its white notice
+    poly([[0.459, 0.69], [0.478, 0.69], [0.478, grd.b], [0.459, grd.b + 0.004]], '#5a4540');
+    x.strokeStyle = 'rgba(170,150,140,0.3)'; x.lineWidth = Math.max(0.6, 0.8 * S);
+    for (let f = 0.7; f < grd.b; f += 0.011) line(0.459, f, 0.478, f);
+    poly([[0.457, 0.685], [0.48, 0.685], [0.48, 0.696], [0.457, 0.696]], tile);
+    poly([[0.461, 0.703], [0.473, 0.703], [0.473, 0.738], [0.461, 0.738]], '#dcdcd8');
+    // ----- the roof -----
+    const front = [Fc, Rl, Rr, Hr, Er], side = [Lc, Rl, Fc];
+    // the soffit under the eaves closes the gap between the roof and the walls
+    poly([[Lc[0] + 0.004, Lc[1] + fasc], [Fc[0], Fc[1] + fasc], [Er[0], Er[1] + fasc], [xr, top.r], [xc, top.c], [xb, top.b]], '#9f9d97');
+    poly([[Fc[0], Fc[1] + fasc], [Er[0], Er[1] + fasc], [xr, top.r], [xc, top.c]], 'rgba(60,60,60,0.25)');
+    poly(front, '#7a766d'); poly(side, '#86827a');
+    const rg = x.createLinearGradient(0, Y(Rl[1]), 0, Y(Er[1]));
+    rg.addColorStop(0, 'rgba(160,158,150,0.3)'); rg.addColorStop(1, 'rgba(50,50,48,0.2)');
+    poly(front, rg);
+    poly([Rr, Hr, Er, [0.94, 0.462]], 'rgba(40,40,40,0.16)');   // the right hip, turning away
+    // standing seams: each runs from the eave up the slope to the ridge or hip
+    x.lineWidth = Math.max(1, 1.6 * S);
+    const ridge = u => u < 0.72 ? lerp2(Rl, Rr, u / 0.72) : lerp2(Rr, Hr, (u - 0.72) / 0.28);
+    for (let i = 1; i < 16; i++) {
+      const u = i / 16, e = lerp2(Fc, Er, u), t2 = ridge(u);
+      x.strokeStyle = 'rgba(52,52,50,0.65)'; line(e[0], e[1], t2[0], t2[1]);
+      x.strokeStyle = 'rgba(176,174,166,0.45)'; line(e[0] + 0.002, e[1], t2[0] + 0.002, t2[1]);
+    }
+    for (let i = 1; i < 6; i++) { const e = lerp2(Lc, Fc, i / 6); x.strokeStyle = 'rgba(52,52,50,0.55)'; line(e[0], e[1], Rl[0], Rl[1]); }
+    for (let i = 0; i < 18; i++) { const u = rand(0.1, 0.6), v = rand(0.3, 0.9), e = lerp2(Fc, Er, u), t2 = ridge(u), p = lerp2(t2, e, v); dab(x, X(p[0]), Y(p[1]), [220, 220, 214], rand(0.35, 0.7), rand(1.5, 3.5) * S, rand(1.5, 3) * S, rand(0, 3)); }
+    x.strokeStyle = 'rgba(172,170,162,0.9)'; x.lineWidth = Math.max(1.5, 2.4 * S);
+    x.beginPath(); x.moveTo(X(Lc[0]), Y(Lc[1])); x.lineTo(X(Rl[0]), Y(Rl[1])); x.lineTo(X(Rr[0]), Y(Rr[1])); x.lineTo(X(Hr[0]), Y(Hr[1])); x.stroke();
+    line(Fc[0], Fc[1], Rl[0], Rl[1]);
+    x.strokeStyle = 'rgba(150,150,146,0.85)'; x.lineWidth = Math.max(0.6, 0.8 * S);
+    for (let i = 0; i < 12; i++) { const p = lerp2(Rl, Rr, 0.27 + i * 0.008); x.beginPath(); x.moveTo(X(p[0]), Y(p[1])); x.lineTo(X(p[0]) + (i % 3 - 1) * 6 * S, Y(p[1]) - (10 + (i % 4) * 3) * S); x.stroke(); }
+    // the white fascia round the eaves
+    poly([Lc, Fc, Er, [Er[0], Er[1] + fasc], [Fc[0], Fc[1] + fasc], [Lc[0], Lc[1] + fasc]], '#d4d6d3');
+    x.strokeStyle = 'rgba(100,100,98,0.6)'; x.lineWidth = Math.max(1, S); line(Lc[0], Lc[1] + fasc, Fc[0], Fc[1] + fasc); line(Fc[0], Fc[1] + fasc, Er[0], Er[1] + fasc);
+    // ----- the sea wall in front -----
+    poly([[0, 0.818], [0.74, 0.818], [0.74, 0.8], [1.02, 0.8], [1.02, 0.83], [0.74, 0.845], [0, 0.865]], '#8c897f');
+    paint(x, null, W * H * 0.003, [0, Y(0.8), W, Y(0.865)], () => ({ col: jit(hex(pick(['#97938a', '#817d74', '#a09c92'])), 4), a: rand(0.15, 0.3), len: rand(20, 60) * S, w: rand(3, 6) * S, ang: rand(-0.04, 0.04) }));
+    const wf = x.createLinearGradient(0, Y(0.84), 0, H);
+    wf.addColorStop(0, '#67645d'); wf.addColorStop(1, '#4f4d48');
+    poly([[0, 0.865], [0.74, 0.845], [1.02, 0.83], [1.02, 1.02], [0, 1.02]], wf);
+    paint(x, null, W * H * 0.005, [0, Y(0.84), W, H], () => ({ col: jit(hex(pick(['#5f5c56', '#726e67', '#4c4a45', '#6a675f'])), 4), a: rand(0.1, 0.25), len: rand(10, 40) * S, w: rand(3, 8) * S, ang: rand(-0.1, 0.1) }));
+    x.strokeStyle = 'rgba(36,34,30,0.55)'; x.lineWidth = Math.max(1.5, 2 * S);
+    line(0.74, 0.8, 0.74, 1.02); line(0.755, 0.8, 0.755, 1.02);
+    x.strokeStyle = 'rgba(36,34,30,0.4)';
+    poly([[0.02, 0.895], [0.66, 0.88], [0.66, 1.02], [0.02, 1.02]]); x.stroke();
+    poly([[0.775, 0.865], [1.02, 0.86], [1.02, 1.02], [0.775, 1.02]]); x.stroke();
+    return c;
+  }
+
   // a swan gliding on the water: white body, curved neck, orange bill, a soft reflection and wake
   function drawSwan(sw, t) {
     const th = sw.ph + (reduce ? 0 : t) * sw.sp;
@@ -1216,17 +1281,17 @@
   }
 
   // ---------- living things ----------
-  function makeBlades(land, hScale = () => 1, keepOut = () => false) {
-    const g = G, all = [];
+  function makeBlades(land, hScale = () => 1, keepOut = () => false, depth = G.depth, y0 = 0.30) {
+    const all = [];
     const n = clamp(Math.round(W * H / 110), 1800, 12000);
     let tries = 0;
     for (let i = 0; i < n && tries < n * 5; tries++) {
-      const y = H * 0.30 + Math.pow(R(), 0.85) * H * 0.72;
+      const y = H * y0 + Math.pow(R(), 0.85) * H * (1.02 - y0);
       const x = rand(-20, W + 20);
       if (!hit.isPointInPath(land, x, y) || keepOut(x, y)) continue;
-      const d = g.depth(y);
+      const d = depth(y);
       const band = d < 0.3 ? 0 : d < 0.55 ? 1 : d < 0.8 ? 2 : 3;
-      const bl = { x, y, d, h: lerp(2.5, 90, Math.pow(d, 1.5)) * S * rand(0.55, 1.25) * hScale(x), w: lerp(0.8, 5.8, d) * S * rand(0.7, 1.2), ci: (R() * P.grass.length) | 0, band, b: 0, v: 0, ph: R() * 6.28, flex: rand(0.7, 1.25), wp: Math.log(d + 0.08) * 5.5 };
+      const bl = { x, y, d, h: lerp(2.5, 90, Math.pow(d, 1.5)) * S * rand(0.55, 1.25) * hScale(x, y), w: lerp(0.8, 5.8, d) * S * rand(0.7, 1.2), ci: (R() * P.grass.length) | 0, band, b: 0, v: 0, ph: R() * 6.28, flex: rand(0.7, 1.25), wp: Math.log(d + 0.08) * 5.5 };
       all.push(bl);
       i++;
     }
@@ -1271,6 +1336,37 @@
   }
 
   const mistGrad = (() => { const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(250,250,246,0.35)'); g.addColorStop(1, 'rgba(250,250,246,0)'); return g; })();
+
+  // red hearts float up from a cow when you click it
+  const hearts = [];
+  function heartBurst(hx, hy, size) {
+    for (let i = 0; i < 7; i++) hearts.push({ x: hx + rand(-0.3, 0.3) * size, y: hy + rand(-0.1, 0.1) * size, vx: rand(-0.6, 0.6) * size, vy: -rand(0.9, 1.6) * size, s: size * rand(0.1, 0.17), r: rand(-0.4, 0.4), life: -i * 0.06 });
+  }
+  function drawHearts(dt) {
+    for (let i = hearts.length - 1; i >= 0; i--) {
+      const h = hearts[i]; h.life += dt / 1.8;
+      if (h.life >= 1) { hearts.splice(i, 1); continue; }
+      if (h.life < 0) continue;
+      h.x += h.vx * dt; h.y += h.vy * dt; h.vx *= 0.98; h.r += Math.sin(h.life * 12) * dt * 0.8;
+      const a = h.life < 0.15 ? h.life / 0.15 : 1 - (h.life - 0.15) / 0.85, sc = h.s * (0.6 + 0.4 * Math.min(1, h.life * 5));
+      ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.r); ctx.scale(sc, sc);
+      ctx.beginPath(); ctx.moveTo(0, 0.35); ctx.bezierCurveTo(-0.55, -0.05, -0.45, -0.55, 0, -0.25); ctx.bezierCurveTo(0.45, -0.55, 0.55, -0.05, 0, 0.35); ctx.closePath();
+      ctx.fillStyle = `rgba(184,56,47,${a * 0.95})`; ctx.fill();
+      ctx.restore();
+    }
+  }
+  // which cow, if any, is under a point on the screen
+  function cowAt(cx, cy) {
+    if (!A || cam > 1.5) return null;
+    const px = cx - (Math.min(cam, 1) * W - W), py = cy + Math.max(0, cam - 1) * H;
+    return A.cows.find(c => c.sx != null && Math.abs(px - (c.sx + c.sdir * 0.12 * c.L)) < 0.7 * c.L && py < c.y + 0.05 * c.L && py > c.y - 1.05 * c.L) || null;
+  }
+  addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('a, button, .cowpop, .sheet, .zoom, .clouds, nav')) return;
+    const c = cowAt(e.clientX, e.clientY);
+    if (c) heartBurst(c.sx + c.sdir * 0.62 * c.L, c.y - 0.95 * c.L, c.L);
+  });
+  addEventListener('pointermove', e => { document.documentElement.classList.toggle('over-cow', !!cowAt(e.clientX, e.clientY)); }, { passive: true });
 
   // ---------- input ----------
   const mouse = { x: -9999, y: -9999, vx: 0, active: false, lt: 0 };
@@ -1342,16 +1438,27 @@
     const co = reduce ? 0 : (t * 24 * S) % W;
     ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H);
     ctx.lineCap = 'round';
-    // across to the meadow first, then down to the lake
-    const ox = Math.min(cam, 1) * W, oy = -Math.max(0, cam - 1) * H;
+    // across to the meadow first, down to the lake, then across again to the seafront
+    const ox = Math.min(cam, 1) * W, oy = -clamp(cam - 1, 0, 1) * H, ox2 = Math.max(0, cam - 2) * W;
     if (ox < W - 0.5 && oy > -H + 0.5) panel(ox, oy, () => renderHome(t, dt, ox, oy));
     if (ox > 0.5 && oy > -H + 0.5) panel(ox - W, oy, () => renderAbout(t, dt, ox - W, oy));
     if (oy < -0.5) {
-      panel(ox - W, oy + H, () => renderLake(t, dt, ox - W, oy + H));
+      const lx = ox - W + ox2, ly = oy + H;
+      if (lx < W - 0.5) panel(lx, ly, () => renderLake(t, dt, lx, ly));
       // a bank of fog hides the join as you sink from the meadow down to the water
-      const sy = oy + H, f = ctx.createLinearGradient(0, sy - H * 0.3, 0, sy + H * 0.35);
-      f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.45, 'rgba(244,244,238,0.92)'); f.addColorStop(0.55, 'rgba(244,244,238,0.92)'); f.addColorStop(1, 'rgba(244,244,238,0)');
-      ctx.fillStyle = f; ctx.fillRect(0, sy - H * 0.3, W, H * 0.65);
+      if (ly > 0.5) {
+        const f = ctx.createLinearGradient(0, ly - H * 0.3, 0, ly + H * 0.35);
+        f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.45, 'rgba(244,244,238,0.92)'); f.addColorStop(0.55, 'rgba(244,244,238,0.92)'); f.addColorStop(1, 'rgba(244,244,238,0)');
+        ctx.fillStyle = f; ctx.fillRect(0, ly - H * 0.3, W, H * 0.65);
+      }
+      if (lx > 0.5) panel(lx - W, ly, () => renderBeach(t, lx - W, ly));
+      if (lx > 0.5 && lx < W - 0.5) {
+        // sea mist drifts across the join between the pond and the front, fading as either painting settles
+        ctx.save(); ctx.globalAlpha = clamp(Math.min(lx, W - lx) / (W * 0.15), 0, 1);
+        const f = ctx.createLinearGradient(lx - W * 0.22, 0, lx + W * 0.22, 0);
+        f.addColorStop(0, 'rgba(244,244,238,0)'); f.addColorStop(0.42, 'rgba(244,244,238,0.9)'); f.addColorStop(0.58, 'rgba(244,244,238,0.9)'); f.addColorStop(1, 'rgba(244,244,238,0)');
+        ctx.fillStyle = f; ctx.fillRect(lx - W * 0.22, ly, W * 0.44, H); ctx.restore();
+      }
     }
     renderAir(t, dt);
     mouse.vx *= Math.pow(0.02, dt);
@@ -1376,12 +1483,35 @@
     drawSheen(L.land, t);
     drawGrass(lakeBuckets, t, dt, ox, oy);
   }
+  function renderBeach(t, ox, oy) {
+    // sky and drifting cloud first, so the shelter roof stands in front of them
+    ctx.drawImage(beachSkyC, 0, 0, W, H);
+    const co = reduce ? 0 : (t * 12 * S) % W;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * 0.55); ctx.clip(); ctx.globalAlpha = 0.18;
+    ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H); ctx.restore();
+    ctx.drawImage(beachC, 0, 0, W, H);
+    // light moving on the water, and the wash running up the stones
+    const hz = H * 0.55, bt = H * 0.62;
+    for (let i = 0; i < 40; i++) {
+      const u = hash(i, 7), y = lerp(hz + 4, bt - 3, Math.pow(hash(i, 9), 0.7)), d = (y - hz) / (bt - hz);
+      const a = Math.pow(Math.max(0, Math.sin(t * (0.5 + hash(i, 3)) + i)), 3) * 0.35;
+      if (a < 0.02) continue;
+      const xx = (u * W + (reduce ? 0 : t * 6 * S)) % W, len = lerp(8, 40, d) * S;
+      ctx.strokeStyle = `rgba(196,210,208,${a})`; ctx.lineWidth = lerp(0.6, 1.8, d) * S;
+      ctx.beginPath(); ctx.moveTo(xx - len / 2, y); ctx.lineTo(xx + len / 2, y); ctx.stroke();
+    }
+    const run = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 0.8);
+    ctx.strokeStyle = `rgba(214,222,220,${0.25 + 0.3 * run})`; ctx.lineWidth = 1.5 * S;
+    ctx.beginPath();
+    for (let px = 0; px <= W; px += 12) { const py = bt + run * 4 * S + Math.sin(px * 0.02 + t) * 1.5 * S; px ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke();
+  }
   function renderAbout(t, dt, ox, oy) {
     ctx.drawImage(aboutC, 0, 0, W, H);
     drawSheen(A.land, t);
     drawGrass(aboutBuckets, t, dt, ox, oy);
     for (const c of A.cows) drawCalf(c, t);
-    drawFlower(A.flower, t);
+    drawHearts(dt);
   }
 
   function renderHome(t, dt, ox, oy) {
@@ -1520,7 +1650,7 @@
     skyC = paintSky(); cloudC = paintClouds(); seaC = paintSea(); sceneC = paintScene(); slopeC = paintSlope();
     buckets = makeBlades(G.land); makeAmbient();
     A = buildAbout(); aboutC = paintAbout();
-    L = buildLake(); lakeC = paintLake();
+    L = buildLake(); lakeC = paintLake(); beachC = paintBeach(); beachSkyC = paintBeachSky();
     // shorter grass on the bank, kept back from the water so the pebbly shore shows
     lakeBuckets = makeBlades(L.land, x => 0.55, (x, y) => x > L.shore(y) - (10 + 70 * G.depth(y)) * S);
     // the meadow is grazed short, growing back to full height toward the clifftop
@@ -1598,6 +1728,36 @@
     soundOn();
   };
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, firstTouch, true);
+  // the loading screen: clouds drift in from the edges until they cover everything; once the
+  // page is ready a click (or Enter) starts the song and the clouds drift apart again
+  const clouds = document.getElementById('clouds'), enter = document.getElementById('enter');
+  document.documentElement.classList.add('locked'); scrollTo(0, 0);
+  const puffs = [];
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement('div'); el.className = 'puff';
+    const size = rand(38, 70), fx = rand(-10, 90), fy = rand(-10, 90);
+    const ang = Math.atan2(fy - 40, fx - 40) + rand(-0.5, 0.5), far = rand(90, 130);
+    el.style.width = el.style.height = size + 'vmax';
+    el.style.left = `calc(${fx}vw - ${size / 2}vmax)`; el.style.top = `calc(${fy}vh - ${size / 2}vmax)`;
+    const from = `translate(${(Math.cos(ang) * far).toFixed(1)}vmax, ${(Math.sin(ang) * far).toFixed(1)}vmax)`;
+    el.style.transform = reduce ? 'none' : from; el.style.transitionDelay = (reduce ? 0 : rand(0, 0.9)).toFixed(2) + 's';
+    clouds.firstElementChild.appendChild(el); puffs.push([el, ang]);
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => { for (const [el] of puffs) el.style.transform = 'none'; }));
+  setTimeout(() => clouds.classList.add('covered'), reduce ? 0 : 1200);
+  const loaded = new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }));
+  Promise.all([loaded, new Promise(ok => setTimeout(ok, reduce ? 0 : 3400))]).then(() => {
+    clouds.classList.add('ready'); enter.disabled = false; enter.focus({ preventScroll: true });
+  });
+  function begin() {
+    if (!clouds.classList.contains('ready') || clouds.classList.contains('leave')) return;
+    soundOn();
+    for (const [el, ang] of puffs) { el.style.transitionDelay = rand(0, 0.4).toFixed(2) + 's'; el.style.transform = `translate(${(Math.cos(ang) * 140).toFixed(1)}vmax, ${(Math.sin(ang) * 140).toFixed(1)}vmax)`; }
+    clouds.classList.add('leave'); document.documentElement.classList.remove('locked');
+    setTimeout(() => clouds.remove(), 2600);
+  }
+  clouds.addEventListener('click', begin);
+
   // the snapshots open up big when clicked
   const zoom = document.getElementById('zoom'), zoomImg = zoom.querySelector('img');
   const closeZoom = () => { zoom.hidden = true; };
@@ -1789,39 +1949,38 @@
   grain(); setup();
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setup, 180); });
   // scrolling: each screen of scroll pans one painting to the left, then down to the lake.
-  // In the meadow, Cindy ambles about on her cow; click her for the About pop-up.
+  // Arriving in the meadow opens the About pop-up; leaving it closes it again.
   const intro = document.querySelector('.intro'), label = document.querySelector('footer .label');
-  const scrollTarget = () => clamp(scrollY / Math.max(1, innerHeight), 0, 2);
-  const lakeCopy = document.getElementById('lake-copy'), rider = document.getElementById('rider');
-  rider.addEventListener('click', () => { location.hash = 'about'; });
-  for (const [ev, v] of [['pointerenter', 1], ['pointerleave', 0], ['focus', 1], ['blur', 0]]) rider.addEventListener(ev, () => { A.flower.want = v; });
+  const scrollTarget = () => clamp(scrollY / Math.max(1, innerHeight), 0, 3);
+  const lakeCopy = document.getElementById('lake-copy'), beachCopy = document.getElementById('beach-copy');
   const goAbout = () => { if (Math.abs(scrollTarget() - 1) > 0.01) scrollTo({ top: innerHeight, behavior: reduce ? 'auto' : 'smooth' }); };
-  document.querySelectorAll('a[href="#work"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); scrollTo({ top: innerHeight * 2, behavior: reduce ? 'auto' : 'smooth' }); }));
+  for (const [href, n] of [['#work', 2], ['#experience', 3]])
+    document.querySelectorAll(`a[href="${href}"]`).forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); scrollTo({ top: innerHeight * n, behavior: reduce ? 'auto' : 'smooth' }); }));
   addEventListener('hashchange', () => { if (location.hash === '#about') goAbout(); });
   if (location.hash === '#about') requestAnimationFrame(goAbout);
   cam = scrollTarget();
   function placeWords(goal) {
-    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.6) * 2.5, 0, 1);
+    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.6) * 2.5, 0, 1) * (1 - clamp((cam - 2) * 2.6, 0, 1)), b = clamp((cam - 2.6) * 2.5, 0, 1);
     intro.style.opacity = label.style.opacity = String(1 - k);
     intro.style.transform = `translateX(${Math.min(cam, 1) * 40}px)`;
     lakeCopy.style.opacity = String(j);
     lakeCopy.style.transform = `translateY(${(1 - j) * 30}px)`;
-    // the flower stands in the meadow's foreground and moves with the painting
-    const ox = Math.min(cam, 1) * W - W, oy = -Math.max(0, cam - 1) * H;
-    const rc = A.flower, rw = rc.F * 0.75, rh = rc.F * 1.2;
-    rider.style.width = rw + 'px'; rider.style.height = rh + 'px';
-    const rx = ox + rc.x - rw / 2, ry = oy + rc.y - rh;
-    const seen = rx > -rw && rx < W && ry > -rh && ry < H;
-    rider.style.visibility = seen ? 'visible' : 'hidden';
-    if (seen) rider.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px)`;
+    beachCopy.style.opacity = String(b);
+    beachCopy.style.transform = `translateY(${(1 - b) * 30}px)`;
   }
-  let last = performance.now(), T = 0;
+  let last = performance.now(), T = 0, wasInMeadow = false;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
     const goal = scrollTarget();
     cam = reduce ? goal : cam + (goal - cam) * (1 - Math.exp(-dt * 7));
     if (Math.abs(goal - cam) < 0.0005) cam = goal;
     placeWords(goal);
+    const inMeadow = goal > 0.5 && goal < 1.5;
+    if (inMeadow !== wasInMeadow) {
+      if (inMeadow && !location.hash) { history.replaceState(null, '', '#about'); showPage(false); }
+      if (!inMeadow && location.hash === '#about') { history.replaceState(null, '', location.pathname + location.search); showPage(false); }
+      wasInMeadow = inMeadow;
+    }
     render(T, dt);
     requestAnimationFrame(frame);
   }

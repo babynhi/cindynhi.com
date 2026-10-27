@@ -708,7 +708,7 @@
       const bu = rand(0.12, 0.24), gap = Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2, r = rand(0.55, 1.3); return [bu + Math.cos(a) * 0.06 * r, -0.66 + Math.sin(a) * 0.15 * r]; });
       return { x: W * fx, y, d, L, dir, ph: R() * 20, looker: !!looker, lying: !!lying, coat, gap, bu,
         dabs: Array.from({ length: 90 }, () => [rand(-0.55, 0.55), rand(-0.84, -0.34), rand(-0.6, 0.6), R()]),
-        tufts: Array.from({ length: 14 }, () => ({ u: rand(-0.55, 0.85), h: rand(0.05, 0.12), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
+        tufts: Array.from({ length: lying ? 5 : 14 }, () => ({ u: rand(-0.55, 0.85), h: rand(0.05, lying ? 0.07 : 0.12), lean: rand(-0.4, 0.4), col: pick(P.grass), ph: R() * 6 })) };
     });
     // one pink rose in the foreground, asking to be touched
     const F = clamp(230 * S, 150, 300);
@@ -740,7 +740,7 @@
   const COW = {
     body: [[-0.5, -0.74], [-0.42, -0.79], [-0.3, -0.8], [-0.12, -0.77], [0.1, -0.78], [0.3, -0.83], [0.44, -0.76], [0.52, -0.6], [0.5, -0.46], [0.42, -0.38],
       [0.2, -0.35], [0, -0.34], [-0.18, -0.38], [-0.3, -0.42], [-0.44, -0.46], [-0.53, -0.56], [-0.53, -0.66]],
-    graze: [[0.26, -0.82], [0.42, -0.74], [0.52, -0.6], [0.58, -0.47], [0.61, -0.4], [0.66, -0.31], [0.7, -0.2], [0.72, -0.13], [0.68, -0.08], [0.62, -0.14], [0.57, -0.22], [0.52, -0.32], [0.48, -0.4], [0.44, -0.46]],
+    graze: [[0.26, -0.82], [0.42, -0.76], [0.5, -0.64], [0.54, -0.54], [0.57, -0.46], [0.61, -0.37], [0.64, -0.25], [0.66, -0.17], [0.62, -0.13], [0.58, -0.17], [0.55, -0.24], [0.52, -0.32], [0.49, -0.4], [0.45, -0.46]],
     look: [[0.26, -0.82], [0.42, -0.86], [0.54, -0.92], [0.62, -0.98], [0.67, -1], [0.72, -0.95], [0.78, -0.84], [0.82, -0.74], [0.79, -0.68], [0.72, -0.7], [0.66, -0.74], [0.59, -0.68], [0.54, -0.58], [0.48, -0.48]],
     hind: [[-0.36, -0.52], [-0.2, -0.46], [-0.25, -0.3], [-0.325, -0.19], [-0.33, -0.04], [-0.33, 0], [-0.39, 0], [-0.39, -0.04], [-0.405, -0.2], [-0.45, -0.34], [-0.49, -0.5]],
     fore: [[0.29, -0.52], [0.43, -0.52], [0.405, -0.3], [0.39, -0.2], [0.39, -0.04], [0.395, 0], [0.335, 0], [0.34, -0.04], [0.335, -0.2], [0.315, -0.32]],
@@ -762,7 +762,7 @@
     // soft shadow on the grass
     k.fillStyle = `rgba(40,52,28,${0.3 * (1 - haze)})`; k.beginPath(); k.ellipse(0, 0, 0.55, 0.04, 0, 0, Math.PI * 2); k.fill();
     // lying down, the whole cow sits low in the grass with its legs folded under
-    if (c.lying) k.translate(0, 0.32);
+    if (c.lying) k.translate(0, 0.27);
     // far legs, in shade
     if (!c.lying) {
       k.fillStyle = tone('#cbc2b6');
@@ -805,10 +805,18 @@
     }
     // udder
     if (!c.lying) { k.fillStyle = tone('#e3b9ab'); k.beginPath(); k.ellipse(-0.2, -0.355, 0.05, 0.03, 0, 0, Math.PI * 2); k.fill(); }
-    // a folded foreleg tucked under the chest
+    // lying down: one foreleg stretched out along the ground, the other folded at the knee,
+    // and a hind leg folded under the belly with its hoof showing
     if (c.lying) {
-      k.fillStyle = tone('#eee5d8'); k.beginPath(); k.ellipse(0.4, -0.06, 0.13, 0.04, 0.1, 0, Math.PI * 2); k.fill();
-      k.fillStyle = tone('#4a3c34'); k.beginPath(); k.ellipse(0.52, -0.05, 0.03, 0.022, 0, 0, Math.PI * 2); k.fill();
+      const limb = pts => { const lp = smoothPath(pts); const lg = k.createLinearGradient(0, -0.22, 0, 0.05); lg.addColorStop(0, tone('#f6efe4')); lg.addColorStop(1, tone('#cfc3b4')); k.fillStyle = lg; k.fill(lp); k.strokeStyle = tone('#9a8c7e', 0.6); k.lineWidth = 0.01; k.stroke(lp); };
+      const hoof = (hx, hy, a) => { k.fillStyle = tone('#3e322b'); k.beginPath(); k.ellipse(hx, hy, 0.038, 0.03, a, 0, Math.PI * 2); k.fill(); };
+      k.save(); k.translate(0, -0.27);   // the legs lie on the ground itself
+      // the hind leg folded under, hock out behind, hoof tucked forward under the belly
+      limb([[-0.4, -0.24], [-0.22, -0.2], [-0.08, -0.1], [-0.02, -0.03], [-0.06, 0.04], [-0.26, 0.02], [-0.42, -0.04], [-0.46, -0.14]]); hoof(-0.02, 0.01, 0);
+      // a foreleg folded at the knee, and the other stretched out in front
+      limb([[0.26, -0.16], [0.42, -0.14], [0.5, -0.08], [0.47, 0.03], [0.32, 0.03], [0.26, -0.06]]); hoof(0.47, 0.01, 0.3);
+      limb([[0.36, -0.12], [0.58, -0.08], [0.74, -0.06], [0.77, -0.005], [0.58, 0.03], [0.38, 0.0]]); hoof(0.78, -0.02, 0);
+      k.restore();
     }
     // near legs: white, the thigh still red, shaded on the inside, dark hooves
     if (!c.lying) for (const pts of [COW.hind, COW.fore]) {
@@ -868,10 +876,10 @@
       path.quadraticCurveTo(len * 1.06, 0, len * 0.97, wid * 0.4);
       path.bezierCurveTo(len * 0.85, wid * 1.05, len * 0.35, wid * 0.9, 0, wid * 0.25); path.closePath();
       const g = k.createLinearGradient(0, 0, len, 0);
-      g.addColorStop(0, `rgba(205,${110 + 20 * (1 - deep)},${122 + 15 * (1 - deep)},0.92)`); g.addColorStop(0.55, 'rgba(236,170,176,0.85)'); g.addColorStop(1, 'rgba(250,222,222,0.9)');
+      g.addColorStop(0, `rgba(${200 + 30 * (1 - deep)},${200 + 28 * (1 - deep)},${196 + 26 * (1 - deep)},0.95)`); g.addColorStop(0.55, 'rgba(246,244,238,0.96)'); g.addColorStop(1, 'rgba(255,254,250,0.98)');
       k.fillStyle = g; k.fill(path);
       // a darker bloom of pigment along the edge, as watercolour dries
-      k.save(); k.clip(path); k.strokeStyle = 'rgba(214,120,134,0.35)'; k.lineWidth = wid * 0.18; k.stroke(path); k.restore();
+      k.save(); k.clip(path); k.strokeStyle = 'rgba(190,196,204,0.4)'; k.lineWidth = wid * 0.18; k.stroke(path); k.restore();
       inked(path, 0.9);
       k.restore();
     };
@@ -892,17 +900,40 @@
     k.beginPath(); k.moveTo(0.02, -0.66); k.quadraticCurveTo(0.14, -0.72, 0.2, -0.82); k.stroke();
     petal(0.2, -0.82, -1.35, 0.1, 0.05, 1); petal(0.2, -0.82, -1.75, 0.09, 0.045, 1);
     leaf(0.2, -0.82, 0.07, -0.9, 0.3); leaf(0.2, -0.82, 0.07, -2.3, 0.3);
-    // the rose: back petals rising behind, outer petals spreading, a cup of inner petals, the
-    // furled heart, and the front lip of the cup curling over it, each a little irregular
-    const cx = 0.02, cy = -0.9, jj = (v, r) => v + rand(-r, r);
-    for (let a = -2.75; a <= -0.4; a += 0.45) petal(cx, cy + 0.04, jj(a, 0.1), jj(0.24, 0.02), 0.13, 0.25);
-    for (const a of [3.25, 2.8, -0.05, 0.38]) petal(cx, cy + 0.04, jj(a, 0.06), jj(0.28, 0.02), 0.14, 0.35);
-    for (let a = -2.45; a <= -0.65; a += 0.45) petal(cx, cy + 0.01, jj(a, 0.1), jj(0.16, 0.015), 0.1, 0.6);
-    for (const a of [-2.0, -1.55, -1.1]) petal(cx, cy - 0.01, jj(a, 0.1), 0.09, 0.06, 0.9);
-    k.strokeStyle = ink; k.lineWidth = lw; k.beginPath();
-    for (let i = 0; i <= 30; i++) { const a = i / 30 * Math.PI * 3.2 - 1, r = 0.012 + i * 0.0014; k.lineTo(cx + Math.cos(a) * r * 1.3, cy - 0.05 + Math.sin(a) * r * 0.7); }
-    k.stroke();
-    for (const [a, len, wid] of [[2.35, 0.2, 0.15], [0.8, 0.2, 0.15], [1.95, 0.15, 0.2], [1.2, 0.15, 0.2], [1.57, 0.13, 0.22]]) petal(cx, cy - 0.03, jj(a, 0.05), len, wid, 0.2);
+    // the rose, a full white garden rose seen a little from the side: rows of cupped petals
+    // from the furled heart at the back to the wide outer petals at the front, each a scallop
+    // with a soft grey shadow pooled at its base and its top edge inked
+    const cx = 0.02, cy = -0.9, R0 = 0.3, jj = (v, r) => v + rand(-r, r);
+    const scallop = (px, py, w, h, tilt, down) => {
+      k.save(); k.translate(px, py); k.rotate(tilt); if (down) k.scale(1, -1);
+      const top = new Path2D();
+      const b1 = rand(0.9, 1.08), b2 = rand(0.9, 1.08), dip = rand(0.8, 0.92);
+      top.moveTo(-w / 2, 0); top.bezierCurveTo(-w * 0.55, -h * 0.7, -w * 0.3, -h * b1, -w * 0.08, -h * dip);
+      top.quadraticCurveTo(0, -h * (dip - 0.04), w * 0.08, -h * dip);
+      top.bezierCurveTo(w * 0.3, -h * b2, w * 0.55, -h * 0.7, w / 2, 0);
+      const shape = new Path2D(top); shape.bezierCurveTo(w * 0.42, h * 0.32, -w * 0.42, h * 0.32, -w / 2, 0); shape.closePath();
+      const g = k.createLinearGradient(0, -h, 0, h * 0.3);
+      g.addColorStop(0, 'rgba(255,254,250,0.97)'); g.addColorStop(0.5, 'rgba(247,243,234,0.97)'); g.addColorStop(0.85, 'rgba(222,216,204,0.95)'); g.addColorStop(1, 'rgba(190,196,204,0.95)');
+      k.fillStyle = g; k.fill(shape);
+      k.save(); k.clip(shape); k.strokeStyle = 'rgba(200,205,212,0.45)'; k.lineWidth = w * 0.08; k.stroke(top); k.restore();
+      k.strokeStyle = ink; k.lineWidth = lw; k.setLineDash([w * rand(0.3, 0.6), w * rand(0.03, 0.08)]); k.lineDashOffset = rand(0, w); k.stroke(top);
+      k.setLineDash([]); k.globalAlpha = 0.25; k.stroke(shape);
+      k.restore();
+    };
+    // petals rising at the back, behind the open top of the cup
+    for (const [u, w, h, tl] of [[-0.3, 0.5, 0.3, -0.35], [0.05, 0.55, 0.34, 0.05], [0.33, 0.48, 0.28, 0.4]]) scallop(cx + u * R0, cy - 0.42 * R0, w * R0, h * R0, tl, false);
+    // the open top: a shadowed hollow with the inner petals furled inside it
+    k.fillStyle = 'rgba(206,208,206,0.95)'; k.beginPath(); k.ellipse(cx, cy - 0.45 * R0, 0.48 * R0, 0.14 * R0, 0, 0, Math.PI * 2); k.fill();
+    k.strokeStyle = ink; k.lineWidth = lw;
+    for (const [ox2, rx, a0, a1] of [[-0.12, 0.2, 3.4, 5.6], [0.1, 0.18, 3.6, 6.0], [0, 0.1, 3.2, 6.2], [-0.02, 0.32, 3.5, 5.2]]) { k.beginPath(); k.ellipse(cx + ox2 * R0, cy - 0.44 * R0, rx * R0, rx * 0.35 * R0, 0, a0, a1); k.stroke(); }
+    // the body of the cup: wide petals overlapping in loose rows, each a little askew
+    for (const [ry, rw, n, rh] of [[-0.3, 1.0, 3, 0.34], [-0.12, 1.2, 4, 0.36], [0.06, 1.2, 3, 0.34]]) for (let i = 0; i < n; i++) {
+      const u = i / (n - 1) - 0.5, w = rw / n * 1.9 * R0;
+      scallop(cx + u * rw * R0 + jj(0, 0.01), cy + ry * R0 + Math.abs(u) * 0.1 * R0 + jj(0, 0.006), w * jj(1, 0.1), rh * R0 * jj(1, 0.1), u * 0.45 + jj(0, 0.12), false);
+    }
+    // the outer petals flaring out at each side, and the lip of the cup curling down in front
+    for (const sd of [-1, 1]) scallop(cx + sd * 0.62 * R0, cy + 0.12 * R0, 0.42 * R0, 0.4 * R0, sd * 1.25, false);
+    for (let i = 0; i < 2; i++) { const u = i - 0.5; scallop(cx + u * 0.5 * R0, cy + 0.16 * R0, 0.6 * R0, 0.26 * R0, -u * 0.35 + jj(0, 0.1), true); }
     // the sepals peeping out under the flower
     leaf(cx, cy + 0.12, 0.07, 2.4, 0.25); leaf(cx, cy + 0.12, 0.07, 0.7, 0.25);
     return { c, w, h };
@@ -1643,22 +1674,24 @@
       bunny: [100, 48, k => {
         // a wild rabbit mid-leap: brown fur darker along the back, a pale belly, white scut
         const body = new Path2D(RABBIT);
-        const g = k.createLinearGradient(0, 2, 0, 44); g.addColorStop(0, '#6f5a4a'); g.addColorStop(0.55, '#9a8169'); g.addColorStop(1, '#d9ccb9');
+        // white fur with black patches, like the cows: dark ears and eye patch, a patch on the back
+        const g = k.createLinearGradient(0, 2, 0, 44); g.addColorStop(0, '#fdfbf7'); g.addColorStop(0.7, '#f1ece4'); g.addColorStop(1, '#d9d2c8');
         k.fillStyle = g; k.fill(body);
         k.save(); k.clip(body);
+        k.fillStyle = '#26211f';
+        for (const [px, py, rx, ry, a] of [[66, 8, 13, 6, 0.55], [83, 18, 6, 5, 0.3], [40, 16, 11, 7, -0.1], [30, 20, 7, 6, 0.4], [50, 21, 6, 4, 0]]) { k.beginPath(); k.ellipse(px, py, rx, ry, a, 0, Math.PI * 2); k.fill(); }
         for (let i = 0; i < 220; i++) {
-          const fx = rand(0, 95), fy = rand(0, 44), lt = fy > 28 ? 0.6 : 0;
-          k.strokeStyle = R() < 0.5 ? `rgba(60,44,34,${0.25 + lt * 0.2})` : `rgba(235,222,204,${0.2 + lt})`;
+          const fx = rand(0, 95), fy = rand(0, 44);
+          k.strokeStyle = R() < 0.5 ? 'rgba(120,110,104,0.22)' : 'rgba(255,255,255,0.3)';
           k.lineWidth = 0.5; k.beginPath(); k.moveTo(fx, fy); k.lineTo(fx - 2.2, fy + rand(-0.4, 0.6)); k.stroke();
         }
-        k.fillStyle = 'rgba(214,170,160,0.55)'; k.beginPath(); k.ellipse(70, 8.5, 6, 1.4, 0.55, 0, Math.PI * 2); k.fill();
         k.restore();
         k.strokeStyle = 'rgba(60,44,36,0.6)'; k.lineWidth = 0.7; k.stroke(body);
         k.fillStyle = '#fbf8f2'; k.beginPath(); k.arc(19, 22, 4.2, 0, Math.PI * 2); k.fill();
-        k.fillStyle = '#1e1714'; k.beginPath(); k.arc(84, 19, 1.7, 0, Math.PI * 2); k.fill();
+        k.fillStyle = '#0e0b0a'; k.beginPath(); k.arc(84, 19, 1.7, 0, Math.PI * 2); k.fill();
         k.fillStyle = 'rgba(255,255,255,0.8)'; k.beginPath(); k.arc(84.5, 18.4, 0.5, 0, Math.PI * 2); k.fill();
         k.strokeStyle = 'rgba(235,225,210,0.6)'; k.lineWidth = 0.6; k.beginPath(); k.arc(84, 19, 2.4, 0, Math.PI * 2); k.stroke();
-        k.fillStyle = 'rgba(150,100,96,0.8)'; k.beginPath(); k.arc(92.5, 22, 0.9, 0, Math.PI * 2); k.fill();
+        k.fillStyle = 'rgba(214,140,146,0.9)'; k.beginPath(); k.arc(92.5, 22, 1, 0, Math.PI * 2); k.fill();
       }],
     };
     document.querySelectorAll('canvas[data-charm]').forEach(cv => {

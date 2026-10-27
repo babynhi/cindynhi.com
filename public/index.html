@@ -119,7 +119,7 @@
   .clouds.leave { opacity: 0; pointer-events: none; }
   .clouds .enter { position: relative; display: grid; gap: 12px; justify-items: center; padding: 18px 26px; border: 0; background: none; color: var(--ink); font: 300 clamp(1.4rem, 3.6vw, 2.2rem) var(--display); }
   .clouds .enter span { font: italic 400 1rem var(--display); color: var(--ink-soft); letter-spacing: 0.04em; transition: opacity .8s; }
-  /* the progress bar: the brown bunny hopping once round a ring of grass */
+  /* the progress bar: the brown bunny hopping once round in a circle */
   .clouds .ring { width: min(420px, 86vw); height: min(180px, 38vw); opacity: 0; transition: opacity 1.2s ease 0.4s; }
   .clouds.covered .ring { opacity: 1; }
   .clouds.ready .ring { opacity: 0; transition: opacity .6s; }
@@ -336,7 +336,7 @@
       };
 
   let W, H, DPR, S, G;
-  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC, LF, seamC, beachC, beachSkyC;
+  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC, LF, seamC, maskC, beachC, beachSkyC;
   let cam = 0;   // 0 = the clifftop; then each screen of scroll pans one painting further left: 1 the meadow, 2 the lake, 3 the clouds
   let buckets = [], aboutBuckets = [], lakeBuckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
 
@@ -1152,18 +1152,23 @@
       m.fillStyle = g; m.fillRect(0, y, F, 2.5);
     }
     x.globalCompositeOperation = 'destination-in'; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(mask, 0, 0);
-    x.globalCompositeOperation = 'source-over'; x.setTransform(DPR, 0, 0, DPR, 0, 0); x.lineCap = 'round';
-    // the water's edge: green shallows, then pebbles, then grass running down to it, and a few reeds
+    x.globalCompositeOperation = 'source-over';
+    // the water's edge, painted on a layer of its own so it can also edge the lake while it slides in:
+    // green shallows, then pebbles, then grass running down to it, and a few reeds
+    const dec = document.createElement('canvas'); dec.width = c.width; dec.height = c.height;
+    const k = dec.getContext('2d'); k.setTransform(DPR, 0, 0, DPR, 0, 0); k.lineCap = 'round';
     for (let y = top; y < H + 6; y += 2) {
       const e = edge(y), d = G.depth(y), wide = lerp(4, 40, d) * S;
-      dab(x, e - rand(0, wide * 1.2), y + rand(-1, 1), jit(hex(R() < 0.6 ? '#b5b88a' : '#9fae86'), 6), rand(0.12, 0.28), rand(8, 22) * S * (0.4 + d), rand(2, 4) * S * (0.4 + d), rand(-0.05, 0.05));
-      for (let j = 0; j < 2; j++) dab(x, e + rand(-wide * 0.2, wide * 0.5), y + rand(-1, 1), jit(hex(pick(['#cfc6b2', '#b8ae99', '#ddd5c4', '#a39a87'])), 6), rand(0.45, 0.8), rand(2, 6) * S * (0.4 + d), rand(1.5, 3.5) * S * (0.4 + d), rand(-0.6, 0.6));
+      dab(k, e - rand(0, wide * 1.2), y + rand(-1, 1), jit(hex(R() < 0.6 ? '#b5b88a' : '#9fae86'), 6), rand(0.12, 0.28), rand(8, 22) * S * (0.4 + d), rand(2, 4) * S * (0.4 + d), rand(-0.05, 0.05));
+      for (let j = 0; j < 2; j++) dab(k, e + rand(-wide * 0.2, wide * 0.5), y + rand(-1, 1), jit(hex(pick(['#cfc6b2', '#b8ae99', '#ddd5c4', '#a39a87'])), 6), rand(0.45, 0.8), rand(2, 6) * S * (0.4 + d), rand(1.5, 3.5) * S * (0.4 + d), rand(-0.6, 0.6));
       for (let j = 0; j < 3; j++) {
         const big = lerp(3, 22, Math.pow(d, 1.2));
-        dab(x, e + rand(wide * 0.1, wide * 1.4), y + rand(-2, 2), jit(mix(pick(P.grass), P.haze, Math.pow(1 - d, 2) * 0.5), 6), rand(0.4, 0.75), big * S * rand(0.6, 1.2), big * 0.35 * S + 1, -Math.PI / 2 + rand(-0.5, 0.5), rand(-0.4, 0.4));
+        dab(k, e + rand(wide * 0.1, wide * 1.4), y + rand(-2, 2), jit(mix(pick(P.grass), P.haze, Math.pow(1 - d, 2) * 0.5), 6), rand(0.4, 0.75), big * S * rand(0.6, 1.2), big * 0.35 * S + 1, -Math.PI / 2 + rand(-0.5, 0.5), rand(-0.4, 0.4));
       }
-      if (R() < 0.18) for (let j = 0; j < 5; j++) dab(x, e - rand(2, 14) * S * (0.4 + d), y - rand(2, 10) * S * d, jit(hex('#6f7d4c'), 6), rand(0.5, 0.85), rand(6, 18) * S * (0.4 + d), rand(1, 2) * S, -Math.PI / 2 + rand(-0.3, 0.3), 0.1);
+      if (R() < 0.18) for (let j = 0; j < 5; j++) dab(k, e - rand(2, 14) * S * (0.4 + d), y - rand(2, 10) * S * d, jit(hex('#6f7d4c'), 6), rand(0.5, 0.85), rand(6, 18) * S * (0.4 + d), rand(1, 2) * S, -Math.PI / 2 + rand(-0.3, 0.3), 0.1);
     }
+    x.drawImage(dec, 0, 0);
+    c.dec = dec; c.top = top; c.edge = edge;
     return c;
   }
 
@@ -1387,8 +1392,8 @@
     if (on(p.mx)) panel(p.mx, 0, () => renderAbout(t, dt, p.mx, 0));
     if (on(p.lx)) {
       // The lake reaches over the meadow's left edge. At rest it shows there as a little bay with a
-      // shore of its own; while it slides across, the two paintings overlap more widely and the
-      // lake dissolves gradually into the meadow, so there is no line where they meet.
+      // shore of its own; while it slides across, the bay's shore travels with the meadow and the
+      // skies above dissolve into each other, so there is no line where they meet.
       const ov = p.lx + W - p.mx, F = LF.width / DPR, m = p.blend;
       if (m < 0.01) {
         ctx.save(); ctx.beginPath(); ctx.rect(p.lx - 0.5, -0.5, W - ov + 1, H + 1); ctx.clip();
@@ -1400,13 +1405,24 @@
         off.setTransform(1, 0, 0, 1, 0, 0); off.globalCompositeOperation = 'source-over'; off.clearRect(0, 0, seamC.width, seamC.height);
         off.setTransform(DPR, 0, 0, DPR, 0, 0); off.lineCap = 'round';
         ctx = off; panel(p.lx, 0, () => renderLake(t, dt, p.lx, 0)); ctx = screen;
-        // fully there up to the meadow's edge, then thinning out smoothly across the overlap
-        const g = off.createLinearGradient(p.mx, 0, p.mx + ov, 0);
-        for (let k = 0; k <= 6; k++) { const u = k / 6; g.addColorStop(u, `rgba(0,0,0,${(m * (1 - u * u * (3 - 2 * u))).toFixed(3)})`); }
-        off.globalCompositeOperation = 'destination-in'; off.fillStyle = g; off.fillRect(Math.min(p.mx, p.lx), 0, W * 3, H);
+        // Which part of the lake to keep. Below the meadow's hedge, the water stays solid right up to
+        // the bay's shore, so no grass ever shows through it; above, the far hills and sky of the two
+        // paintings dissolve into each other across the overlap.
+        if (!maskC || maskC.width !== cv.width || maskC.height !== cv.height) { maskC = document.createElement('canvas'); maskC.width = cv.width; maskC.height = cv.height; }
+        const mk = maskC.getContext('2d');
+        mk.setTransform(1, 0, 0, 1, 0, 0); mk.clearRect(0, 0, maskC.width, maskC.height); mk.setTransform(DPR, 0, 0, DPR, 0, 0);
+        const top = LF.top, reach = Math.max(1, ov * m);
+        const g = mk.createLinearGradient(p.mx, 0, p.mx + reach, 0);
+        for (let k = 0; k <= 6; k++) { const u = k / 6; g.addColorStop(u, `rgba(0,0,0,${(1 - u * u * (3 - 2 * u)).toFixed(3)})`); }
+        mk.fillStyle = g; mk.fillRect(-1, -1, W + 2, top + 3);
+        mk.fillStyle = '#000'; mk.beginPath(); mk.moveTo(-1, top - 1); mk.lineTo(p.mx + LF.edge(top), top - 1);
+        for (let y = top; y <= H + 4; y += 4) mk.lineTo(p.mx + LF.edge(y), y);
+        mk.lineTo(-1, H + 4); mk.closePath(); mk.fill();
+        off.setTransform(1, 0, 0, 1, 0, 0); off.globalCompositeOperation = 'destination-in'; off.drawImage(maskC, 0, 0);
         off.globalCompositeOperation = 'source-over';
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(seamC, 0, 0); ctx.restore();
-        if (m < 1 && ov > 0.5) { ctx.save(); ctx.globalAlpha = 1 - m; ctx.drawImage(LF, p.lx + W - F, 0, F, H); ctx.restore(); }
+        // and the same pebbly, reedy shore along its edge
+        ctx.drawImage(LF.dec, p.mx, 0, F, H);
       }
     }
     if (p.lx > 0.5 && p.lx < W - 0.5) {
@@ -1685,13 +1701,12 @@
   requestAnimationFrame(() => requestAnimationFrame(() => { for (const [el] of puffs) el.style.transform = 'none'; }));
   setTimeout(() => clouds.classList.add('covered'), reduce ? 0 : 1200);
   const loaded = new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }));
-  // While it loads, the brown bunny from the cursor hops once round a ring of grass: how far round it
+  // While it loads, the brown bunny from the cursor hops once round in a circle: how far round it
   // has come is how far along the page is, and it only closes the circle once all is ready.
   const ring = document.getElementById('ring'), rc = ring.getContext('2d');
   // the bunny sets off as the clouds close in, and takes at least three seconds to go round
   const t0 = performance.now() + (reduce ? 0 : 1200), lap = reduce ? 0 : 3000, puffs2 = [];
   let shown = 0, allDone = false, lastT = performance.now(), hop = 0;
-  const tufts = Array.from({ length: 34 }, () => [rand(0, Math.PI * 2), rand(0.75, 1.3), rand(0.6, 1.2)]);
   Promise.all([loaded, new Promise(ok => setTimeout(ok, reduce ? 0 : 4200))]).then(() => { allDone = true; });
   function progress(now) {
     const timeP = lap ? clamp((now - t0) / lap, 0, 1) : 1;
@@ -1700,16 +1715,68 @@
     const imgs = [...document.images], done = imgs.filter(i => i.complete).length / Math.max(1, imgs.length);
     return Math.min(timeP, 0.3 + 0.6 * done);
   }
-  // the same leaping rabbit as the cursor (drawn on a 100 x 48 box, facing right, feet at the bottom)
-  const BUNNY = new Path2D('M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z');
-  function bunny(c, x, y, size, dir, tilt, sx, sy) {
-    c.save(); c.translate(x, y); c.rotate(tilt * dir); c.scale(dir * sx * size / 100, sy * size / 100); c.translate(-50, -44);
-    const g = c.createLinearGradient(0, 0, 0, 48);
-    g.addColorStop(0, '#6f5a4a'); g.addColorStop(0.55, '#9a8169'); g.addColorStop(1, '#d9ccb9');
-    c.fillStyle = g; c.strokeStyle = '#3c2c24'; c.lineWidth = 2; c.lineJoin = 'round';
-    c.fill(BUNNY); c.stroke(BUNNY);
-    c.fillStyle = '#fbf8f2'; c.lineWidth = 1; c.beginPath(); c.arc(19, 22, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#1e1714'; c.beginPath(); c.arc(84, 19, 2.4, 0, Math.PI * 2); c.fill();
+  // The brown bunny from the cursor, drawn with jointed legs so it really hops: it crouches, kicks off
+  // with its hind legs stretched out behind, reaches forward with its front paws in the air, lands on
+  // them and swings its hind feet up under itself again. f runs from 0 to 1 through one hop; the
+  // bunny faces right on a body length of L, with its feet on the ground at 0, 0.
+  const keys = (f, ks) => {   // ease between [f, value] keyframes
+    for (let i = 1; i < ks.length; i++) if (f <= ks[i][0]) { const [f0, a] = ks[i - 1], [f1, b] = ks[i], u = (f - f0) / (f1 - f0); return a + (b - a) * u * u * (3 - 2 * u); }
+    return ks[ks.length - 1][1];
+  };
+  function bunny(c, x, y, L, dir, f) {
+    const pitch = keys(f, [[0, 0.05], [0.12, -0.3], [0.45, -0.02], [0.78, 0.2], [1, 0.05]]);
+    const hip = keys(f, [[0, -1.0], [0.06, -0.6], [0.18, 1.2], [0.45, 0.7], [0.8, -0.7], [1, -1.0]]);   // hind leg swing: + is back
+    const knee = keys(f, [[0, 2.3], [0.06, 1.6], [0.18, 0.15], [0.45, 0.9], [0.8, 2.1], [1, 2.3]]);     // how folded the hind leg is
+    const arm = keys(f, [[0, 0.15], [0.12, 0.7], [0.42, -1.15], [0.74, -0.35], [1, 0.15]]);              // front leg swing: - is forward
+    const elbow = keys(f, [[0, 0.9], [0.12, 0.3], [0.42, 0.2], [0.74, 0.1], [1, 0.9]]);
+    const ear = keys(f, [[0, -0.2], [0.2, 0.35], [0.6, 0.25], [0.85, -0.1], [1, -0.2]]);
+    const toe = clamp((hip + 1) / 2.2, 0, 1) * Math.PI * 0.8;   // hind feet flat on the ground when crouched, trailing behind when stretched
+    // the joints of a leg from the hip (or shoulder) at ox, oy: the upper part swings by a (positive is
+    // backward), the lower part folds back from it by bend, and the foot points along fa (0 is forward)
+    const joints = (ox, oy, a, bend, l1, l2, foot, fa) => {
+      const kx = ox - Math.sin(a) * l1, ky = oy + Math.cos(a) * l1, b = a + bend;
+      const fx = kx - Math.sin(b) * l2, fy = ky + Math.cos(b) * l2;
+      return [[ox, oy], [kx, ky], [fx, fy], [fx + Math.cos(fa) * foot, fy + Math.sin(fa) * foot]];
+    };
+    const legs = {
+      hindFar: joints(-0.27 * L, -0.02 * L, hip - 0.15, knee, 0.2 * L, 0.2 * L, 0.2 * L, toe),
+      hind: joints(-0.23 * L, 0, hip, knee, 0.2 * L, 0.2 * L, 0.21 * L, toe),
+      frontFar: joints(0.24 * L, 0, arm + 0.2, elbow, 0.13 * L, 0.13 * L, 0.05 * L, 0),
+      front: joints(0.27 * L, 0.02 * L, arm, elbow, 0.13 * L, 0.13 * L, 0.06 * L, 0),
+    };
+    // stand it on whichever foot is lowest, so its feet never sink into the ground
+    const cs = Math.cos(pitch), sn = Math.sin(pitch);
+    let low = 0.12 * L;
+    for (const k in legs) for (const [px, py] of legs[k].slice(2)) low = Math.max(low, px * sn + py * cs);
+    const brown = c.createLinearGradient(0, -0.32 * L, 0, 0.12 * L);
+    brown.addColorStop(0, '#6f5a4a'); brown.addColorStop(0.55, '#9a8169'); brown.addColorStop(1, '#d9ccb9');
+    const ink = '#3c2c24';
+    c.save(); c.translate(x, y); c.scale(dir, 1); c.translate(0, -low); c.rotate(pitch);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    const draw = (pts, w, col) => {
+      for (const [st, k] of [[ink, 1.6], [col, 0]]) {
+        c.strokeStyle = st;
+        for (let i = 1; i < pts.length; i++) { c.lineWidth = w[i - 1] + k; c.beginPath(); c.moveTo(...pts[i - 1]); c.lineTo(...pts[i]); c.stroke(); }
+      }
+    };
+    const hindW = [0.15 * L, 0.08 * L, 0.07 * L], frontW = [0.07 * L, 0.055 * L, 0.05 * L];
+    // the far legs, a shade darker, then the body, then the near legs
+    draw(legs.hindFar, hindW, '#5d4a3d'); draw(legs.frontFar, frontW, '#5d4a3d');
+    c.fillStyle = brown; c.strokeStyle = ink; c.lineWidth = 1.4;
+    c.beginPath(); c.ellipse(0, -0.1 * L, 0.42 * L, 0.2 * L, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    draw(legs.hind, hindW, '#8a7360'); draw(legs.front, frontW, '#8a7360');
+    c.fillStyle = brown; c.beginPath(); c.ellipse(-0.24 * L, -0.08 * L, 0.17 * L, 0.15 * L, 0, 0, Math.PI * 2); c.fill();   // the haunch over the hip
+    // tail
+    c.fillStyle = '#fbf8f2'; c.lineWidth = 1; c.strokeStyle = ink; c.beginPath(); c.arc(-0.44 * L, -0.16 * L, 0.07 * L, 0, Math.PI * 2); c.fill(); c.stroke();
+    // head, ears laid back as it leaps, an eye and a pink nose
+    c.fillStyle = brown;
+    for (const [dx, k] of [[-0.02, 0.9], [0.03, 1]]) {
+      c.save(); c.translate(0.36 * L + dx * L, -0.32 * L); c.rotate(-0.9 + ear);
+      c.beginPath(); c.ellipse(0, -0.17 * L * k, 0.05 * L, 0.18 * L * k, 0, 0, Math.PI * 2); c.fill(); c.stroke(); c.restore();
+    }
+    c.beginPath(); c.ellipse(0.42 * L, -0.24 * L, 0.15 * L, 0.115 * L, 0.35, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#1e1714'; c.beginPath(); c.arc(0.47 * L, -0.27 * L, Math.max(1, 0.025 * L), 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#d9a59a'; c.beginPath(); c.arc(0.565 * L, -0.2 * L, Math.max(0.8, 0.015 * L), 0, Math.PI * 2); c.fill();
     c.restore();
   }
   function hopRound(now) {
@@ -1721,25 +1788,13 @@
     if (ring.width !== Math.round(cw * dpr)) { ring.width = Math.round(cw * dpr); ring.height = Math.round(ch * dpr); }
     rc.setTransform(dpr, 0, 0, dpr, 0, 0); rc.clearRect(0, 0, cw, ch);
     const cx = cw / 2, cy = ch * 0.6, rx = cw * 0.3, ry = ch * 0.2;
-    // a soft patch of meadow, with tufts of grass round the ring the bunny follows
-    rc.save(); rc.translate(cx, cy); rc.scale(rx * 1.45, ry * 1.9);
-    const gg = rc.createRadialGradient(0, 0, 0, 0, 0, 1);
-    gg.addColorStop(0, 'rgba(160,172,110,0.32)'); gg.addColorStop(0.7, 'rgba(160,172,110,0.2)'); gg.addColorStop(1, 'rgba(160,172,110,0)');
-    rc.fillStyle = gg; rc.beginPath(); rc.arc(0, 0, 1, 0, Math.PI * 2); rc.fill(); rc.restore();
-    rc.lineCap = 'round';
-    for (const [a, r, h] of tufts) {
-      const tx = cx + Math.cos(a) * rx * r, ty = cy + Math.sin(a) * ry * r, k = 0.7 + 0.3 * (Math.sin(a) + 1) / 2;
-      rc.strokeStyle = 'rgba(110,130,74,0.55)'; rc.lineWidth = 1.2;
-      for (const lean of [-0.35, 0, 0.3]) { rc.beginPath(); rc.moveTo(tx, ty); rc.lineTo(tx + lean * 5 * k, ty - 7 * h * k); rc.stroke(); }
-    }
-    // it hops along the ring: up and over in an arc, then a squash as it lands
+    // it hops along the ring, up and over in an arc
     const th = Math.PI / 2 + shown * Math.PI * 2, dir = -Math.sin(th) >= 0 ? 1 : -1;
     const gx = cx + Math.cos(th) * rx, gy = cy + Math.sin(th) * ry;
     const before = hop;
-    if (!reduce && shown < 1) hop += dt * 2.6;
+    if (!reduce && shown < 1) hop += dt * 2.2;
     if (Math.floor(hop) > Math.floor(before)) puffs2.push({ x: gx, y: gy, b: now });
-    const f = hop % 1, air = Math.sin(Math.PI * f), size = ch * 0.62 * (0.82 + 0.18 * (Math.sin(th) + 1) / 2);
-    const land = f < 0.12 ? 1 - f / 0.12 : f > 0.92 ? (f - 0.92) / 0.08 : 0;   // squashed just before take-off and on landing
+    const f = hop % 1, air = Math.sin(Math.PI * clamp((f - 0.1) / 0.72, 0, 1)), size = ch * 0.5 * (0.82 + 0.18 * (Math.sin(th) + 1) / 2);
     // a little puff of dust and bent grass where each hop lands
     for (let i = puffs2.length - 1; i >= 0; i--) {
       const q = puffs2[i], age = (now - q.b) / 700;
@@ -1750,9 +1805,8 @@
     // its shadow stays on the ground, shrinking as it jumps
     const sh = 1 - air * 0.45;
     rc.fillStyle = `rgba(60,70,50,${(0.22 * sh).toFixed(3)})`;
-    rc.beginPath(); rc.ellipse(gx, gy + 1, size * 0.36 * sh, size * 0.06 * sh, 0, 0, Math.PI * 2); rc.fill();
-    const lift = air * ch * 0.16, tilt = reduce ? 0 : (0.5 - f) * 0.5;
-    bunny(rc, gx, gy - lift, size, dir, tilt, 1 + land * 0.08, 1 - land * 0.12);
+    rc.beginPath(); rc.ellipse(gx, gy + 1, size * 0.42 * sh, size * 0.06 * sh, 0, 0, Math.PI * 2); rc.fill();
+    bunny(rc, gx, gy - air * ch * 0.18, size, dir, reduce ? 0.45 : f);
     if (shown >= 1) { clouds.classList.add('ready'); enter.disabled = false; enter.focus({ preventScroll: true }); return; }
     requestAnimationFrame(hopRound);
   }

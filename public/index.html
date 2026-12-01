@@ -81,28 +81,38 @@
 
   .lake-copy { position: fixed; z-index: 1; pointer-events: none; opacity: 0; top: max(84px, calc(env(safe-area-inset-top, 0px) + 72px)); left: max(clamp(16px, 4vw, 52px), env(safe-area-inset-left, 0px)); display: grid; gap: 10px; }
   .lake-copy h2 { margin: 0; font-weight: 300; font-size: clamp(2.9rem, 6.6vw, 5.8rem); line-height: 0.98; letter-spacing: -0.01em; font-variation-settings: "opsz" 144; }
-  .lake-copy.soon { inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; }
-  .lake-copy.soon h2 { font: italic 300 clamp(1.4rem, 3.6vw, 2.2rem) var(--display); letter-spacing: 0; }
-  .lake-copy.soon p { order: 2; font: italic 400 1rem var(--display); letter-spacing: 0.04em; color: var(--lighthouse); }
   .lake-copy p { margin: 0; font-style: italic; font-size: clamp(1.3rem, 2.4vw, 2rem); color: var(--lighthouse); }
-  /* the projects, listed on the lake like little notes, each one a link to its repository */
-  .projects { list-style: none; margin: clamp(6px, 2vh, 18px) 0 0; padding: 0; display: grid; gap: clamp(10px, 2.2vh, 18px); max-width: min(30rem, calc(100vw - 32px)); counter-reset: proj; }
-  .projects li { counter-increment: proj; }
-  .projects a { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 4px; padding: 12px 16px 13px; border-radius: 6px; color: var(--ink); text-decoration: none; background: rgba(250, 247, 239, 0.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); box-shadow: 0 6px 18px rgba(30, 44, 40, 0.14); transition: background .2s, transform .2s; }
-  .projects a::before { content: counter(proj, lower-roman) "."; min-width: 1.3em; grid-column: 1; grid-row: 2 / span 3; font: italic 400 1.05rem/1.9 var(--display); color: var(--lighthouse); }
-  .projects a:hover { background: rgba(250, 247, 239, 0.86); transform: translateY(-2px); }
-  .projects a:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 3px; }
-  .projects h3 { margin: 0; font-weight: 400; font-size: clamp(1.35rem, 2.6vw, 1.75rem); line-height: 1.1; letter-spacing: 0.02em; font-variation-settings: "opsz" 144; }
-  .lake-copy .projects p { margin: 0; font: 400 clamp(0.82rem, 1.3vw, 0.95rem)/1.55 var(--display); color: var(--ink-soft); }
-  .projects a > * { grid-column: 2; }
-  @media (max-width: 560px) { .projects { gap: 10px; } .projects a { padding: 10px 14px 11px; } }
-  /* on a short phone the descriptions step aside so all three notes fit above the music button */
-  @media (max-width: 560px) and (max-height: 760px) { .lake-copy .projects p { display: none; } }
-  .projects time { font: 400 0.66rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--lighthouse); }
-  .projects .tags { font: 400 0.66rem/1.6 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); opacity: .85; }
-  @media (prefers-reduced-motion: reduce) { .projects a { transition: none; } .projects a:hover { transform: none; } }
+  /* projects and experience, laid on the painting as little paper notes; a note opens to show the whole story */
+  .notes { list-style: none; margin: clamp(6px, 2vh, 18px) 0 0; padding: 0 6px 18px 0; display: grid; align-content: start; -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); gap: clamp(10px, 2vh, 16px); width: min(32rem, calc(100vw - 32px)); max-height: calc(100vh - max(84px, calc(env(safe-area-inset-top, 0px) + 72px)) - clamp(64px, 11vw, 110px) - 120px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(79, 96, 96, 0.35) transparent; counter-reset: note; }
+  .notes > li { counter-increment: note; }
+  .notes details { border-radius: 6px; background: rgba(250, 247, 239, 0.66); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); box-shadow: 0 6px 18px rgba(30, 44, 40, 0.14); transition: background .2s; }
+  .notes details:hover, .notes details[open] { background: rgba(250, 247, 239, 0.9); }
+  .notes summary { list-style: none; display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; row-gap: 4px; padding: 12px 16px 13px; color: var(--ink); }
+  .notes summary::-webkit-details-marker { display: none; }
+  .notes summary::before { content: counter(note, lower-roman) "."; min-width: 1.3em; grid-column: 1; grid-row: 2 / span 3; font: italic 400 1.05rem/1.9 var(--display); color: var(--lighthouse); }
+  .notes summary::after { content: "+"; grid-column: 3; grid-row: 1 / span 2; align-self: center; font: 300 1.5rem/1 var(--display); color: var(--ink-soft); transition: rotate .25s; }
+  .notes details[open] summary::after { rotate: 45deg; }
+  .notes summary > * { grid-column: 2; }
+  .notes summary:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 3px; border-radius: 6px; }
+  .notes h3 { margin: 0; font-weight: 400; font-size: clamp(1.3rem, 2.5vw, 1.7rem); line-height: 1.1; letter-spacing: 0.02em; font-variation-settings: "opsz" 144; text-wrap: balance; }
+  .notes .role { font: italic 400 clamp(0.95rem, 1.5vw, 1.05rem)/1.3 var(--display); color: var(--ink); }
+  .lake-copy .notes p { margin: 0; font: 400 clamp(0.82rem, 1.3vw, 0.95rem)/1.55 var(--display); color: var(--ink-soft); }
+  .notes time { font: 400 0.66rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--lighthouse); }
+  .notes .tags { font: 400 0.66rem/1.6 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); opacity: .85; }
+  .notes .more { padding: 0 18px 16px calc(16px + 1.3em + 14px); animation: unfold .35s ease; }
+  .notes .more ul { margin: 2px 0 12px; padding-left: 1.1em; display: grid; gap: 6px; font: 400 clamp(0.84rem, 1.3vw, 0.95rem)/1.55 var(--display); color: var(--ink-soft); }
+  .notes .more li::marker { color: var(--lighthouse); }
+  .notes .more b { font-weight: 500; color: var(--ink); }
+  .notes .links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .notes .links a { font: italic 400 0.95rem var(--display); color: var(--ink); text-decoration: underline; text-decoration-color: var(--lighthouse); text-underline-offset: 3px; }
+  .notes .links a:focus-visible { outline: 2px solid var(--lighthouse); outline-offset: 3px; border-radius: 2px; }
+  @keyframes unfold { from { opacity: 0; transform: translateY(-4px); } }
+  @media (max-width: 560px) { .notes { gap: 10px; } .notes summary { padding: 10px 14px 11px; } .notes .more { padding: 0 14px 14px 14px; } }
+  /* on a short phone the one-line descriptions step aside so the notes fit; opening one shows everything */
+  @media (max-width: 560px) and (max-height: 760px) { .lake-copy .notes summary p { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .notes .more { animation: none; } .notes summary::after { transition: none; } }
   /* a little leaping bunny is the cursor on anything that opens or links somewhere */
-  a, button, .snap img, .zoom, .clouds, html.over-cow, html.over-cow * { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 100 48"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%236f5a4a"/%3E%3Cstop offset=".55" stop-color="%239a8169"/%3E%3Cstop offset="1" stop-color="%23d9ccb9"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z" fill="url%28%23f%29" stroke="%233c2c24" stroke-width="2"/%3E%3Ccircle cx="19" cy="22" r="4.5" fill="%23fbf8f2" stroke="%233c2c24" stroke-width="1"/%3E%3Ccircle cx="84" cy="19" r="2.4" fill="%231e1714"/%3E%3C/svg%3E') 34 8, pointer !important; }
+  a, button, summary, .snap img, .zoom, .clouds, html.over-cow, html.over-cow * { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 100 48"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%236f5a4a"/%3E%3Cstop offset=".55" stop-color="%239a8169"/%3E%3Cstop offset="1" stop-color="%23d9ccb9"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z" fill="url%28%23f%29" stroke="%233c2c24" stroke-width="2"/%3E%3Ccircle cx="19" cy="22" r="4.5" fill="%23fbf8f2" stroke="%233c2c24" stroke-width="1"/%3E%3Ccircle cx="84" cy="19" r="2.4" fill="%231e1714"/%3E%3C/svg%3E') 34 8, pointer !important; }
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
   /* the About pop-up: a small cloud with little charms around it that are links */
@@ -284,31 +294,111 @@
 
 <section class="lake-copy" id="lake-copy" aria-labelledby="h-work">
   <h2 id="h-work">Projects</h2>
-  <ol class="projects">
-    <li><a href="https://github.com/babynhi/PULSE" target="_blank" rel="noopener">
+  <ol class="notes">
+    <li><details>
+      <summary>
       <time datetime="2026-11">November 2026</time>
       <h3>PULSE</h3>
       <p>Real-world zombie tag with your friends. Your phone stays in your pocket and beats like a heart when danger gets close.</p>
-      <span class="tags">TypeScript &middot; Bluetooth &middot; GPS &middot; CodeJam 16</span>
-    </a></li>
-    <li><a href="https://github.com/HibaTydrini/FinanceForIdiots" target="_blank" rel="noopener">
+      <span class="tags">TypeScript &middot; React Native &middot; Node.js &middot; Socket.IO &middot; Bluetooth LE</span>
+      </summary>
+      <div class="more">
+        <ul>
+        <li>Built at <b>CodeJam 16</b> (People First track): a real-world multiplayer tag game for iPhone that gets friends playing together in person, for free.</li>
+        <li>Everyone gets a secret role. <b>Infected</b> bite survivors, <b>Innocents</b> try to last until the timer runs out, and the <b>Doctor</b> has two cures that only work within 60 seconds of a bite.</li>
+        <li>Uses <b>Bluetooth Low Energy</b> to turn how close the nearest infected player is into a heartbeat: the screen edge pulses red and the vibration grows in four steps as they approach.</li>
+        <li>Each role sees a different map. Infected see survivors only as delayed, blurred pings, and a GPS safe zone shrinks every few minutes to pull everyone together.</li>
+        <li>Engineered a <b>Node.js / Socket.IO</b> server that validates every move and keeps exact locations private (<b>65 tests</b>).</li>
+        <li>Every round ends with a recap: the winner, awards and an infection tree of who bit whom.</li>
+        </ul>
+        <p class="links"><a href="https://github.com/babynhi/PULSE" target="_blank" rel="noopener">View on GitHub</a></p>
+      </div>
+    </details></li>
+    <li><details>
+      <summary>
       <time datetime="2026-11">November 2026</time>
       <h3>Finalist &ndash; Datathon PolyFinances BNC &times; AWS</h3>
       <p>An AI financial coach for beginner investors that explains investing in plain language and checks in every week to help with the next step.</p>
-      <span class="tags">TypeScript &middot; Python &middot; Amazon Bedrock</span>
-    </a></li>
-    <li><a href="https://github.com/babynhi/ROOME" target="_blank" rel="noopener">
+      <span class="tags">React &middot; TypeScript &middot; Python &middot; Amazon Bedrock &middot; AWS</span>
+      </summary>
+      <div class="more">
+        <ul>
+        <li><b>Finalist out of 80 teams</b> at the PolyFinances Datathon 2026 (National Bank of Canada &times; AWS case).</li>
+        <li>An agentic AI coach on <b>Amazon Bedrock</b> answers investing questions from National Bank content, personalized to each user&rsquo;s profile and always with sources.</li>
+        <li>Built an autonomous scheduling agent that books learning sessions into users&rsquo; free <b>Google Calendar</b> slots.</li>
+        <li>Automated weekly check-in emails with one-tap replies, logging every agent action with its reason and sources.</li>
+        <li>Generated <b>78 lessons</b> and <b>8 demo portfolios</b> from 5 years of real market data, with a step-by-step plan that tracks each user&rsquo;s progress.</li>
+        </ul>
+        <p class="links"><a href="https://github.com/HibaTydrini/FinanceForIdiots" target="_blank" rel="noopener">View on GitHub</a><a href="https://main.dr25ndssa271w.amplifyapp.com/" target="_blank" rel="noopener">Try the live site</a></p>
+      </div>
+    </details></li>
+    <li><details>
+      <summary>
       <time datetime="2026-10">October 2026</time>
       <h3>ROOME</h3>
       <p>A Discord bot for booking rooms and spaces at Concordia, with every request kept in a Google Sheet.</p>
-      <span class="tags">Python &middot; Discord &middot; Google Sheets</span>
-    </a></li>
+      <span class="tags">Python &middot; Discord API &middot; Google Sheets API</span>
+      </summary>
+      <div class="more">
+        <ul>
+        <li>A Python Discord bot used by <b>40 members</b> that makes Concordia room bookings faster.</li>
+        <li>Became the booking channel for <b>every society event</b>, replacing a long Google Form with a few clicks: <code>/book-space</code> asks only the questions that apply and checks every answer.</li>
+        <li>Each request becomes a row in a <b>Google Sheet</b> and gets its own Discord thread for updates and questions.</li>
+        <li>Admins change a request&rsquo;s status from Discord or straight in the sheet, and ROOME announces it once in the thread and pings the person who asked, so nobody has to follow up by hand.</li>
+        </ul>
+        <p class="links"><a href="https://github.com/babynhi/ROOME" target="_blank" rel="noopener">View on GitHub</a></p>
+      </div>
+    </details></li>
   </ol>
 </section>
 
-<section class="lake-copy soon" id="beach-copy" aria-labelledby="h-front">
-  <p>Experience</p>
-  <h2 id="h-front">Coming soon&hellip;</h2>
+<section class="lake-copy" id="beach-copy" aria-labelledby="h-exp">
+  <h2 id="h-exp">Experience</h2>
+  <ol class="notes">
+    <li><details>
+      <summary>
+      <time datetime="2026-05">May 2026 &ndash; Present</time>
+      <h3>SCS Concordia</h3>
+      <span class="role">Director of Internal Affairs</span>
+      <span class="tags">Montr&eacute;al, Qu&eacute;bec</span>
+      </summary>
+      <div class="more">
+        <ul>
+        <li>On the board of the Software Engineering &amp; Computer Science Society, Concordia&rsquo;s student society for software engineering and computer science.</li>
+        <li>Grew the society&rsquo;s Instagram by <b>173% in views</b> and <b>+40 followers</b> in 30 days.</li>
+        <li>Run internal events and team-building activities that connect members across years.</li>
+        <li>Mentored <b>6 first-year students</b>, helping them settle into the society and the CS program.</li>
+        </ul>
+      </div>
+    </details></li>
+    <li><details>
+      <summary>
+      <time datetime="2026-05">May 2026 &ndash; Present</time>
+      <h3>Women in Engineering (WIE)</h3>
+      <span class="role">Ambassador</span>
+      <span class="tags">Concordia University</span>
+      </summary>
+      <div class="more">
+        <ul>
+        <li>Organize outreach workshops and engineering competitions that promote diversity and inclusion in STEM.</li>
+        </ul>
+      </div>
+    </details></li>
+    <li><details>
+      <summary>
+      <time datetime="2026-05">May 2026</time>
+      <h3>MPC Hacks</h3>
+      <span class="role">Organizer</span>
+      <span class="tags">McGill &middot; Polytechnique &middot; Concordia</span>
+      </summary>
+      <div class="more">
+        <ul>
+        <li>Co-led the first edition of a 24-hour MLH inter-university hackathon with Girls Who Code McGill and PolyAI: <b>193 participants</b> and <b>60 projects</b> submitted.</li>
+        <li>Coordinated <b>5 sponsors</b> (Shopify, DRW, Valsoft, Brim Financial, Dialogue) and <b>16 prize categories</b> worth over $3,500.</li>
+        </ul>
+      </div>
+    </details></li>
+  </ol>
 </section>
 
 <article class="sheet" id="page-journal" aria-labelledby="h-journal" hidden>
@@ -375,9 +465,9 @@
       };
 
   let W, H, DPR, S, G;
-  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC, LF, seamC, maskC, beachC, beachSkyC;
+  let skyC, cloudC, seaC, sceneC, slopeC, A, aboutC, L, lakeC, LF, seamC, maskC, F, fieldC;
   let cam = 0;   // 0 = the clifftop; then each screen of scroll pans one painting further left: 1 the meadow, 2 the lake, 3 the clouds
-  let buckets = [], aboutBuckets = [], lakeBuckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
+  let buckets = [], aboutBuckets = [], lakeBuckets = [], fieldBuckets = [], glints = [], surf = [], waveRows = [], gulls = [], streaks = [], mists = [];
 
   // Where each painting sits for a camera position: every one is a screen to the left of the
   // last, except that the lake overlaps the meadow's left edge a little, so a sliver of water
@@ -1211,26 +1301,49 @@
     return c;
   }
 
-  // ---------- the last screen, one to the right of the lake: just clouds, for now ----------
-  // Soft white puffs like the loading screen's, on the same pale sky; "Coming soon" sits on top.
-  function paintPuffs(c, x, n, seed, sky) {
-    const r0 = R; R = rng(seed);
-    if (sky) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#d5e1e8'); g.addColorStop(1, '#eef0ea'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-    const M = Math.max(W, H);
-    for (let i = 0; i < n; i++) {
-      const cx = rand(-0.1, 1.1) * W, cy = rand(-0.1, 1.1) * H, r = rand(0.16, 0.3) * M;
-      const sh = x.createRadialGradient(cx, cy + r * 0.3, 0, cx, cy + r * 0.3, r * 0.62);
-      sh.addColorStop(0, 'rgba(178,190,204,0.75)'); sh.addColorStop(1, 'rgba(178,190,204,0)');
-      x.fillStyle = sh; x.beginPath(); x.arc(cx, cy + r * 0.3, r * 0.62, 0, Math.PI * 2); x.fill();
-      const g = x.createRadialGradient(cx - r * 0.05, cy - r * 0.08, 0, cx, cy, r * 0.7);
-      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.54, 'rgba(255,255,255,0.94)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 0.7, 0, Math.PI * 2); x.fill();
+  // ---------- the last screen, one past the lake: a wide green field of long grass ----------
+  // Misty downs far off under the same pale sky, then the field rolling gently toward you,
+  // its long grass moving in the wind like the clifftop's. "Experience" sits in the sky.
+  function buildField() {
+    const f = {};
+    f.top = x => H * (0.555 + 0.018 * Math.sin(x / W * 2.4 + 0.8)) + nA(x * 0.008 / S + 200) * H * 0.006;
+    const land = new Path2D(); land.moveTo(-30, f.top(-30));
+    for (let x = -30; x <= W + 30; x += 6) land.lineTo(x, f.top(x));
+    land.lineTo(W + 30, H + 40); land.lineTo(-30, H + 40); land.closePath();
+    f.land = land;
+    return f;
+  }
+  function paintField() {
+    const [c, x] = makeCanvas(); const g = G, f = F;
+    x.drawImage(skyC, 0, 0, W, H);
+    // two rows of misty downs, the far one paler
+    for (const [y0, amp, ph, hz, sd] of [[0.47, 0.03, 1.7, 0.72, 140], [0.515, 0.022, 4.1, 0.52, 160]]) {
+      const hills = new Path2D(); hills.moveTo(-30, H);
+      for (let px = -30; px <= W + 30; px += 6) hills.lineTo(px, H * (y0 - amp * Math.sin(px / W * 2.2 + ph)) + nA(px * 0.006 + sd) * H * 0.008);
+      hills.lineTo(W + 30, H); hills.closePath();
+      x.fillStyle = rgba(mix(hex('#93a05e'), P.haze, hz), 1); x.fill(hills);
+      paint(x, hills, W * H * 0.004, [-30, H * (y0 - amp - 0.02), W + 30, H * 0.6], () => ({ col: jit(mix(pick(P.grass), P.haze, hz), 5), a: rand(0.25, 0.5), len: rand(10, 28) * S, w: rand(3, 7) * S, ang: rand(-0.2, 0.2) }));
     }
-    R = r0;
+    // a hedge of round trees along the foot of the downs
+    for (let i = 0; i < 900; i++) {
+      const px = rand(-20, W + 20), py = f.top(px) - rand(0, H * 0.012) * (nB(px * 0.01 / S + 8) > 0.1 ? 1.8 : 0.4);
+      dab(x, px, py, jit(hex(R() < 0.7 ? '#56653f' : '#6f7d56'), 6), rand(0.35, 0.7), rand(4, 10) * S, rand(3, 7) * S, rand(0, 3), 0.4);
+    }
+    // the field itself, hazy far away, rich and warm near you
+    const lg = x.createLinearGradient(0, H * 0.54, 0, H);
+    lg.addColorStop(0, '#a7b27d'); lg.addColorStop(0.4, '#8c9b55'); lg.addColorStop(1, '#5f6f3d');
+    x.fillStyle = lg; x.fill(f.land);
+    paint(x, f.land, W * H * 0.03, [-30, H * 0.52, W + 30, H + 20], (px, py) => {
+      const d = g.depth(py);
+      let col = pick(P.grass);
+      const r = R();
+      if (r < 0.14) col = pick(P.grassLight); else if (r < 0.2) col = pick(P.grassCool);
+      if (nA(px * 0.005 + py * 0.015 + 30) > 0.35) col = mix(col, hex('#56683a'), 0.3);
+      const big = lerp(3, 26, Math.pow(d, 1.2));
+      return { col: jit(mix(col, P.haze, Math.pow(1 - d, 2) * 0.5), 6), a: rand(0.35, 0.7), len: big * S * rand(0.6, 1.3), w: big * 0.35 * S * rand(0.7, 1.3) + 1, ang: d > 0.35 && R() < 0.55 ? -Math.PI / 2 + rand(-0.6, 0.6) : rand(-0.4, 0.4), bend: rand(-0.4, 0.4) };
+    });
     return c;
   }
-  function paintBeach() { const [c, x] = makeCanvas(); return paintPuffs(c, x, 11, 41, true); }
-  function paintBeachSky() { const [c, x] = makeCanvas(); return paintPuffs(c, x, 9, 77, false); }
 
   // a swan gliding on the water: white body, curved neck, orange bill, a soft reflection and wake
   function drawSwan(sw, t) {
@@ -1443,7 +1556,7 @@
     ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H);
     ctx.lineCap = 'round';
     const p = lanes(cam), on = x => x > -W + 0.5 && x < W - 0.5;
-    if (on(p.bx)) panel(p.bx, 0, () => renderBeach(t, p.bx, 0));
+    if (on(p.bx)) panel(p.bx, 0, () => renderBeach(t, dt, p.bx, 0));
     if (p.hx < W - 0.5) panel(p.hx, 0, () => renderHome(t, dt, p.hx, 0));
     if (on(p.mx)) panel(p.mx, 0, () => renderAbout(t, dt, p.mx, 0));
     if (on(p.lx)) {
@@ -1511,11 +1624,13 @@
     drawSheen(L.land, t);
     drawGrass(lakeBuckets, t, dt, ox, oy);
   }
-  function renderBeach(t, ox, oy) {
-    // two layers of cloud drifting slowly past each other
-    const d = reduce ? 0 : t;
-    ctx.drawImage(beachC, -W * 0.04 + Math.sin(d * 0.05) * W * 0.03, -H * 0.02 + Math.cos(d * 0.04) * H * 0.015, W * 1.08, H * 1.04);
-    ctx.drawImage(beachSkyC, -W * 0.06 - Math.sin(d * 0.07 + 1) * W * 0.05, -H * 0.03 + Math.sin(d * 0.05) * H * 0.02, W * 1.12, H * 1.06);
+  function renderBeach(t, dt, ox, oy) {
+    ctx.drawImage(fieldC, 0, 0, W, H);
+    const co = reduce ? 0 : (t * 24 * S) % W;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * 0.5); ctx.clip();
+    ctx.drawImage(cloudC, co, 0, W, H); ctx.drawImage(cloudC, co - W, 0, W, H); ctx.restore();
+    drawSheen(F.land, t);
+    drawGrass(fieldBuckets, t, dt, ox, oy);
   }
   function renderAbout(t, dt, ox, oy) {
     ctx.drawImage(aboutC, 0, 0, W, H);
@@ -1661,7 +1776,8 @@
     skyC = paintSky(); cloudC = paintClouds(); seaC = paintSea(); sceneC = paintScene(); slopeC = paintSlope();
     buckets = makeBlades(G.land); makeAmbient();
     A = buildAbout(); aboutC = paintAbout();
-    L = buildLake(); lakeC = paintLake(); LF = lakeFade(); beachC = paintBeach(); beachSkyC = paintBeachSky();
+    L = buildLake(); lakeC = paintLake(); LF = lakeFade(); F = buildField(); fieldC = paintField();
+    fieldBuckets = makeBlades(F.land);
     // shorter grass on the bank, kept back from the water so the pebbly shore shows
     lakeBuckets = makeBlades(L.land, x => 0.55, (x, y) => x > L.shore(y) - (10 + 70 * G.depth(y)) * S);
     // the meadow is grazed short, growing back to full height toward the clifftop
@@ -2017,6 +2133,17 @@
   for (const [href, n] of [['#work', 2], ['#experience', 3]])
     document.querySelectorAll(`a[href="${href}"]`).forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); scrollTo({ top: innerHeight * n, behavior: reduce ? 'auto' : 'smooth' }); }));
   addEventListener('hashchange', () => { if (location.hash === '#about') goAbout(); });
+  // opening one note closes the others in its list, so it reads like a story card
+  document.querySelectorAll('.notes details').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    d.closest('.notes').querySelectorAll('details[open]').forEach(o => { if (o !== d) o.open = false; });
+    const list = d.closest('.notes');
+    requestAnimationFrame(() => {   // bring the opened note into view inside its list, without moving the page
+      const top = d.offsetTop - list.offsetTop, bottom = top + d.offsetHeight;
+      if (bottom > list.scrollTop + list.clientHeight) list.scrollTo({ top: Math.min(top, bottom - list.clientHeight), behavior: reduce ? 'auto' : 'smooth' });
+      else if (top < list.scrollTop) list.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }));
   if (location.hash === '#about') requestAnimationFrame(goAbout);
   cam = scrollTarget();
   function placeWords(goal) {
@@ -2029,6 +2156,7 @@
     lakeCopy.style.pointerEvents = j > 0.6 ? 'auto' : 'none';   // the project links only take clicks once the lake is in view
     lakeCopy.style.transform = `translateX(${lx}px)`;
     beachCopy.style.opacity = String(b);
+    beachCopy.style.pointerEvents = b > 0.6 ? 'auto' : 'none';
     beachCopy.style.transform = `translateX(${lx - innerWidth}px)`;
   }
   let last = performance.now(), T = 0, wasInMeadow = false;

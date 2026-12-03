@@ -16,8 +16,8 @@ Scrolling pans the view to the left through four scenes:
 | --- | --- |
 | **The clifftop** | The Seven Sisters chalk cliffs and the red-and-white lighthouse, with wind gusts rolling through the grass, drifting clouds, gulls and a moving sea. The grass bends around your cursor. |
 | **The meadow** | The **About** card, made of white paper lace, with links to LinkedIn, email and GitHub. You can tap a cow to make it moo. |
-| **The lake** | **Projects**, with swans on the water. Each project opens in its own lace card with links to its GitHub repo and Devpost page. |
-| **The field** | **Experience**: clubs and roles, set in long grass moving in the wind. |
+| **The lake** | **Projects**, with swans on the water. Each project opens in its own lace card with screenshots, how it was built, and links to its GitHub repo and Devpost page. |
+| **The field** | **Experience**: clubs and roles, set in long grass moving in the wind. Each opens with a picture of the club's website and a link to it. |
 
 There's a short loading screen in the clouds with a swan swimming circles, and a soft song plays in the background. You can pause it with the button in the corner.
 
@@ -44,6 +44,7 @@ There's a short loading screen in the clouds with a swan swimming circles, and a
 │   ├── js/site.js           paints the scenes, pans between them, runs the pop-ups, cows and music
 │   ├── img/
 │   │   ├── meadow.jpg       the snapshot on the About card
+│   │   ├── work/            screenshots of the projects and the clubs' websites, shown in their pop-ups
 │   │   └── og.jpg           the link preview image
 │   └── apple-touch-icon.png the home-screen icon (a swan)
 ├── tools/

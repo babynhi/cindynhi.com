@@ -1156,7 +1156,11 @@
         const off = seamC.getContext('2d');
         off.setTransform(1, 0, 0, 1, 0, 0); off.globalCompositeOperation = 'source-over'; off.clearRect(0, 0, seamC.width, seamC.height);
         off.setTransform(DPR, 0, 0, DPR, 0, 0); off.lineCap = 'round';
+        // the lake's grass is only needed left of the bay's shore; its swans are drawn afterwards, on the water alone
+        let edgeMax = 0; for (let y = LF.top; y <= H; y += 8) edgeMax = Math.max(edgeMax, LF.edge(y));
+        cullR = p.mx + edgeMax; hideSwans = true;
         ctx = off; panel(p.lx, 0, () => renderLake(t, dt, p.lx, 0)); ctx = screen;
+        cullR = Infinity; hideSwans = false;
         // Which part of the lake to keep. Below the meadow's hedge, the water stays solid right up to
         // the bay's shore, so no grass ever shows through it; above, the far hills and sky of the two
         // paintings dissolve into each other across the overlap.
@@ -1167,12 +1171,21 @@
         const g = mk.createLinearGradient(p.mx, 0, p.mx + reach, 0);
         for (let k = 0; k <= 6; k++) { const u = k / 6; g.addColorStop(u, `rgba(0,0,0,${(1 - u * u * (3 - 2 * u)).toFixed(3)})`); }
         mk.fillStyle = g; mk.fillRect(-1, -1, W + 2, top + 3);
-        mk.fillStyle = '#000'; mk.beginPath(); mk.moveTo(-1, top - 1); mk.lineTo(p.mx + LF.edge(top), top - 1);
-        for (let y = top; y <= H + 4; y += 4) mk.lineTo(p.mx + LF.edge(y), y);
-        mk.lineTo(-1, H + 4); mk.closePath(); mk.fill();
+        // the shore's edge is feathered a little, so the two grasses meet softly instead of along a line
+        mk.filter = `blur(${Math.round(6 * S * DPR)}px)`;
+        mk.fillStyle = '#000'; mk.beginPath(); mk.moveTo(-40, top - 1); mk.lineTo(p.mx + LF.edge(top), top - 1);
+        for (let y = top; y <= H + 40; y += 4) mk.lineTo(p.mx + LF.edge(Math.min(y, H)), y);
+        mk.lineTo(-40, H + 40); mk.closePath(); mk.fill();
+        mk.filter = 'none';
         off.setTransform(1, 0, 0, 1, 0, 0); off.globalCompositeOperation = 'destination-in'; off.drawImage(maskC, 0, 0);
         off.globalCompositeOperation = 'source-over';
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(seamC, 0, 0); ctx.restore();
+        // swans only where there is water: never over the meadow's grass or its far hills
+        ctx.save(); ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(p.mx + LF.edge(top), -1);
+        for (let y = top; y <= H + 4; y += 4) ctx.lineTo(p.mx + LF.edge(y), y);
+        ctx.lineTo(-1, H + 4); ctx.closePath(); ctx.clip();
+        panel(p.lx, 0, () => { for (const sw of L.swans) drawSwan(sw, t); });
+        ctx.restore();
         // and the same pebbly, reedy shore along its edge
         ctx.drawImage(LF.dec, p.mx, 0, F, H);
       }
@@ -1203,7 +1216,7 @@
       ctx.strokeStyle = `rgba(236,242,240,${a})`; ctx.lineWidth = r.w;
       ctx.beginPath(); ctx.moveTo(r.x - r.len / 2, r.y); ctx.lineTo(r.x + r.len / 2, r.y); ctx.stroke();
     }
-    for (const sw of L.swans) drawSwan(sw, t);
+    if (!hideSwans) for (const sw of L.swans) drawSwan(sw, t);
     drawSheen(L.land, t);
     drawGrass(lakeBuckets, t, dt, ox, oy);
   }
@@ -1310,12 +1323,17 @@
     }
   }
 
+  let cullR = Infinity, hideSwans = false;   // set while the lake is drawn under the meadow's edge
   function drawGrass(bks, t, dt, ox, oy) {
     const Rr = 130 * S, R2 = Rr * Rr, mx = mouse.x - ox, my = mouse.y - oy, act = mouse.active;
     const mvx = mouse.vx;
+    // only the blades that can be seen are moved and drawn: while two paintings share the screen,
+    // the parts that have slid away (or are hidden under the other painting) cost nothing
+    const xl = -ox - 140 * S, xr = Math.min(W, cullR) - ox + 140 * S;
     for (const bk of bks) {
       ctx.fillStyle = bk.col; ctx.beginPath();
       for (const bl of bk.list) {
+        if (bl.x < xl || bl.x > xr) continue;
         let force = 0;
         if (act) {
           const dx = bl.x - mx, dy = bl.y - bl.h * 0.6 - my, d2 = dx * dx + dy * dy;
@@ -1378,6 +1396,7 @@
     });
     const open = pages.includes(id) && document.getElementById('page-' + id);
     if (open && open.classList.contains('wide')) sizeWideCards();
+    if (id === 'about') sizeAbout();
     if (open && focus) open.querySelector('.close').focus({ preventScroll: true });
   }
   function closePage() { if (location.hash) history.pushState(null, '', location.pathname + location.search); showPage(); }
@@ -1724,7 +1743,21 @@
     return `<svg viewBox="0 0 400 300" preserveAspectRatio="none"><defs><path id="bf" d="${d}"/></defs>
       <g fill="none" stroke="#fdfcf8" stroke-width="4.5" stroke-linecap="round" style="filter: drop-shadow(0 1px 1.5px rgba(40,40,30,0.45))">${mirrors('bf', 400, 300)}</g></svg>`;
   }
+  // the About card grows taller when its words need the room, so they always sit on the paper
+  function sizeAbout() {
+    const pop = document.getElementById('page-about'), body = pop.querySelector('.pop-body');
+    if (pop.hidden) return;
+    const k = 600 / Math.max(1, pop.offsetWidth);
+    body.style.bottom = 'auto'; body.style.top = '0';
+    const need = body.offsetHeight * k;
+    body.style.bottom = body.style.top = '';
+    const h = Math.round(Math.max(420, need + 2 * 112 + 28));
+    pop.style.setProperty('--ah', `${600} / ${h}`);
+    pop.style.setProperty('--apt', (112 / h * 100).toFixed(2) + '%');
+    if (pop.dataset.h !== String(h)) { pop.dataset.h = String(h); document.getElementById('lace-card').innerHTML = laceCard(600, h, 'a'); }
+  }
   document.getElementById('lace-card').innerHTML = laceCard();
+  addEventListener('resize', () => requestAnimationFrame(sizeAbout));
   let wt; addEventListener('resize', () => { clearTimeout(wt); wt = setTimeout(sizeWideCards, 180); });
   document.querySelectorAll('.snap .doily').forEach((el, i) => { el.innerHTML = doily(i); });
   document.querySelectorAll('.snap .frame').forEach(el => { el.innerHTML = blueFrame(); });
@@ -1819,6 +1852,10 @@
     cam = reduce ? goal : cam + (goal - cam) * (1 - Math.exp(-dt * 7));
     if (Math.abs(goal - cam) < 0.0005) cam = goal;
     placeWords(goal);
+    // the About card fades as the meadow slides away, instead of vanishing halfway across
+    const aboutPop = document.getElementById('page-about');
+    if (!aboutPop.hidden && location.hash === '#about') aboutPop.style.opacity = String(clamp(1.6 - Math.abs(cam - 1) * 3.2, 0, 1));
+    else if (aboutPop.style.opacity) aboutPop.style.opacity = '';
     const inMeadow = goal > 0.5 && goal < 1.5;
     if (inMeadow !== wasInMeadow) {
       if (inMeadow && !location.hash) { history.replaceState(null, '', '#about'); showPage(false); }

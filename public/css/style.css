@@ -260,3 +260,4 @@ nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--light
 
 /* the About card takes the height its words need (set by the script) */
 #page-about { aspect-ratio: var(--ah, 600 / 420); }
+.pop-body p.small { font-size: max(10px, 1.9cqw); letter-spacing: 0.02em; opacity: 0.85; }

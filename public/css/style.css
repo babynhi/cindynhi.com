@@ -83,7 +83,7 @@ h1 em { font-weight: 400; color: var(--lighthouse); }
 
 /* The big pop-up for a project or a role: the About card's lace, stretched to fit the screen.
    Its proportions (--vw, --vh, --px0...) are worked out in the script so the lace keeps its width. */
-.cowpop.wide { top: calc(50% + 16px); width: var(--cw, min(820px, calc(100vw - 20px))); aspect-ratio: var(--ar, 600 / 520); }
+.cowpop.wide { top: calc(50% + 22px); width: var(--cw, min(880px, calc(100vw - 20px))); aspect-ratio: var(--ar, 600 / 520); }
 .cowpop.wide .pop-body { left: var(--pl); right: var(--pr); top: var(--pt); bottom: var(--pb); display: block; text-align: left; }
 .cowpop.wide .pop-scroll { box-sizing: border-box; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: clamp(14px, 2.4cqw, 22px) clamp(14px, 3cqw, 28px) 18px; scrollbar-width: thin; scrollbar-color: rgba(79, 96, 96, 0.35) transparent; }
 .cowpop.wide .pop-scroll > * + * { margin-top: 8px; }
@@ -98,6 +98,21 @@ h1 em { font-weight: 400; color: var(--lighthouse); }
 .cowpop.wide code { font: 400 0.85em var(--mono); }
 .cowpop.wide h3 { margin: 18px 0 0; font: 400 0.7rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--lighthouse); }
 .cowpop.wide h3 + ul { margin-top: 8px; }
+.cowpop.wide .pop-scroll > p:not(.meta, .line, .tags, .role) { font: 400 clamp(0.88rem, 1.8cqw, 1rem)/1.65 var(--display); color: var(--ink-soft); text-wrap: pretty; }
+.cowpop.wide .pop-scroll::after { content: ""; display: block; clear: both; }
+.cowpop.wide h3 { clear: both; }
+/* pictures set into the write-up: wide screenshots across the column, phone screens tucked to one side of the text */
+.shot { margin: 16px 0 18px; }
+.shot.phone { width: clamp(112px, 30%, 190px); margin: 6px 0 12px; }
+.shot.phone.right { float: right; margin-left: 18px; }
+.shot.phone.left { float: left; margin-right: 18px; }
+.shot img { display: block; width: 100%; height: auto; border: 5px solid #fdfcf8; border-radius: 2px; box-shadow: 0 4px 14px rgba(30, 44, 40, 0.22); background: var(--paper-deep); rotate: -0.5deg; transition: transform .2s; }
+.shot.left img { rotate: 0.8deg; }
+.shot img:hover { transform: translateY(-2px); }
+@container (max-width: 560px) { .shot.phone.left, .shot.phone.right { float: none; width: 58%; margin: 14px auto 16px; } }
+.shot figcaption { margin-top: 7px; font: italic 400 0.82rem/1.4 var(--display); color: var(--ink-soft); text-align: center; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { .shot img { transition: none; } .shot img:hover { transform: none; } }
+.pop-body p.seeking { font: italic 400 max(13px, 2.9cqw)/1.4 var(--display); color: var(--lighthouse); }
 .cowpop.wide .pop-scroll a:not(.charm) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--lighthouse); text-underline-offset: 3px; }
 .cowpop.wide .visit { margin-top: 14px; font: italic 400 clamp(0.92rem, 1.9cqw, 1.05rem)/1.4 var(--display); }
 /* screenshots of what was built: a row of little photos you can swipe through; each opens big when clicked */
@@ -119,7 +134,7 @@ h1 em { font-weight: 400; color: var(--lighthouse); }
 .cowpop.wide span.charm { pointer-events: none; }
 @media (max-width: 560px) { .cowpop.wide .charm.bunnies { bottom: -18px; } }
 /* a little leaping bunny is the cursor on anything that opens or links somewhere */
-a, button, .snap img, .shots img, .zoom, .clouds, html.over-cow, html.over-cow * { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 100 48"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%236f5a4a"/%3E%3Cstop offset=".55" stop-color="%239a8169"/%3E%3Cstop offset="1" stop-color="%23d9ccb9"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z" fill="url%28%23f%29" stroke="%233c2c24" stroke-width="2"/%3E%3Ccircle cx="19" cy="22" r="4.5" fill="%23fbf8f2" stroke="%233c2c24" stroke-width="1"/%3E%3Ccircle cx="84" cy="19" r="2.4" fill="%231e1714"/%3E%3C/svg%3E') 34 8, pointer !important; }
+a, button, .snap img, .shots img, .shot img, .zoom, .clouds, html.over-cow, html.over-cow * { cursor: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="18" viewBox="0 0 100 48"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="0" y2="1"%3E%3Cstop offset="0" stop-color="%236f5a4a"/%3E%3Cstop offset=".55" stop-color="%239a8169"/%3E%3Cstop offset="1" stop-color="%23d9ccb9"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d="M93 22C92 18 89 15 84 14C80 10 70 3 60 2C66 6 72 11 76 15C68 14 58 10 46 11C34 12 26 15 21 21C18 25 18 29 20 31C14 34 6 37 1 40C6 41 13 40 20 37C28 38 40 39 52 37C60 37 68 37 76 40C80 41 85 43 88 43C84 40 78 37 74 34C78 32 82 29 86 28C89 27 92 25 93 22Z" fill="url%28%23f%29" stroke="%233c2c24" stroke-width="2"/%3E%3Ccircle cx="19" cy="22" r="4.5" fill="%23fbf8f2" stroke="%233c2c24" stroke-width="1"/%3E%3Ccircle cx="84" cy="19" r="2.4" fill="%231e1714"/%3E%3C/svg%3E') 34 8, pointer !important; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
 /* the About pop-up: a small cloud with little charms around it that are links */

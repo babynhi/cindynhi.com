@@ -1521,7 +1521,7 @@
   // the snapshots open up big when clicked
   const zoom = document.getElementById('zoom'), zoomImg = zoom.querySelector('img');
   const closeZoom = () => { zoom.hidden = true; };
-  document.querySelectorAll('.snap img, .shots img').forEach(im => {
+  document.querySelectorAll('.snap img, .shots img, .shot img').forEach(im => {
     im.tabIndex = 0; im.setAttribute('role', 'button');
     const open = () => { zoomImg.src = im.dataset.full || im.src; zoomImg.alt = im.alt; zoom.hidden = false; zoom.querySelector('.zoom-close').focus({ preventScroll: true }); };
     im.addEventListener('click', open);
@@ -1681,7 +1681,7 @@
   // Size the big pop-ups to the screen: as wide as fits (up to 820px) and as tall as fits under
   // the menu, with the lace drawn at the About card's scale, or finer on a narrow phone.
   function sizeWideCards() {
-    const cw = Math.min(innerWidth - 20, 820), most = Math.max(340, Math.min(innerHeight - 150, cw * 1.9));
+    const cw = Math.min(innerWidth - 20, 880), most = Math.max(340, Math.min(innerHeight - 112, cw * 1.9));
     const k = Math.max(600 / 640, 760 / cw), w = Math.round(cw * k);
     const pct = v => (v * 100).toFixed(2) + '%';
     document.querySelectorAll('.cowpop.wide').forEach((pop, i) => {

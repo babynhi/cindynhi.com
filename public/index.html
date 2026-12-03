@@ -27,7 +27,7 @@
 
 <canvas id="scene" aria-label="An impressionist painting of the view from the top of the chalk cliffs at the Seven Sisters, with the red and white lighthouse in the sea far below and grass moving in the wind"></canvas>
 <div class="grain" id="grain"></div>
-<div class="track" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+<div class="track" aria-hidden="true"></div>
 <div class="dream"></div>
 <div class="haze"></div>
 <div class="vignette"></div>
@@ -83,22 +83,22 @@
   <h2 id="h-work">Projects</h2>
   <ol class="notes">
     <li><a class="note" href="#pulse">
-      <time datetime="2026-11">November 2026</time>
+      <time datetime="2026-11">November 2026 &middot; CodeJam 16</time>
       <h3>PULSE</h3>
-      <p>Real-world zombie tag with your friends. Your phone stays in your pocket and beats like a heart when danger gets close.</p>
+      <p>Real-time multiplayer iPhone game: phones sense nearby players over <b>Bluetooth LE</b>, and a <b>server-authoritative</b> Node.js / Socket.IO backend referees every move (<b>65 rule tests</b>).</p>
       <span class="tags">TypeScript &middot; React Native &middot; Node.js &middot; Socket.IO &middot; Bluetooth LE</span>
     </a></li>
     <li><a class="note" href="#polyfinances">
       <time datetime="2026-11">November 2026</time>
       <h3>Finalist &ndash; Datathon PolyFinances BNC &times; AWS</h3>
-      <p>An AI financial coach for beginner investors that explains investing in plain language and checks in every week to help with the next step.</p>
-      <span class="tags">React &middot; TypeScript &middot; Python &middot; Amazon Bedrock &middot; AWS</span>
+      <p>Finalist out of <b>80 teams</b>. An agentic AI financial coach: <b>RAG on Amazon Bedrock</b> answers, a tool-using agent that books time in <b>Google Calendar</b>, and weekly check-ins via <b>SES</b>.</p>
+      <span class="tags">React &middot; TypeScript &middot; Python &middot; FastAPI &middot; Amazon Bedrock &middot; AWS</span>
     </a></li>
     <li><a class="note" href="#roome">
       <time datetime="2026-10">October 2026</time>
       <h3>ROOME</h3>
-      <p>A Discord bot for booking rooms and spaces at Concordia, with every request kept in a Google Sheet.</p>
-      <span class="tags">Python &middot; Discord API &middot; Google Sheets API</span>
+      <p>Python Discord bot used by <b>40 members</b> that replaced the society&rsquo;s booking form, with <b>Google Sheets</b> as the database and two-way status sync.</p>
+      <span class="tags">Python &middot; discord.py &middot; Google Sheets API &middot; asyncio</span>
     </a></li>
   </ol>
 </section>
@@ -132,17 +132,30 @@
   <div class="card" data-lace aria-hidden="true"></div>
   <div class="pop-body">
     <div class="pop-scroll">
-      <p class="meta"><time datetime="2026-11">November 2026</time></p>
+      <p class="meta"><time datetime="2026-11">November 2026</time> &middot; CodeJam 16, People First track</p>
       <h2 id="h-pulse">PULSE</h2>
-      <p class="line">Real-world zombie tag with your friends. Your phone stays in your pocket and beats like a heart when danger gets close.</p>
-      <p class="tags">TypeScript &middot; React Native &middot; Node.js &middot; Socket.IO &middot; Bluetooth LE</p>
+      <p class="line">Real-world zombie tag for iPhone. Your phone stays in your pocket and beats like a heart when an infected player gets close.</p>
+      <p class="tags">TypeScript &middot; React Native (Expo) &middot; Swift &middot; Node.js &middot; Socket.IO &middot; Bluetooth LE &middot; Google Maps</p>
+      <div class="shots phones">
+        <figure><img src="img/work/pulse-danger-pulse.jpg" width="414" height="900" alt="PULSE survivor map with the screen edge pulsing red as an infected player gets close" loading="lazy"><figcaption>The danger pulse</figcaption></figure>
+        <figure><img src="img/work/pulse-infected-map.jpg" width="414" height="900" alt="PULSE infected map: a fellow infected shown live, survivors as delayed, blurred pings" loading="lazy"><figcaption>Infected view</figcaption></figure>
+        <figure><img src="img/work/pulse-cured.jpg" width="414" height="900" alt="PULSE full-screen 'You've been cured' screen" loading="lazy"><figcaption>Cured by the doctor</figcaption></figure>
+        <figure><img src="img/work/pulse-recap.jpg" width="414" height="900" alt="PULSE round recap with awards and an infection tree" loading="lazy"><figcaption>Round recap</figcaption></figure>
+      </div>
+      <h3>What it does</h3>
       <ul>
-        <li>Built at <b>CodeJam 16</b> (People First track): a real-world multiplayer tag game for iPhone that gets friends playing together in person, for free.</li>
-        <li>Everyone gets a secret role. <b>Infected</b> bite survivors, <b>Innocents</b> try to last until the timer runs out, and the <b>Doctor</b> has two cures that only work within 60 seconds of a bite.</li>
-        <li>Uses <b>Bluetooth Low Energy</b> to turn how close the nearest infected player is into a heartbeat: the screen edge pulses red and the vibration grows in four steps as they approach.</li>
-        <li>Each role sees a different map. Infected see survivors only as delayed, blurred pings, and a GPS safe zone shrinks every few minutes to pull everyone together.</li>
-        <li>Engineered a <b>Node.js / Socket.IO</b> server that validates every move and keeps exact locations private (<b>65 tests</b>).</li>
-        <li>Every round ends with a recap: the winner, awards and an infection tree of who bit whom.</li>
+        <li>A multiplayer tag game played in person, for free. Everyone gets a secret role: <b>Infected</b> bite survivors, <b>Innocents</b> survive until the timer runs out, and the <b>Doctor</b> has two cures that only work within 60 seconds of a bite.</li>
+        <li>Survivors feel how close the nearest infected player is, never who: the screen edge pulses red and the vibration grows in four steps as they approach.</li>
+        <li>Each role sees a different map, a GPS safe zone shrinks every few minutes to pull everyone together, and every round ends with awards and an infection tree of who bit whom.</li>
+      </ul>
+      <h3>How it&rsquo;s built</h3>
+      <ul>
+        <li><b>Server-authoritative design.</b> Phones only report what their Bluetooth hears and where they are. A <b>Node.js / Socket.IO</b> server decides every bite, cure, danger level and win, and sends each player a view filtered for their role, so roles and exact locations never reach another phone.</li>
+        <li><b>Bluetooth LE proximity.</b> Every phone advertises its player number hidden inside a service UUID (a custom <b>Swift</b> Expo module, since React Native can&rsquo;t advertise) and scans with <code>react-native-ble-plx</code>. Noisy RSSI goes through a 2-second median, smoothing and 3 dB hysteresis, then maps to HOT / WARM / COLD from calibrated thresholds (HOT &ge; &minus;63 dBm is bite range).</li>
+        <li><b>Fair bites.</b> A bite only counts if the players stay HOT for a 2-second hold, re-checked every 100 ms with a 0.7 s grace for signal blips; readings older than 2 s are ignored, so walking past someone does nothing.</li>
+        <li><b>Privacy by design.</b> Infected see survivors only as delayed pings blurred 20&ndash;40 m by the server.</li>
+        <li><b>One typed contract.</b> <code>shared/protocol.ts</code> types every message between app and server. <b>65 rule tests</b> (<code>node:test</code>) cover roles, bites, the cure window, visibility, pings and the zone.</li>
+        <li><b>Built to demo.</b> Background location and Bluetooth keep the game running with the phone locked, players can reconnect within 30 s, and simulated demo players walk around on fake GPS for stage demos.</li>
       </ul>
     </div>
   </div>
@@ -154,16 +167,29 @@
   <div class="card" data-lace aria-hidden="true"></div>
   <div class="pop-body">
     <div class="pop-scroll">
-      <p class="meta"><time datetime="2026-11">November 2026</time></p>
+      <p class="meta"><time datetime="2026-11">November 2026</time> &middot; Finance For Dummies</p>
       <h2 id="h-polyfinances">Finalist &ndash; Datathon PolyFinances BNC &times; AWS</h2>
-      <p class="line">An AI financial coach for beginner investors that explains investing in plain language and checks in every week to help with the next step.</p>
-      <p class="tags">React &middot; TypeScript &middot; Python &middot; Amazon Bedrock &middot; AWS</p>
+      <p class="line">An agentic AI financial coach for beginner investors. It explains investing in plain language, plans the next step, and follows up every week. A finalist out of 80 teams on the National Bank of Canada &times; AWS case.</p>
+      <p class="tags">React &middot; TypeScript &middot; Vite &middot; Python &middot; FastAPI &middot; Amazon Bedrock &middot; Cognito &middot; SES &middot; EventBridge &middot; Amplify</p>
+      <div class="shots">
+        <figure><img src="img/work/ffd-landing.jpg" width="1200" height="750" alt="Finance For Dummies landing page: Money talks. Let's translate." loading="lazy"><figcaption>Landing page</figcaption></figure>
+        <figure><img src="img/work/ffd-portfolio.jpg" width="1200" height="750" alt="A demo client's portfolio with its value, gains and a one-year chart" loading="lazy"><figcaption>Demo portfolio</figcaption></figure>
+        <figure><img src="img/work/ffd-insights.jpg" width="1200" height="750" alt="Plain-language insights about the portfolio, with allocation by type and sector" loading="lazy"><figcaption>Plain-language insights</figcaption></figure>
+        <figure><img src="img/work/ffd-learning.jpg" width="1200" height="750" alt="An illustrated lesson in the learning path" loading="lazy"><figcaption>Learning path</figcaption></figure>
+      </div>
+      <h3>What it does</h3>
       <ul>
-        <li><b>Finalist out of 80 teams</b> at the PolyFinances Datathon 2026 (National Bank of Canada &times; AWS case).</li>
-        <li>An agentic AI coach on <b>Amazon Bedrock</b> answers investing questions from National Bank content, personalized to each user&rsquo;s profile and always with sources.</li>
-        <li>Built an autonomous scheduling agent that books learning sessions into users&rsquo; free <b>Google Calendar</b> slots.</li>
-        <li>Automated weekly check-in emails with one-tap replies, logging every agent action with its reason and sources.</li>
-        <li>Generated <b>78 lessons</b> and <b>8 demo portfolios</b> from 5 years of real market data, with a step-by-step plan that tracks each user&rsquo;s progress.</li>
+        <li>An <b>AI coach</b> answers investing questions from National Bank content, personalized to each user&rsquo;s onboarding profile and portfolio, always with its sources.</li>
+        <li>A <b>Baby Steps</b> plan walks beginners from their first lesson to a long-term investing habit, with <b>78 lessons</b> and <b>8 demo portfolios</b> generated from 5 years of real market data.</li>
+        <li>Every week the coach emails each user about their next step, and they answer with one click: <b>I did it</b>, <b>Not yet</b> or <b>I need help</b>.</li>
+      </ul>
+      <h3>How it&rsquo;s built</h3>
+      <ul>
+        <li><b>RAG on Amazon Bedrock.</b> A <b>FastAPI</b> backend retrieves passages from a Bedrock Knowledge Base of National Bank content, then calls the <b>Converse API</b> with a system prompt built from the user&rsquo;s profile, portfolio and current page, and returns the answer with its sources.</li>
+        <li><b>Autonomous calendar agent.</b> Built with Bedrock <b>tool use</b>: the model checks the user&rsquo;s free/busy times, lists what it already booked so nothing is booked twice, and adds tasks with reminders to its own calendar. Minimal OAuth scopes (<code>calendar.freebusy</code> and <code>calendar.app.created</code>), so it never reads event details.</li>
+        <li><b>Weekly check-ins.</b> <b>Amazon EventBridge</b> calls a secret-protected endpoint every Sunday; Bedrock writes 2&ndash;3 personal sentences (with a fixed fallback if it fails) and <b>Amazon SES</b> sends them. The email buttons are signed links, so nobody can answer for someone else, and answers tick the step on the website.</li>
+        <li><b>Transparent agent.</b> Every action the coach takes is logged in an activity feed with its reason and sources.</li>
+        <li><b>Frontend</b> in React + TypeScript + Vite, hosted on <b>AWS Amplify</b> with <b>Cognito</b> sign-in; live market headlines come from Finnhub, cached for 15 minutes.</li>
       </ul>
     </div>
   </div>
@@ -177,13 +203,25 @@
     <div class="pop-scroll">
       <p class="meta"><time datetime="2026-10">October 2026</time></p>
       <h2 id="h-roome">ROOME</h2>
-      <p class="line">A Discord bot for booking rooms and spaces at Concordia, with every request kept in a Google Sheet.</p>
-      <p class="tags">Python &middot; Discord API &middot; Google Sheets API</p>
+      <p class="line">A Discord bot that became the booking channel for every SCS event: members request a room in a few clicks, and every request lives in a Google Sheet.</p>
+      <p class="tags">Python &middot; discord.py &middot; asyncio &middot; aiohttp &middot; Google Sheets API &middot; Apps Script</p>
+      <div class="shots">
+        <figure><img src="img/work/roome-thread.jpg" width="1000" height="976" alt="A ROOME booking request in its own Discord thread, followed by In Review and Booked updates that ping the member" loading="lazy"><figcaption>A request and its updates, in its own thread (recreated from the bot&rsquo;s messages)</figcaption></figure>
+        <figure><img src="img/work/roome-sheet.jpg" width="1200" height="384" alt="The Google Sheet where every request is a row with a Status dropdown and Notes" loading="lazy"><figcaption>The sheet admins work from (sample data)</figcaption></figure>
+      </div>
+      <h3>What it does</h3>
       <ul>
-        <li>A Python Discord bot used by <b>40 members</b> that makes Concordia room bookings faster.</li>
-        <li>Became the booking channel for <b>every society event</b>, replacing a long Google Form with a few clicks: <code>/book-space</code> asks only the questions that apply and checks every answer.</li>
+        <li>Used by <b>40 members</b>. Replaced a long Google Form: <code>/book-space</code> asks only the questions that apply, checks every answer, and lets people fix mistakes without retyping.</li>
         <li>Each request becomes a row in a <b>Google Sheet</b> and gets its own Discord thread for updates and questions.</li>
-        <li>Admins change a request&rsquo;s status from Discord or straight in the sheet, and ROOME announces it once in the thread and pings the person who asked, so nobody has to follow up by hand.</li>
+        <li>Admins change a status from Discord (<code>/set-status</code>) or straight in the sheet, and ROOME announces it once in the thread and pings the person who asked, so nobody follows up by hand.</li>
+      </ul>
+      <h3>How it&rsquo;s built</h3>
+      <ul>
+        <li><b>A multi-page form inside Discord.</b> Discord modals allow only 5 fields, so the full booking form is split into pages, and pages whose conditions don&rsquo;t apply are skipped (speakers only for external guests, food questions only for self-catering).</li>
+        <li><b>Validation.</b> Emails, phone numbers, dates, times and attendance are checked, with a warning when an event is sooner than the minimum notice for that kind of booking.</li>
+        <li><b>Google Sheets as the database</b>, through a service account. On first run the bot creates the tab, headers, a Status dropdown and hidden bookkeeping columns, and finds columns by header name so admins can reorder them.</li>
+        <li><b>Two-way sync without duplicate pings.</b> Sheet edits arrive instantly through an <b>Apps Script webhook</b> (a small <b>aiohttp</b> server checks its secret) with polling as a fallback. A hidden &ldquo;last notified status&rdquo; column and an <b>asyncio</b> lock make every change announce exactly once, however it was made.</li>
+        <li>Blocking Sheets calls run in worker threads (<code>asyncio.to_thread</code>) so the bot never freezes.</li>
       </ul>
     </div>
   </div>
@@ -199,16 +237,21 @@
       <h2 id="h-scs">SCS Concordia</h2>
       <p class="role">Director of Internal Affairs</p>
       <p class="tags">Montr&eacute;al, Qu&eacute;bec</p>
+      <div class="shots one">
+        <figure><img src="img/work/scs-site.jpg" width="800" height="500" alt="The SCS Concordia website" loading="lazy"><figcaption><a href="https://scsconcordia.com/" target="_blank" rel="noopener">scsconcordia.com</a></figcaption></figure>
+      </div>
       <ul>
         <li>On the board of the Software Engineering &amp; Computer Science Society, Concordia&rsquo;s student society for software engineering and computer science.</li>
         <li>Grew the society&rsquo;s Instagram by <b>173% in views</b> and <b>+40 followers</b> in 30 days.</li>
         <li>Run internal events and team-building activities that connect members across years.</li>
         <li>Mentored <b>6 first-year students</b>, helping them settle into the society and the CS program.</li>
+        <li>Built <a href="#roome">ROOME</a>, the Discord bot the society now uses to book rooms for every event.</li>
       </ul>
+      <p class="visit"><a href="https://scsconcordia.com/" target="_blank" rel="noopener">Visit the SCS website &rarr;</a></p>
     </div>
   </div>
   <button class="close" type="button" aria-label="Close">&times;</button>
-  <span class="charm balloon" aria-hidden="true"><canvas data-charm="balloon" aria-hidden="true"></canvas></span>
+  <a class="charm balloon" href="https://scsconcordia.com/" target="_blank" rel="noopener"><canvas data-charm="balloon" aria-hidden="true"></canvas><span>Website</span></a>
 </article>
 <article class="cowpop wide" id="page-wie" aria-labelledby="h-wie" hidden>
   <div class="card" data-lace aria-hidden="true"></div>
@@ -218,13 +261,17 @@
       <h2 id="h-wie">Women in Engineering (WIE)</h2>
       <p class="role">Ambassador</p>
       <p class="tags">Concordia University</p>
+      <div class="shots one">
+        <figure><img src="img/work/wie-site.jpg" width="800" height="340" alt="The Women in Engineering Concordia website, on its outreach workshops page" loading="lazy"><figcaption><a href="https://www.womeninengineeringconcordia.com/" target="_blank" rel="noopener">womeninengineeringconcordia.com</a></figcaption></figure>
+      </div>
       <ul>
         <li>Organize outreach workshops and engineering competitions that promote diversity and inclusion in STEM.</li>
       </ul>
+      <p class="visit"><a href="https://www.womeninengineeringconcordia.com/" target="_blank" rel="noopener">Visit the WIE website &rarr;</a></p>
     </div>
   </div>
   <button class="close" type="button" aria-label="Close">&times;</button>
-  <span class="charm balloon" aria-hidden="true"><canvas data-charm="balloon" aria-hidden="true"></canvas></span>
+  <a class="charm balloon" href="https://www.womeninengineeringconcordia.com/" target="_blank" rel="noopener"><canvas data-charm="balloon" aria-hidden="true"></canvas><span>Website</span></a>
 </article>
 <article class="cowpop wide" id="page-mpchacks" aria-labelledby="h-mpchacks" hidden>
   <div class="card" data-lace aria-hidden="true"></div>
@@ -234,14 +281,18 @@
       <h2 id="h-mpchacks">MPC Hacks</h2>
       <p class="role">Organizer</p>
       <p class="tags">McGill &middot; Polytechnique &middot; Concordia</p>
+      <div class="shots one">
+        <figure><img src="img/work/mpc-devpost.jpg" width="800" height="390" alt="The MPC Hacks hackathon page: May 30 to 31, 2026 at Polytechnique Montr&eacute;al, 193 participants" loading="lazy"><figcaption><a href="https://mpchacks.devpost.com/" target="_blank" rel="noopener">mpchacks.devpost.com</a></figcaption></figure>
+      </div>
       <ul>
         <li>Co-led the first edition of a 24-hour MLH inter-university hackathon with Girls Who Code McGill and PolyAI: <b>193 participants</b> and <b>60 projects</b> submitted.</li>
         <li>Coordinated <b>5 sponsors</b> (Shopify, DRW, Valsoft, Brim Financial, Dialogue) and <b>16 prize categories</b> worth over $3,500.</li>
       </ul>
+      <p class="visit"><a href="https://mpchacks.devpost.com/" target="_blank" rel="noopener">See the hackathon and its projects &rarr;</a></p>
     </div>
   </div>
   <button class="close" type="button" aria-label="Close">&times;</button>
-  <span class="charm balloon" aria-hidden="true"><canvas data-charm="balloon" aria-hidden="true"></canvas></span>
+  <a class="charm balloon" href="https://mpchacks.devpost.com/" target="_blank" rel="noopener"><canvas data-charm="balloon" aria-hidden="true"></canvas><span>Devpost</span></a>
 </article>
 
 <article class="sheet" id="page-journal" aria-labelledby="h-journal" hidden>

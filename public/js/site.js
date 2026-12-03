@@ -1378,6 +1378,7 @@
     });
     const open = pages.includes(id) && document.getElementById('page-' + id);
     if (open && open.classList.contains('wide')) sizeWideCards();
+    if (id === 'about') sizeAbout();
     if (open && focus) open.querySelector('.close').focus({ preventScroll: true });
   }
   function closePage() { if (location.hash) history.pushState(null, '', location.pathname + location.search); showPage(); }
@@ -1724,7 +1725,21 @@
     return `<svg viewBox="0 0 400 300" preserveAspectRatio="none"><defs><path id="bf" d="${d}"/></defs>
       <g fill="none" stroke="#fdfcf8" stroke-width="4.5" stroke-linecap="round" style="filter: drop-shadow(0 1px 1.5px rgba(40,40,30,0.45))">${mirrors('bf', 400, 300)}</g></svg>`;
   }
+  // the About card grows taller when its words need the room, so they always sit on the paper
+  function sizeAbout() {
+    const pop = document.getElementById('page-about'), body = pop.querySelector('.pop-body');
+    if (pop.hidden) return;
+    const k = 600 / Math.max(1, pop.offsetWidth);
+    body.style.bottom = 'auto'; body.style.top = '0';
+    const need = body.offsetHeight * k;
+    body.style.bottom = body.style.top = '';
+    const h = Math.round(Math.max(420, need + 2 * 112 + 28));
+    pop.style.setProperty('--ah', `${600} / ${h}`);
+    pop.style.setProperty('--apt', (112 / h * 100).toFixed(2) + '%');
+    if (pop.dataset.h !== String(h)) { pop.dataset.h = String(h); document.getElementById('lace-card').innerHTML = laceCard(600, h, 'a'); }
+  }
   document.getElementById('lace-card').innerHTML = laceCard();
+  addEventListener('resize', () => requestAnimationFrame(sizeAbout));
   let wt; addEventListener('resize', () => { clearTimeout(wt); wt = setTimeout(sizeWideCards, 180); });
   document.querySelectorAll('.snap .doily').forEach((el, i) => { el.innerHTML = doily(i); });
   document.querySelectorAll('.snap .frame').forEach(el => { el.innerHTML = blueFrame(); });

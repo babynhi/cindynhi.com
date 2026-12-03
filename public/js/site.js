@@ -1521,7 +1521,7 @@
   // the snapshots open up big when clicked
   const zoom = document.getElementById('zoom'), zoomImg = zoom.querySelector('img');
   const closeZoom = () => { zoom.hidden = true; };
-  document.querySelectorAll('.snap img').forEach(im => {
+  document.querySelectorAll('.snap img, .shots img').forEach(im => {
     im.tabIndex = 0; im.setAttribute('role', 'button');
     const open = () => { zoomImg.src = im.dataset.full || im.src; zoomImg.alt = im.alt; zoom.hidden = false; zoom.querySelector('.zoom-close').focus({ preventScroll: true }); };
     im.addEventListener('click', open);
@@ -1733,28 +1733,82 @@
   showPage();
 
   grain(); setup();
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setup, 180); });
-  // scrolling: each screen of scroll pans one painting to the left, then down to the lake.
-  // Arriving in the meadow opens the About pop-up; leaving it closes it again.
+  // Scrolling. Each painting gets a long stretch of scroll (SEG screens' worth), so a scroll wheel or
+  // trackpad moves gently instead of flicking straight past a page. At the start and end of each
+  // stretch the view rests on its painting for a while (HOLD), and when the scrolling stops partway
+  // between two paintings it glides to the nearer one. No CSS scroll-snap: it fought trackpads.
+  const SCREENS = 4, HOLD = 0.18;
+  const SEG = () => (innerWidth < 700 ? 1.6 : 2.4);
+  const track = document.querySelector('.track');
+  let unit = innerHeight;   // the height one stretch is measured in; kept steady while a phone's address bar slides
+  const fitTrack = () => { unit = H; track.style.height = Math.round(unit * (1 + (SCREENS - 1) * SEG())) + 'px'; };
+  const topOf = n => Math.round(n * SEG() * unit);
+  fitTrack();
+  // a phone's address bar showing or hiding changes only the height a little: don't repaint everything for that
+  let rt; addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (innerWidth === W && Math.abs(innerHeight - H) < 160) return;
+      const at = scrollTarget(); setup(); fitTrack(); scrollTo(0, topOf(Math.round(at)));
+    }, 180);
+  });
+  // where the camera should be: whole numbers are the paintings themselves
+  function scrollTarget() {
+    const s = clamp(scrollY / Math.max(1, SEG() * unit), 0, SCREENS - 1), i = Math.min(Math.floor(s), SCREENS - 2), f = s - i;
+    const u = clamp((f - HOLD) / (1 - 2 * HOLD), 0, 1);
+    return i + u * u * (3 - 2 * u);
+  }
   const intro = document.querySelector('.intro'), label = document.querySelector('footer .label');
-  const scrollTarget = () => clamp(scrollY / Math.max(1, innerHeight), 0, 3);
   const lakeCopy = document.getElementById('lake-copy'), beachCopy = document.getElementById('beach-copy');
-  const goAbout = () => { if (Math.abs(scrollTarget() - 1) > 0.01) scrollTo({ top: innerHeight, behavior: reduce ? 'auto' : 'smooth' }); };
+  const glide = n => scrollTo({ top: topOf(n), behavior: reduce ? 'auto' : 'smooth' });
+  const goAbout = () => { if (Math.abs(scrollTarget() - 1) > 0.01) glide(1); };
   for (const [href, n] of [['#work', 2], ['#experience', 3]])
-    document.querySelectorAll(`a[href="${href}"]`).forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); scrollTo({ top: innerHeight * n, behavior: reduce ? 'auto' : 'smooth' }); }));
+    document.querySelectorAll(`a[href="${href}"]`).forEach(a => a.addEventListener('click', e => { e.preventDefault(); closePage(); glide(n); }));
   addEventListener('hashchange', () => { if (location.hash === '#about') goAbout(); });
   if (location.hash === '#about') requestAnimationFrame(goAbout);
+  // When the scrolling stops partway between two paintings, finish the move in the direction it was
+  // going (or back, if it was going back). Resting inside a painting's own stretch changes nothing.
+  let settleT, touching = false, lastY = scrollY, dir = 1;
+  const settle = () => {
+    clearTimeout(settleT);
+    settleT = setTimeout(() => {
+      if (touching) return;
+      const c = scrollTarget(), i = Math.floor(c + 1e-6);
+      const f = c - i;
+      if (f < 0.02) return;   // still resting on this painting
+      glide(f > 0.98 || dir > 0 ? i + 1 : i);
+    }, 450);
+  };
+  addEventListener('scroll', () => { if (scrollY !== lastY) dir = Math.sign(scrollY - lastY); lastY = scrollY; settle(); }, { passive: true });
+  addEventListener('wheel', settle, { passive: true });
+  addEventListener('touchstart', () => { touching = true; clearTimeout(settleT); }, { passive: true });
+  addEventListener('touchend', () => { touching = false; settle(); }, { passive: true });
+  // arrow keys, Page Up/Down and space move one whole painting at a time
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.documentElement.classList.contains('locked')) return;
+    if (e.target.closest && e.target.closest('input, textarea, .cowpop.wide, .sheet, .notes, .zoom')) return;
+    if (e.key === ' ' && e.target.closest && e.target.closest('a, button')) return;
+    const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowRight: 1, ArrowUp: -1, PageUp: -1, ArrowLeft: -1 }[e.key];
+    if (d === undefined && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? SCREENS - 1 : clamp(Math.round(scrollTarget()) + (e.shiftKey && e.key === ' ' ? -1 : d), 0, SCREENS - 1);
+    glide(n);
+  });
   cam = scrollTarget();
   function placeWords(goal) {
-    const k = clamp(cam * 2.6, 0, 1), j = clamp((cam - 1.5) * 2.5, 0, 1), b = clamp((cam - 2.3) * 2, 0, 1);
+    // the greeting belongs to the clifftop alone: it slides off with the cliffs and is gone by the first step
+    const k = clamp(cam * 6, 0, 1), j = clamp((cam - 1.5) * 2.5, 0, 1), b = clamp((cam - 2.3) * 2, 0, 1);
     // each page's words ride along with their painting, so they slide away with it
     const { lx } = lanes(cam, innerWidth);
     intro.style.opacity = label.style.opacity = String(1 - k);
+    intro.style.visibility = label.style.visibility = k >= 1 ? 'hidden' : '';
     intro.style.transform = `translateX(${cam * innerWidth}px)`;
     lakeCopy.style.opacity = String(j);
+    lakeCopy.style.visibility = j > 0 ? '' : 'hidden';
     lakeCopy.style.pointerEvents = j > 0.6 ? 'auto' : 'none';   // the project links only take clicks once the lake is in view
     lakeCopy.style.transform = `translateX(${lx}px)`;
     beachCopy.style.opacity = String(b);
+    beachCopy.style.visibility = b > 0 ? '' : 'hidden';
     beachCopy.style.pointerEvents = b > 0.6 ? 'auto' : 'none';
     beachCopy.style.transform = `translateX(${lx - innerWidth}px)`;
   }
